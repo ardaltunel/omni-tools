@@ -49,13 +49,6 @@
         return element;
     }
 
-    function showTheme() {
-        const light = preferences.theme === "light";
-        root.dataset.theme = light ? "light" : "dark";
-        $("theme").setAttribute("aria-pressed", String(light));
-        $("theme").textContent = light ? "Koyu tema" : "Açık tema";
-    }
-
     const messages = {
         CONFIG_REQUIRED: "Sunucu hazır değil. PHP ayarlarında Last.fm API anahtarını, erişim bilgilerini ve yazma izinlerini kontrol et.",
         ENDPOINT_INVALID: "Geçerli bir Spotify Stats PHP adresi gir. Canlı sunucuda HTTPS kullan.",
@@ -571,11 +564,6 @@
         }
     }
 
-    $("theme").addEventListener("click", () => {
-        preferences.theme = preferences.theme === "light" ? "dark" : "light";
-        showTheme();
-        savePreferences();
-    });
     $("connect").addEventListener("submit", (event) => {
         event.preventDefault();
         if (event.submitter !== $("load") || !api) return;
@@ -618,6 +606,5 @@
         configure(value);
     }
 
-    showTheme();
     if (root.closest(".tool-panel").classList.contains("active")) activate();
 })();
