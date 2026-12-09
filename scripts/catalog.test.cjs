@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(root, "index.js"), "utf8");
 const result = catalog.generateCatalog(html, source);
 
 test("committed first paint contains every canonical tool and category", () => {
-    assert.equal(result.tools.length, 61);
+    assert.equal(result.tools.length, 62);
     assert.equal(result.categories.length, 8);
     assert.equal((html.match(/class="app-home-card"/g) || []).length, result.tools.length);
     assert.equal((html.match(/class="app-home-category-section"/g) || []).length, result.categories.length);
