@@ -4,7 +4,7 @@ Omni Tools içinde dinleme kayıtlarını incelemek için kullanılan bir rapor.
 
 ## ListenBrainz ile başla
 
-1. [ListenBrainz Müzik Hizmetleri](https://listenbrainz.org/settings/music-services/) sayfasını aç, ücretsiz MusicBrainz hesabınla giriş yap ve Spotify bağlantısını kur.
+1. Ücretsiz MusicBrainz hesabınla giriş yap ve MetaBrainz profilindeki e-posta adresini doğrula. [ListenBrainz Müzik Hizmetleri](https://listenbrainz.org/settings/music-services/details/) sayfasında Spotify bağlantısını kur.
 2. İlk kayıtlar ListenBrainz profilinde göründüğünde Omni Tools’da MusicBrainz kullanıcı adını yaz ve **İstatistikleri getir** düğmesine bas. API anahtarı ve PHP adresi girmek gerekmez.
 3. **Tüm zamanlar** veya çok geniş bir tarih aralığı için sorulduğunda [ListenBrainz kullanıcı belirtecini](https://listenbrainz.org/settings/) aracın parola alanına gir. Araç resmi arşivi ListenBrainz’den okur. ZIP veya JSON yüklemek gerekmez. Arşiv hazırlanırken sayfayı kapatabilirsin.
 
