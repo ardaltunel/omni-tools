@@ -91,7 +91,8 @@
             const url = new URL(value);
             const host = url.hostname;
             if (url.protocol === "https:" && !url.username && !url.password && !url.port
-                && (host === "lastfm.freetls.fastly.net" || host === "last.fm" || host.endsWith(".last.fm"))) return url.href;
+                && (host === "lastfm.freetls.fastly.net" || host === "last.fm" || host.endsWith(".last.fm")
+                    || host === "coverartarchive.org")) return url.href;
         } catch { /* Use the artwork fallback. */ }
         return "";
     }

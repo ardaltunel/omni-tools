@@ -83,7 +83,7 @@
     <link rel="stylesheet" href="tools/block-blast/style.css?v=1">
     <link rel="stylesheet" href="tools/roulette/style.css?v=7">
     <link rel="stylesheet" href="tools/pisti/style.css?v=5">
-    <link rel="stylesheet" href="tools/spotify-stats/style.css?v=2">
+    <link rel="stylesheet" href="tools/spotify-stats/style.css?v=3">
     <link rel="stylesheet" href="tools/slot-game/style.css?v=21">
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=8">
@@ -358,8 +358,8 @@
                     <span>Slot Oyunu</span>
                 </button>
                 <button class="nav-item" data-tool="spotify-stats" data-category="Medya"
-                    data-search="spotify stats last fm last.fm scrobble scrobbling wrapped müzik dinleme istatistikleri şarkı sanatçı albüm yıllık özet"
-                    data-description="Last.fm kayıtlarından dinleme geçmişini, favorilerini ve kişisel müzik özetini gör." type="button">
+                    data-search="spotify stats listenbrainz musicbrainz last fm last.fm scrobble scrobbling wrapped müzik dinleme istatistikleri şarkı sanatçı albüm yıllık özet"
+                    data-description="ListenBrainz kayıtlarından dinleme geçmişini, favorilerini ve kişisel müzik özetini gör." type="button">
                     <span>Spotify Dinleme İstatistikleri</span>
                 </button>
                 <button class="nav-item" data-tool="sudoku" data-category="Oyunlar"
@@ -716,7 +716,7 @@
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="spotify-stats" data-category="medya" aria-label="Spotify Dinleme İstatistikleri uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">Spotify Dinleme İstatistikleri</span><small class="app-home-card-description">Last.fm kayıtlarından dinleme geçmişini, favorilerini ve kişisel müzik özetini gör.</small></span>
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Spotify Dinleme İstatistikleri</span><small class="app-home-card-description">ListenBrainz kayıtlarından dinleme geçmişini, favorilerini ve kişisel müzik özetini gör.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                         </div>
@@ -880,19 +880,20 @@
                         <div class="ss-hero-copy">
                             <p class="ss-eyebrow">Spotify Stats</p>
                             <h2 id="ss-title">Spotify Dinleme İstatistikleri</h2>
-                            <p>Last.fm arşivine göre en çok dinlediklerini, dinleme alışkanlıklarını ve yılının müzik özetini gör.</p>
+                            <p>En çok dinlediklerini, dinleme alışkanlıklarını ve yılının müzik özetini gör.</p>
                         </div>
                     </header>
                     <div id="ss-entry" class="ss-entry">
                         <form class="ss-card ss-connect" id="ss-connect">
                             <h3>Dinleme arşivini aç</h3>
                             <div class="ss-connect-row">
-                                <label>Last.fm kullanıcı adı<input id="ss-user" name="user" type="text" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Kullanıcı adın"></label>
+                                <label><span id="ss-user-label">ListenBrainz kullanıcı adı</span><input id="ss-user" name="user" type="text" maxlength="100" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="MusicBrainz kullanıcı adın"></label>
                                 <label id="ss-code-field" hidden>Erişim kodu<input id="ss-code" type="password" maxlength="256" autocomplete="off"></label>
                                 <button class="ss-button ss-primary" id="ss-load" type="submit" disabled>İstatistikleri getir</button>
                             </div>
-                            <p class="ss-muted ss-small">Kendi Last.fm hesabını kullan. Rapor, Last.fm’e bağlı tüm kaynaklardaki kayıtları içerebilir.</p>
-                            <details id="ss-settings">
+                            <p id="ss-source-note" class="ss-muted ss-small">MusicBrainz’deki kullanıcı adını gir. Rapor, ListenBrainz’e bağlı kaynaklardaki kayıtları içerir.</p>
+                            <label>Veri kaynağı<select id="ss-provider"><option value="listenbrainz">ListenBrainz · Ücretsiz</option><option value="lastfm">Last.fm · Kendi sunucun</option></select></label>
+                            <details id="ss-settings" hidden>
                                 <summary>Sunucu ayarları</summary>
                                 <div class="ss-connect-row">
                                     <label>API adresi<input id="ss-endpoint" type="url" inputmode="url" placeholder="https://alanadiniz/spotify-stats/index.php" autocomplete="off"></label>
@@ -900,9 +901,19 @@
                                 </div>
                                 <p class="ss-muted ss-small">Kendi hostingindeki PHP uç noktasını gir. Last.fm API anahtarı sunucuda saklanır. Last.fm, API erişimi için etkin Pro aboneliği istiyor. <a href="tools/spotify-stats/README.md">Kurulum yönergesi</a></p>
                             </details>
-                            <p id="ss-setup" class="ss-notice" role="status"></p>
+                            <p id="ss-setup" class="ss-notice" role="status" hidden></p>
                         </form>
-                        <aside class="ss-card ss-guide">
+                        <aside class="ss-card ss-guide" id="ss-listenbrainz-guide">
+                            <h3>Spotify’ı ListenBrainz’e bağla</h3>
+                            <ol>
+                                <li>Ücretsiz MusicBrainz hesabınla ListenBrainz’e giriş yap.</li>
+                                <li>Müzik servisleri ayarlarında <strong>Spotify</strong> bağlantısını aç ve Spotify’da izin ver.</li>
+                                <li>İlk dinlemeler profiline geldikten sonra MusicBrainz kullanıcı adını bu araca gir.</li>
+                            </ol>
+                            <a class="ss-guide-link" href="https://listenbrainz.org/settings/music-services/" target="_blank" rel="noopener noreferrer">ListenBrainz Müzik Hizmetleri ↗</a>
+                            <p class="ss-muted ss-small">ListenBrainz’e aktarılan kayıtlar herkese açıktır. Eski dinlemeler yalnızca ListenBrainz’de kayıtlıysa veya içe aktarılmışsa raporda görünür.</p>
+                        </aside>
+                        <aside class="ss-card ss-guide" id="ss-lastfm-guide" hidden>
                             <h3>Spotify’ı Last.fm’e bağla</h3>
                             <ol>
                                 <li>Last.fm hesabına giriş yap ve Uygulamalar sayfasını aç.</li>
@@ -930,6 +941,14 @@
                             <button class="ss-button ss-primary" id="ss-apply" type="submit">Uygula</button>
                         </div>
                         <button class="ss-button" type="button" id="ss-disconnect">Oturumu kapat</button>
+                    </form>
+                    <form id="ss-archive" class="ss-card ss-archive" hidden>
+                        <h3>ListenBrainz arşivin</h3>
+                        <p class="ss-muted ss-small">Bu dönem için ListenBrainz’in resmi arşivini kullan. <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener noreferrer">Hesap ayarlarından</a> kullanıcı belirtecini al. Belirteç yalnızca bu oturumda kullanılır.</p>
+                        <div class="ss-connect-row">
+                            <label>ListenBrainz kullanıcı belirteci<input id="ss-token" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" minlength="12" maxlength="128"></label>
+                            <button type="submit" class="ss-button ss-primary">Arşivi getir</button>
+                        </div>
                     </form>
                     <div id="ss-progress" class="ss-notice" role="status" aria-live="polite" hidden></div>
                     <div id="ss-error" class="ss-notice ss-warning" hidden>
@@ -979,7 +998,7 @@
                             <div id="ss-comparison" aria-live="polite"></div>
                         </section>
                     </div>
-                    <footer class="ss-source"><a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Powered by AudioScrobbler · Last.fm</a><a href="https://www.last.fm/tr/api/tos" target="_blank" rel="noopener noreferrer">API koşulları</a></footer>
+                    <footer class="ss-source"><a id="ss-attribution" href="https://listenbrainz.org/" target="_blank" rel="noopener noreferrer">ListenBrainz · MetaBrainz</a><a id="ss-terms" href="https://listenbrainz.readthedocs.io/en/latest/users/api/" target="_blank" rel="noopener noreferrer">API belgeleri</a></footer>
                     <dialog id="ss-story" class="ss-story" aria-labelledby="ss-story-heading">
                         <button type="button" class="ss-button ss-story-close" id="ss-story-close" aria-label="Özeti kapat">×</button>
                         <div id="ss-story-content" class="ss-story-content"></div>
@@ -6084,9 +6103,11 @@ Disallow:</code></pre>
     <script src="tools/pisti/cards.js?v=1"></script>
     <script src="tools/pisti/audio.js?v=1"></script>
     <script src="tools/pisti/app.js?v=4"></script>
-    <script src="tools/spotify-stats/core.js?v=1"></script>
+    <script src="tools/spotify-stats/core.js?v=2"></script>
     <script src="tools/spotify-stats/client.js?v=1"></script>
-    <script src="tools/spotify-stats/app.js?v=2"></script>
+    <script src="tools/spotify-stats/listenbrainz.js?v=1"></script>
+    <script src="tools/spotify-stats/archive.js?v=1"></script>
+    <script src="tools/spotify-stats/app.js?v=3"></script>
     <script src="tools/slot-game/engine.js?v=6"></script>
     <script src="tools/slot-game/app.js?v=14"></script>
     <script src="tools/2048/script.js?v=1"></script>

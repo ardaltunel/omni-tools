@@ -1,8 +1,22 @@
 # Spotify Dinleme İstatistikleri
 
-Omni Tools içinde Last.fm dinleme kayıtlarını incelemek için kullanılan kişisel bir rapor. Spotify–Last.fm bağlantısını Last.fm yürütür, bu yüzden kayıt için Omni Tools’un veya bir bilgisayarın açık kalması gerekmez.
+Omni Tools içinde dinleme kayıtlarını incelemek için kullanılan bir rapor. Varsayılan kaynak ücretsiz ListenBrainz’dir. Spotify bağlantısı ListenBrainz’in sunucusunda çalışır.
 
-## Kurulum
+## ListenBrainz ile başla
+
+1. [ListenBrainz Müzik Hizmetleri](https://listenbrainz.org/settings/music-services/) sayfasını aç, ücretsiz MusicBrainz hesabınla giriş yap ve Spotify bağlantısını kur.
+2. İlk kayıtlar ListenBrainz profilinde göründüğünde Omni Tools’da MusicBrainz kullanıcı adını yaz ve **İstatistikleri getir** düğmesine bas. API anahtarı ve PHP adresi girmek gerekmez.
+3. **Tüm zamanlar** veya çok geniş bir tarih aralığı için sorulduğunda [ListenBrainz kullanıcı belirtecini](https://listenbrainz.org/settings/) aracın parola alanına gir. Araç resmi arşivi ListenBrainz’den okur. ZIP veya JSON yüklemek gerekmez. Arşiv hazırlanırken sayfayı kapatabilirsin.
+
+ListenBrainz’e gönderilen dinlemeler [herkese açık ve CC0 lisanslıdır](https://listenbrainz.org/terms-of-service/). Bağlantı öncesindeki dinlemeler, ListenBrainz’de kayıtlıysa veya daha sonra içe aktarılırsa görünür. Aynı dinlemeyi iki kaynaktan göndermek tekrar oluşturabilir.
+
+Uygulama mevcut parça sürelerinden tahmini dakika ve saat hesaplar. Süresi bulunamayan kayıtlar yalnızca dinleme adedine katılır. Açık geçmiş, dönem başına en fazla 10 sayfa ile okunur. Daha büyük dönemlerde araç [resmi arşivi](https://listenbrainz.readthedocs.io/en/latest/users/api/export.html) kullanır. Arşiv için girilen belirteç oturum belleğindedir, Cloudflare Worker üzerinden HTTPS ile yalnızca ListenBrainz’e iletilir ve tarayıcı deposuna yazılmaz.
+
+### ListenBrainz köprüsü
+
+`worker/` klasörü GitHub Pages ile ListenBrainz arasındaki köprüdür. Worker’ı `wrangler deploy --config tools/spotify-stats/worker/wrangler.jsonc` ile dağıt. [ListenBrainz’in istek aralığına ve User-Agent koşuluna](https://listenbrainz.readthedocs.io/en/latest/users/api/index.html#rate-limiting) tek bir Durable Object ile uyulur. Cloudflare ücretsiz planı yeterlidir. Başka bir Worker adresi kullanılırsa `listenbrainz.js` içindeki adresi güncelle.
+
+## İsteğe bağlı Last.fm kurulumu
 
 1. [Last.fm Uygulamalar](https://www.last.fm/settings/applications) sayfasında **Spotify Scrobbling** bağlantısını aç. Dinlemelerinin Last.fm profilinde kaydedildiğini kontrol et. [API hesabı ekranında](https://www.last.fm/api/account/create) Last.fm, API anahtarı oluşturmak ve kullanmak için etkin Pro aboneliği gerektiğini belirtiyor. Spotify bağlantısı bu API erişiminden ayrı çalışır.
 2. Hostinginde **PHP 8.1+**, **cURL** ve **PDO SQLite** etkin olsun. Sadece bu aracın [index.php](backend/index.php) ve [service.php](backend/service.php) dosyalarını HTTPS üzerinden ulaşılabilen bir dizine, örneğin `public_html/spotify-stats/` dizinine yükle. Ayrı veritabanı sunucusu, MySQL hesabı ve zamanlanmış görev gerekmiyor.

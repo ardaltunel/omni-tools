@@ -103,6 +103,7 @@
 .ss-warning { color: var(--ss-warn); }
 .ss-warning .ss-button { margin-top: 8px; }
 .ss-filters { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.ss-archive { display: grid; gap: 10px; margin-top: 14px; }
 .ss-filter-fields label { flex: 1 1 auto; }
 .ss-skeleton, .ss-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
 .ss-skeleton { margin-top: 14px; }

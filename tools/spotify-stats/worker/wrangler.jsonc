@@ -1,0 +1,14 @@
+{
+  "name": "omni-tools-spotify-stats",
+  "main": "index.mjs",
+  "compatibility_date": "2026-08-24",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": {
+    "bindings": [{ "name": "LISTENBRAINZ", "class_name": "ListenBrainzGate" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ListenBrainzGate"] }
+  ]
+}

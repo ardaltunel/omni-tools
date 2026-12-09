@@ -20,3 +20,5 @@ server.err.log
 /tools/omni-ai/worker/.wrangler-dry-run/
 /tools/omni-ai/worker/.dev.vars
 /tools/omni-ai/worker/.env*
+/.wrangler/
+/tools/spotify-stats/worker/.wrangler/
