@@ -83,7 +83,7 @@
     <link rel="stylesheet" href="tools/block-blast/style.css?v=1">
     <link rel="stylesheet" href="tools/roulette/style.css?v=7">
     <link rel="stylesheet" href="tools/pisti/style.css?v=5">
-    <link rel="stylesheet" href="tools/spotify-stats/style.css?v=3">
+    <link rel="stylesheet" href="tools/spotify-stats/style.css?v=4">
     <link rel="stylesheet" href="tools/slot-game/style.css?v=21">
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=8">
@@ -876,11 +876,18 @@
 
             <section id="spotify-stats" class="tool-panel" aria-labelledby="ss-title">
                 <div class="ss-shell" data-ss-root data-endpoint="">
-                    <header class="ss-hero">
-                        <div class="ss-hero-copy">
-                            <p class="ss-eyebrow">Spotify Stats</p>
+                    <header class="ss-header">
+                        <div class="ss-heading">
                             <h2 id="ss-title">Spotify Dinleme İstatistikleri</h2>
-                            <p>En çok dinlediklerini, dinleme alışkanlıklarını ve yılının müzik özetini gör.</p>
+                            <p id="ss-intro">Dinleme geçmişini, favorilerini ve yıllık müzik özetini incele.</p>
+                        </div>
+                        <div class="ss-account" id="ss-account" hidden>
+                            <span class="ss-account-mark" id="ss-account-mark" aria-hidden="true"></span>
+                            <div class="ss-account-copy">
+                                <a id="ss-account-name" target="_blank" rel="noopener noreferrer"></a>
+                                <small id="ss-account-source"></small>
+                            </div>
+                            <button class="ss-button ss-quiet" type="button" id="ss-disconnect">Profil değiştir</button>
                         </div>
                     </header>
                     <div id="ss-entry" class="ss-entry">
@@ -907,7 +914,7 @@
                             <h3>Spotify’ı ListenBrainz’e bağla</h3>
                             <ol>
                                 <li>Ücretsiz MusicBrainz hesabınla ListenBrainz’e giriş yap.</li>
-                                <li>Müzik servisleri ayarlarında <strong>Spotify</strong> bağlantısını aç ve Spotify’da izin ver.</li>
+                                <li>Müzik servisleri ayarlarında <strong>Record listening history</strong> seçeneğini aç ve Spotify’da izin ver.</li>
                                 <li>İlk dinlemeler profiline geldikten sonra MusicBrainz kullanıcı adını bu araca gir.</li>
                             </ol>
                             <a class="ss-guide-link" href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener noreferrer">ListenBrainz Müzik Hizmetleri ↗</a>
@@ -938,9 +945,9 @@
                             <label id="ss-year-field" hidden>Yıl<select id="ss-year"></select></label>
                             <label id="ss-from-field" hidden>Başlangıç<input id="ss-from" type="date"></label>
                             <label id="ss-to-field" hidden>Bitiş<input id="ss-to" type="date"></label>
-                            <button class="ss-button ss-primary" id="ss-apply" type="submit">Uygula</button>
+                            <button class="ss-button ss-primary" id="ss-apply" type="submit">Güncelle</button>
                         </div>
-                        <button class="ss-button" type="button" id="ss-disconnect">Oturumu kapat</button>
+                        <p id="ss-report-context" class="ss-report-context"></p>
                     </form>
                     <form id="ss-archive" class="ss-card ss-archive" hidden>
                         <h3>ListenBrainz arşivin</h3>
@@ -958,11 +965,17 @@
                     <div id="ss-skeleton" class="ss-skeleton" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
 
                     <div id="ss-dashboard" class="ss-dashboard" hidden>
-                        <div class="ss-report-header">
-                            <div><h3 id="ss-report-title" tabindex="-1">Dinleme özeti</h3><p id="ss-report-context" class="ss-muted"></p></div>
+                        <div class="ss-report-header" id="ss-report-header" hidden>
+                            <div><h3 id="ss-report-title" tabindex="-1">Dinleme özeti</h3><p id="ss-report-quality" class="ss-muted" hidden></p></div>
                             <button id="ss-story-open" type="button" class="ss-button ss-primary">Kişisel özeti izle</button>
                         </div>
-                        <div id="ss-empty" class="ss-card ss-empty" hidden></div>
+                        <section id="ss-empty" class="ss-card ss-empty" aria-labelledby="ss-empty-title" aria-live="polite" hidden>
+                            <div class="ss-empty-copy">
+                                <h3 id="ss-empty-title"></h3>
+                                <p id="ss-empty-text"></p>
+                                <div id="ss-empty-actions" class="ss-empty-actions" hidden></div>
+                            </div>
+                        </section>
                         <div id="ss-report-content" hidden>
                             <div class="ss-metrics" id="ss-metrics"></div>
                             <div class="ss-card ss-coverage" id="ss-coverage"></div>
@@ -988,15 +1001,15 @@
                                 <section class="ss-card" aria-labelledby="ss-recent-heading"><h3 id="ss-recent-heading">Son dinlenenler</h3><ul class="ss-list ss-recent" id="ss-recent"></ul></section>
                             </div>
                         </div>
-                        <section class="ss-card ss-compare" aria-labelledby="ss-compare-heading">
-                            <h3 id="ss-compare-heading">Yılları karşılaştır</h3>
+                        <details class="ss-card ss-compare" id="ss-compare" hidden>
+                            <summary>Yılları karşılaştır</summary>
                             <form id="ss-compare-form" class="ss-connect-row">
                                 <label>Birinci yıl<select id="ss-year-a" required></select></label>
                                 <label>İkinci yıl<select id="ss-year-b" required></select></label>
                                 <button class="ss-button" id="ss-compare-submit" type="submit">Karşılaştır</button>
                             </form>
                             <div id="ss-comparison" aria-live="polite"></div>
-                        </section>
+                        </details>
                     </div>
                     <footer class="ss-source"><a id="ss-attribution" href="https://listenbrainz.org/" target="_blank" rel="noopener noreferrer">ListenBrainz · MetaBrainz</a><a id="ss-terms" href="https://listenbrainz.readthedocs.io/en/latest/users/api/" target="_blank" rel="noopener noreferrer">API belgeleri</a></footer>
                     <dialog id="ss-story" class="ss-story" aria-labelledby="ss-story-heading">
@@ -6107,7 +6120,7 @@ Disallow:</code></pre>
     <script src="tools/spotify-stats/client.js?v=1"></script>
     <script src="tools/spotify-stats/listenbrainz.js?v=1"></script>
     <script src="tools/spotify-stats/archive.js?v=1"></script>
-    <script src="tools/spotify-stats/app.js?v=3"></script>
+    <script src="tools/spotify-stats/app.js?v=4"></script>
     <script src="tools/slot-game/engine.js?v=6"></script>
     <script src="tools/slot-game/app.js?v=14"></script>
     <script src="tools/2048/script.js?v=1"></script>

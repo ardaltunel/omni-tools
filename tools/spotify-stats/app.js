@@ -27,6 +27,7 @@
     const preferences = loadPreferences();
     const publicApi = listenBrainz.createApi();
     const isListenBrainz = () => $("provider").value === "listenbrainz";
+    const musicServices = "https://listenbrainz.org/settings/music-services/details/";
 
     function loadPreferences() {
         try { return JSON.parse(localStorage.getItem(stateKey)) || {}; }
@@ -136,14 +137,19 @@
         run?.abort();
         run = null;
         session = scan = compared = null;
-        root.removeAttribute("data-connected");
-        $("entry").hidden = false;
+        $("entry").hidden = $("intro").hidden = false;
+        $("account").hidden = true;
+        $("compare").open = false;
+        $("compare").hidden = true;
+        $("account-name").removeAttribute("href");
+        $("account-name").textContent = "";
         reportCache.clear();
         durations.clear();
         for (const name of ["report-context", "metrics", "coverage", "chart", "chart-table", "ranking-list", "recent", "comparison", "story-content"]) {
             $(name).replaceChildren();
         }
         $("code").value = "";
+        $("apply").disabled = false;
         $("filters").hidden = $("dashboard").hidden = true;
         if ($("story").open) $("story").close();
         setProgress("");
@@ -270,13 +276,19 @@
             if (job.signal.aborted) return;
             if (!Number.isSafeInteger(profile.snapshot) || typeof profile.name !== "string") throw new client.ApiError("UPSTREAM_RESPONSE");
             session = { account, profile };
+            const free = isListenBrainz();
+            $("account-mark").textContent = Array.from(profile.name)[0] || "";
+            $("account-name").textContent = "@" + profile.name;
+            $("account-name").href = free ? "https://listenbrainz.org/user/" + encodeURIComponent(profile.name) + "/"
+                : core.lastFmLink("user", profile.name);
+            $("account-source").textContent = free ? "ListenBrainz" : "Last.fm";
+            $("account").hidden = false;
             $("code").value = "";
             $("period").value = "year";
             years(profile);
             updateFilters();
             $("filters").hidden = false;
-            root.dataset.connected = "";
-            $("entry").hidden = true;
+            $("entry").hidden = $("intro").hidden = true;
             $("load").disabled = false;
             await loadReport(false);
         } catch (error) {
@@ -334,12 +346,14 @@
         if (!session) return;
         const job = begin();
         let target = previous;
+        $("apply").disabled = true;
         $("compare-submit").disabled = true;
         setProgress("Dönem hazırlanıyor…");
         try {
-            if (refresh && (!isListenBrainz() || Date.now() - session.profile.snapshot * 1000 >= 60000)) {
+            if (refresh) {
                 const profile = await readProfile(session.account, job.signal);
                 job.signal.throwIfAborted();
+                if (isListenBrainz() && profile.count !== session.profile.count) reportCache.clear();
                 session.profile = profile;
             }
             job.signal.throwIfAborted();
@@ -358,6 +372,7 @@
             if (isListenBrainz() && target.allTime) firstChart(target.report.range);
             showReport(true);
             setProgress("");
+            $("apply").disabled = false;
             $("compare-submit").disabled = $("year-a").options.length < 2;
             await metadata([target.report, ...(compared?.ready ? compared.scans.map((item) => item.report) : [])], job);
         } catch (error) {
@@ -369,7 +384,10 @@
                 error.code === "HISTORY_CHANGED" ? null : target),
             target && !target.finished && target.report.count ? "Rapor şu anda kısmi. " : "");
         } finally {
-            if (run === job) $("compare-submit").disabled = $("year-a").options.length < 2;
+            if (run === job) {
+                $("apply").disabled = false;
+                $("compare-submit").disabled = $("year-a").options.length < 2;
+            }
         }
     }
 
@@ -423,10 +441,10 @@
             );
             $("coverage").replaceChildren(make("strong", "", "Süre nasıl hesaplanır? "));
             $("coverage").append(document.createTextNode(
-                "Kaydedilen dinlemelerin şarkı süreleri toplanır. Bu tahmin, Spotify’da gerçekten dinlenen süreyi ölçmez. " +
-                number(totals.unknownTracks) + " şarkıda (" + number(totals.unknown) + " kayıt) süre bulunamadı. " +
+                "Tahmin, kaydedilen parçaların bilinen tam sürelerinin toplamıdır. " +
+                (totals.unknown ? number(totals.unknownTracks) + " şarkıya ait " + number(totals.unknown) + " kaydın süresi bulunamadı. " : "") +
                 (totals.pending ? number(totals.pending) + " kayıt için süre kontrolü bekleniyor. " : "") +
-                "Süresi bilinmeyen kayıtlar dakika hesabına katılmaz. İlk kayıt: " + stamp(report.first) + "."
+                "Bu dönemdeki ilk kayıt " + stamp(report.first) + "."
             ));
             if (first || $("chart-metric").value === "milliseconds") renderChart();
         }
@@ -435,26 +453,35 @@
 
     function showReport(first) {
         const { report } = scan;
+        const hasRecords = report.count > 0;
+        const emptyProfile = isListenBrainz() && session.profile.count === 0 && !hasRecords;
         $("dashboard").hidden = false;
-        $("report-content").hidden = report.count === 0;
-        $("empty").hidden = report.count !== 0;
-        $("story-open").hidden = report.count === 0;
+        $("report-content").hidden = $("report-header").hidden = !hasRecords;
+        $("empty").hidden = hasRecords;
+        $("compare").hidden = emptyProfile;
         $("report-title").textContent = scan.finished ? "Dinleme özeti" : "Dinleme özeti · kısmi";
-        const notes = [dayLabel(report.range.startDay) + " – " + dayLabel(report.range.endDay)];
-        if (scan.fetchedAt) notes.push("Son güncelleme " + stamp(scan.fetchedAt));
+        const dateRange = dayLabel(report.range.startDay) + " – " + dayLabel(report.range.endDay);
+        const checkedAt = scan.fetchedAt || (emptyProfile ? session.profile.snapshot - 1 : 0);
+        $("report-context").replaceChildren(make("span", "", dateRange));
+        if (checkedAt) $("report-context").append(make("small", "", "Son kontrol " + stamp(checkedAt)));
+        const notes = [];
         if (report.duplicates) notes.push(number(report.duplicates) + " tekrar sayılmadı");
         if (scan.finished && scan.expected !== null && scan.expected !== report.count + report.duplicates) notes.push("Servisin toplamı ile alınan kayıtlar farklı");
-        $("report-context").replaceChildren(
-            link(isListenBrainz() ? "https://listenbrainz.org/user/" + encodeURIComponent(session.profile.name) + "/"
-                : core.lastFmLink("user", session.profile.name), "@" + session.profile.name),
-            document.createTextNode(" · " + notes.join(" · "))
-        );
-        if (report.count === 0) {
-            $("empty").textContent = isListenBrainz()
-                ? "Bu aralıkta dinleme kaydı yok. Başka bir tarih aralığı seç veya ListenBrainz’de Spotify bağlantısını kontrol et."
-                : "Bu aralıkta Last.fm kaydı bulunamadı. Başka bir aralık seç veya Spotify Scrobbling bağlantısını Last.fm’de kontrol et.";
+        $("report-quality").textContent = notes.join(" · ");
+        $("report-quality").hidden = notes.length === 0;
+        if (!hasRecords) {
+            $("empty-title").textContent = emptyProfile ? "ListenBrainz’de henüz kayıt yok" : "Bu dönemde dinleme kaydı yok";
+            $("empty-text").textContent = emptyProfile
+                ? "Spotify’daki dinlemelerin ListenBrainz’e yansıması birkaç dakika sürebilir. İlk kayıt profiline geldiğinde Güncelle’ye bas."
+                : "Dinlemelerini görmek için başka bir tarih aralığı seç.";
+            $("empty-actions").replaceChildren();
+            if (emptyProfile) $("empty-actions").append(
+                link(musicServices, "Spotify bağlantısını kontrol et"),
+                link("https://listenbrainz.org/settings/import/", "Eski dinlemeleri içe aktar")
+            );
+            $("empty-actions").hidden = !emptyProfile;
         }
-        if (first && report.count) {
+        if (first && hasRecords) {
             renderRanking();
             $("recent").replaceChildren(...report.recent.map((item) => row(item, "tracks", null, true)));
         }
