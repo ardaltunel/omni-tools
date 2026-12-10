@@ -7,9 +7,11 @@ window.Words = Words;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const displayLetter = (letter) => letter.toLocaleUpperCase("tr-TR");
 const normalizeLetter = (letter) => letter.toLocaleLowerCase("tr-TR");
-const isTurkishLetter = (value) => /^[abcçdefgğhıijklmnoöprsştuüvyzqwx]$/i.test(value);
+const isTurkishLetter = (value) => /^[abcçdefgğhıijklmnoöprsştuüvyzqwx]$/.test(value);
 const normalizeWord = (word) => Array.from(word).map(normalizeLetter).join("");
-const isWordleActive = () => document.querySelector(".tool-panel.active")?.id === "wordle";
+const wordlePanel = document.getElementById("wordle");
+const wordleBoard = wordlePanel.querySelector(".wordle-board");
+const wordleGame = wordlePanel.querySelector(".wordle-game");
 const wordleWordSet = new Set(Words.map(normalizeWord));
 const commonWordleWords = new Set([
     "akşam", "alarm", "alıcı", "altın", "anlam", "araba", "aracı", "arife", "armut", "artık",
@@ -68,6 +70,7 @@ let answerLetters = [];
 let score = 0;
 let currentRow = 0;
 let currentCol = 0;
+let wordleInputLocked = false;
 let wordleStats = { games: 0, wins: 0, streak: 0 };
 const wordLength = 5;
 const maxGuesses = 6;
@@ -76,11 +79,13 @@ let wordleRequiredExact = Array(wordLength).fill(null);
 let wordleRequiredCounts = {};
 let wordleBlockedPositions = Array.from({ length: wordLength }, () => new Set());
 let wordleMessageTimer = null;
-const wordleGames = document.getElementById("wordle-games");
-const wordleWins = document.getElementById("wordle-wins");
-const wordleStreak = document.getElementById("wordle-streak");
-const wordleSummary = document.getElementById("wordle-summary");
-const wordleHardButton = document.getElementById("wordle-hard");
+const wordleScore = wordlePanel.querySelector("#score");
+const wordleMessage = wordlePanel.querySelector("#message");
+const wordleGames = wordlePanel.querySelector("#wordle-games");
+const wordleWins = wordlePanel.querySelector("#wordle-wins");
+const wordleStreak = wordlePanel.querySelector("#wordle-streak");
+const wordleSummary = wordlePanel.querySelector("#wordle-summary");
+const wordleHardButton = wordlePanel.querySelector("#wordle-hard");
 
 function pickWord() {
     answer = pickWeightedWordleAnswer();
@@ -101,12 +106,12 @@ function pickWeightedWordleAnswer() {
 function startGame() {
     currentRow = 0;
     currentCol = 0;
+    wordleInputLocked = false;
     resetWordleHardRules();
     pickWord();
-    document.getElementById("score").textContent = `Skor: ${score}`;
-    document.getElementById("grid").innerHTML = "";
-    document.getElementById("message").innerHTML = "&nbsp;";
-    document.getElementById("message").className = "message";
+    wordleScore.textContent = `Skor: ${score}`;
+    wordleBoard.replaceChildren();
+    sendMessage("message", "&nbsp;");
     wordleSummary.textContent = "Klavye ile de oynayabilirsin.";
     updateWordleStats();
     buildGrid();
@@ -120,7 +125,6 @@ function resetWordleHardRules() {
 }
 
 function buildGrid() {
-    const grid = document.getElementById("grid");
     for (let rowIndex = 0; rowIndex < maxGuesses; rowIndex++) {
         const row = document.createElement("div");
         row.className = "row";
@@ -132,12 +136,12 @@ function buildGrid() {
             cell.dataset.col = colIndex;
             row.appendChild(cell);
         }
-        grid.appendChild(row);
+        wordleBoard.appendChild(row);
     }
 }
 
 function buildKeyboard() {
-    document.getElementById("keyboard")?.remove();
+    wordleGame.querySelector("#keyboard")?.remove();
     const keyboard = document.createElement("div");
     keyboard.id = "keyboard";
 
@@ -151,15 +155,15 @@ function buildKeyboard() {
         </div>
     `).join("");
 
-    document.getElementById("game").appendChild(keyboard);
+    wordleGame.appendChild(keyboard);
 }
 
 function getActiveRow() {
-    return document.querySelector(`[data-row="${currentRow}"]`);
+    return wordleBoard.children[currentRow];
 }
 
 function typeLetter(letter) {
-    if (currentCol >= wordLength || currentRow >= maxGuesses) return;
+    if (wordleInputLocked || currentCol >= wordLength || currentRow >= maxGuesses) return;
     const row = getActiveRow();
     const cell = row.children[currentCol];
     cell.textContent = displayLetter(letter);
@@ -169,7 +173,7 @@ function typeLetter(letter) {
 }
 
 function deleteLetter() {
-    if (currentCol <= 0 || currentRow >= maxGuesses) return;
+    if (wordleInputLocked || currentCol <= 0 || currentRow >= maxGuesses) return;
     currentCol--;
     const row = getActiveRow();
     const cell = row.children[currentCol];
@@ -179,7 +183,7 @@ function deleteLetter() {
 }
 
 async function submitGuess() {
-    if (currentRow >= maxGuesses) return;
+    if (wordleInputLocked || currentRow >= maxGuesses) return;
     const row = getActiveRow();
     const guessLetters = Array.from(row.children).map((cell) => cell.dataset.letter || "");
     const guess = guessLetters.join("");
@@ -200,6 +204,7 @@ async function submitGuess() {
         return;
     }
 
+    wordleInputLocked = true;
     const marks = scoreGuess(guessLetters, answerLetters);
     for (let index = 0; index < wordLength; index++) {
         row.children[index].className = `element flipped ${marks[index]}`;
@@ -210,7 +215,7 @@ async function submitGuess() {
 
     if (guess === answer) {
         score += Math.round(1000 / (currentRow + 1));
-        document.getElementById("score").textContent = `Skor: ${score}`;
+        wordleScore.textContent = `Skor: ${score}`;
         finishWordleGame(true, currentRow + 1);
         sendMessage("success", "Tebrikler, kelimeyi buldun!");
         setTimeout(startGame, 2200);
@@ -227,6 +232,7 @@ async function submitGuess() {
         return;
     }
 
+    wordleInputLocked = false;
     sendMessage("message", "&nbsp;");
 }
 
@@ -330,7 +336,7 @@ function scoreGuess(guessLetters, targetLetters) {
 }
 
 function updateKeyState(letter, state) {
-    const button = document.querySelector(`button[data-key="${letter}"]`);
+    const button = wordleGame.querySelector(`.wordle-key[data-key="${letter}"]`);
     if (!button) return;
     const priority = { wrong: 1, invalid: 2, correct: 3 };
     const current = button.dataset.state || "";
@@ -341,19 +347,18 @@ function updateKeyState(letter, state) {
 }
 
 function sendMessage(type, message) {
-    const messageContainer = document.getElementById("message");
     clearTimeout(wordleMessageTimer);
-    messageContainer.className = type === "message" ? "message" : `message ${type}`;
+    wordleMessage.className = type === "message" ? "message" : `message ${type}`;
     if (message === "&nbsp;") {
-        messageContainer.innerHTML = "&nbsp;";
+        wordleMessage.innerHTML = "&nbsp;";
     } else {
-        messageContainer.textContent = message;
+        wordleMessage.textContent = message;
     }
 
     if (type === "error") {
         wordleMessageTimer = setTimeout(() => {
-            messageContainer.className = "message";
-            messageContainer.innerHTML = "&nbsp;";
+            wordleMessage.className = "message";
+            wordleMessage.innerHTML = "&nbsp;";
         }, 3000);
     }
 }
@@ -371,8 +376,9 @@ wordleHardButton?.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
-    if (!isWordleActive()) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!wordlePanel.classList.contains("active")) return;
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName)) return;
 
     if (event.key === "Backspace") {
         event.preventDefault();
@@ -386,15 +392,16 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
-    if (isTurkishLetter(event.key)) {
+    const letter = normalizeLetter(event.key);
+    if (isTurkishLetter(letter)) {
         event.preventDefault();
-        typeLetter(normalizeLetter(event.key));
+        typeLetter(letter);
     }
 });
 
-document.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-key]");
-    if (!button || !button.closest("#wordle")) return;
+wordleGame.addEventListener("click", (event) => {
+    const button = event.target.closest(".wordle-key");
+    if (!button) return;
 
     const key = button.dataset.key;
     if (key === "DEL") deleteLetter();
