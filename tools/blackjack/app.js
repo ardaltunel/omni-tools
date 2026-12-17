@@ -1097,7 +1097,6 @@
         if (!drag) return;
         const current = drag;
         drag = null;
-        if (current.frame) window.cancelAnimationFrame(current.frame);
         current.ghost?.remove();
         current.source.classList.remove("is-dragging");
         seats.forEach(({ button }) => button.classList.remove("is-drag-over"));
@@ -1110,26 +1109,13 @@
         seats.forEach(({ button }, index) => button.classList.toggle("is-drag-over", index === spot));
     }
 
-    function scrollChipDrag() {
-        if (!drag?.ghost) return;
-        drag.frame = 0;
-        const edge = 65;
-        const movement = drag.y < edge ? -Math.min(15, (edge - drag.y) / 4)
-            : drag.y > window.innerHeight - edge ? Math.min(15, (drag.y - window.innerHeight + edge) / 4) : 0;
-        if (!movement) return;
-        const before = window.scrollY;
-        window.scrollBy({ top: movement, behavior: "instant" });
-        previewChipDrag();
-        if (window.scrollY !== before) drag.frame = window.requestAnimationFrame(scrollChipDrag);
-    }
-
     function startChipDrag(event) {
         const source = event.currentTarget;
         if (busy || source.disabled || drag || event.isPrimary === false || event.button !== 0 || game.phase !== engine.PHASES.BETTING || !isTableActive()) return;
         const box = source.getBoundingClientRect();
         suppressChipClick = false;
         drag = { source, pointerId: event.pointerId, pointerType: event.pointerType, startX: event.clientX, startY: event.clientY,
-            x: event.clientX, y: event.clientY, offsetX: event.clientX - box.left, offsetY: event.clientY - box.top, box, frame: 0, ghost: null };
+            x: event.clientX, y: event.clientY, offsetX: event.clientX - box.left, offsetY: event.clientY - box.top, box, ghost: null };
         source.setPointerCapture(event.pointerId);
         audio.unlock();
     }
@@ -1155,7 +1141,6 @@
         event.preventDefault();
         drag.ghost.style.transform = `translate3d(${event.clientX - drag.offsetX}px,${event.clientY - drag.offsetY}px,0)`;
         previewChipDrag();
-        if (!drag.frame) drag.frame = window.requestAnimationFrame(scrollChipDrag);
     }
 
     function finishChipDrag(event) {
