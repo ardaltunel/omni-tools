@@ -486,28 +486,9 @@
     font-weight: 900;
 }
 
-.slot-game-cell.is-incoming {
-    animation: slot-symbol-drop 480ms cubic-bezier(0.15, 0.82, 0.26, 1.12) both;
-    animation-delay: var(--slot-delay);
-}
-
-.slot-game-cell.is-winning {
-    z-index: 3;
-    border-color: rgba(255, 244, 199, 0.9);
-    animation: slot-win-pulse 340ms ease-in-out infinite alternate;
-}
-
-.slot-game-cell.is-exploding {
-    animation: slot-symbol-explode 260ms ease-in forwards;
-}
-
 .slot-game-cell.is-collected {
     z-index: 3;
     animation: slot-multiplier-collect 520ms ease-in-out 2;
-}
-
-.slot-game-machine.is-spinning .slot-game-grid {
-    animation: slot-grid-charge 360ms ease-in-out;
 }
 
 .slot-game-machine.is-hit {
@@ -1317,28 +1298,8 @@
     filter: drop-shadow(0 0 5px currentColor);
 }
 
-@keyframes slot-symbol-drop {
-    from { opacity: 0; transform: translateY(-65%) scale(0.88); filter: blur(5px); }
-    70% { opacity: 1; transform: translateY(4%) scale(1.02); filter: blur(0); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-}
-
-@keyframes slot-win-pulse {
-    from { transform: scale(1); filter: brightness(1); box-shadow: inset 0 0 18px rgba(255, 236, 168, 0.08), 0 0 6px rgba(255, 220, 121, 0.24); }
-    to { transform: scale(1.055); filter: brightness(1.35); box-shadow: inset 0 0 26px rgba(255, 236, 168, 0.2), 0 0 20px rgba(255, 220, 121, 0.48); }
-}
-
-@keyframes slot-symbol-explode {
-    40% { opacity: 1; transform: scale(1.12) rotate(2deg); filter: brightness(1.7); }
-    to { opacity: 0; transform: scale(1.55) rotate(-8deg); filter: blur(7px) brightness(2); }
-}
-
 @keyframes slot-multiplier-collect {
     50% { border-color: #fff0ad; filter: brightness(1.45); transform: scale(1.07); box-shadow: inset 0 0 28px rgba(255, 225, 139, 0.26), 0 0 24px rgba(201, 157, 255, 0.48); }
-}
-
-@keyframes slot-grid-charge {
-    50% { filter: brightness(1.18); transform: scale(0.995); }
 }
 
 @keyframes slot-particle-burst {
@@ -1999,7 +1960,7 @@
     gap: 0;
     border-radius: 7px;
     background:
-        linear-gradient(#050411,#251535 24%,#32204f 51%,#1e1234 77%,#080612);
+        radial-gradient(ellipse at 50% 40%,#49285f,#25183f 68%,#160e2c);
     box-shadow: inset 0 0 18px #000b;
 }
 .slot-game-grid::before,.slot-game-grid::after {
@@ -2011,8 +1972,8 @@
 .slot-game-grid::after {
     z-index: 6;
     background:
-        linear-gradient(90deg,#8b602a, #ffda88 1px, #311605 2px, transparent 3px,transparent calc(100% - 2px), #06020a 100%) 0 0/16.666667% 100%,
-        linear-gradient(#0009,transparent 13%,#ffffff08 30%,#ffffff0d 36%,transparent 37%,transparent 86%,#0009);
+        linear-gradient(90deg,#f5ceff40,transparent 2px,transparent 98%,#200b3338) 0 0/16.666667% 100%,
+        linear-gradient(#10052688,transparent 17%,#ffbcff0a 42%,transparent 83%,#10052688);
     box-shadow: inset 0 4px 8px #0009,inset 0 -4px 8px #000a;
 }
 .slot-game-grid-frame::before,.slot-game-grid-frame::after { display: none; }
@@ -2022,8 +1983,8 @@
     height: 93%; width: auto; max-width: 96%; aspect-ratio: 1;
     filter: none;
 }
-.slot-game-cell[data-row="0"] .slot-game-symbol-art { transform: perspective(350px) rotateX(25deg); }
-.slot-game-cell[data-row="4"] .slot-game-symbol-art { transform: perspective(350px) rotateX(-25deg); }
+.slot-game-cell[data-row="0"] .slot-game-symbol-art { transform: perspective(350px) rotateX(10deg); }
+.slot-game-cell[data-row="4"] .slot-game-symbol-art { transform: perspective(350px) rotateX(-10deg); }
 .slot-game-cell:not(.is-winning),.slot-game-pay-icon { mix-blend-mode: screen; }
 .slot-game-pay-icon { filter: none; }
 .slot-gem {
@@ -2041,29 +2002,20 @@
 .slot-gem-rune,.slot-gem-nova,.slot-gem-gateway {
     --y: 90%; clip-path: inset(0); transform: none;
 }
-.slot-game-cell.is-winning { background: radial-gradient(ellipse,#e7b8537a,transparent); box-shadow: inset 0 0 0 2px #ffdd79; }
-.slot-game-cell.is-winning .slot-game-symbol-art { mix-blend-mode: screen; }
 .slot-game-cell.is-scatter { background: radial-gradient(ellipse,#8826cf63,transparent); }
 .slot-game-cell.is-scatter .slot-game-symbol-art { mix-blend-mode: screen; height: 78%; align-self: start; }
-.slot-game-cell.is-multiplier,.slot-reel-facet.is-multiplier {
+.slot-game-cell.is-multiplier {
     border-radius: 0;
     background: radial-gradient(circle at center,#3d1260 15%,#8823b4 30%,#fbc1ff 33%,#9e4e0c 35%,#ffdc7d 38%,transparent 40%);
 }
 .slot-game-multiplier-value { color: #fffbea; text-shadow: 0 2px 1px #23042a,0 0 9px #fdacff; }
-.slot-game-machine.is-spinning .slot-game-grid { animation: none; }
-
-/* Each drum rotates around an axle behind the glass. Keep real grid cells
-   available to assistive technology while the visual strips pass over them. */
-.slot-game-grid:has(.slot-reels) > .slot-game-cell { opacity: 0; }
-.slot-reels { position: absolute; inset: 0; display: flex; pointer-events: none; mix-blend-mode: screen; }
-.slot-reel-window { flex: 1; min-width: 0; overflow: hidden; position: relative; }
-.slot-reel-drum {
-    position: absolute; top: 40%; height: 20%; width: 100%;
-    transform-style: preserve-3d;
-}
-.slot-reel-facet {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    backface-visibility: hidden;
+.slot-outgoing {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(5,minmax(0,1fr)) / repeat(6,minmax(0,1fr));
+    pointer-events: none;
+    mix-blend-mode: screen;
 }
 .slot-game-controls {
     border-top: 1px solid #614329;
@@ -2110,25 +2062,73 @@
     .slot-game-machine-head::before,.slot-game-machine-head::after { animation: none !important; }
 }
 
-/* Staggered reel settling and jewel reactions. */
-.slot-game-cell.is-incoming {animation:slot-reel-arrive var(--slot-drop-duration,440ms) cubic-bezier(.18,.65,.3,1) both;animation-delay:var(--slot-delay);}
-@keyframes slot-reel-arrive {
- 0% {opacity:0;transform:translateY(-170%) scaleY(1.3);filter:blur(5px);}
- 35% {opacity:1;filter:blur(2px);}
- 78% {transform:translateY(7%) scaleY(.94);filter:blur(0);}
- 92% {transform:translateY(-3%) scaleY(1.02);}
- 100% {opacity:1;transform:translateY(0) scaleY(1);filter:blur(0);}
+/* The jewel, halo and sparks have separate transforms so the light can
+   keep expanding after the jewel has disappeared. */
+.slot-game-machine { transition: box-shadow .32s ease; }
+.slot-game-grid { --lift: 440ms; --pop: 370ms; }
+.slot-game-grid.is-fast { --lift: 110ms; --pop: 100ms; }
+.slot-game-cell.is-winning {
+    z-index: 3;
+    overflow: visible;
+    mix-blend-mode: screen;
+    background: radial-gradient(circle, #ffa7d844, transparent 67%);
 }
-.slot-game-cell.is-winning .slot-game-symbol-art {animation:slot-jewel-lift 460ms ease-in-out infinite alternate;}
-@keyframes slot-jewel-lift {from {transform:scale(1);filter:drop-shadow(0 0 3px #ffdb8b44);}to {transform:scale(1.12) translateY(-3px);filter:drop-shadow(0 0 12px #ffdc8899);}}
-.slot-game-cell.is-winning::after {content:'';position:absolute;inset:12%;border:1px solid #ffe9a2;border-radius:50%;animation:slot-gold-ripple 650ms ease-out infinite;pointer-events:none;}
-@keyframes slot-gold-ripple {from {transform:scale(.5);opacity:.9;}to {transform:scale(1.25);opacity:0;}}
-.slot-game-cell.is-exploding {animation:slot-jewel-burst 290ms ease-in both;}
-@keyframes slot-jewel-burst {0% {transform:scale(1);opacity:1;}30% {transform:scale(1.16);filter:brightness(1.7);}100% {transform:scale(.25) rotate(12deg);opacity:0;filter:brightness(2);}}
-.slot-game-machine.is-spinning .slot-game-spin-ring {animation:slot-spin-ring 650ms linear infinite;}
-.slot-game-machine.is-hit .slot-game-machine-head {background:linear-gradient(90deg,#382940,#806035,#382940);transition:background 180ms;}
+.slot-game-cell.is-winning .slot-game-symbol-art {
+    animation: slot-float var(--lift) ease-in-out both;
+    mix-blend-mode: screen;
+}
+@keyframes slot-float {
+    0% { scale: 1; }
+    43% { scale: 1.13; translate: 0 -4%; filter: brightness(1.36); }
+    73% { scale: 1.04; translate: 0 1%; }
+    100% { scale: 1.09; filter: brightness(1.15); }
+}
+.slot-game-cell.is-exploding { background: none; }
+.slot-game-cell.is-exploding .slot-game-symbol-art {
+    animation: slot-dissolve var(--pop) ease-out both;
+}
+@keyframes slot-dissolve {
+    0% { scale: 1.09; }
+    22% { scale: 1.2; filter: brightness(1.7); }
+    63%,100% { scale: .12; opacity: 0; }
+}
+.slot-game-cell.is-exploding::after {
+    content: "";
+    position: absolute;
+    height: 80%;
+    aspect-ratio: 1;
+    border: 2px solid #ffe7aa;
+    box-shadow: 0 0 9px #ffc6ff, inset 0 0 12px #ffadeb;
+    border-radius: 50%;
+    animation: slot-halo var(--pop) ease-out both;
+}
+@keyframes slot-halo {
+    from { transform: scale(.35); opacity: 0; }
+    24% { opacity: .95; }
+    to { transform: scale(1.52); opacity: 0; }
+}
+.slot-game-cell.is-exploding::before {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: transparent;
+    filter: none;
+    border-radius: 50%;
+    box-shadow: 0 -24px #fff7af, 17px -14px #ffbcea, 24px 6px #c5ffff,
+        11px 20px #fff, -13px 19px #ffe5a4, -23px 0 #fc9eff, -16px -18px #fff;
+    animation: slot-sparks var(--pop) ease-out both;
+}
+@keyframes slot-sparks {
+    0%,15% { transform: scale(.4); opacity: 0; }
+    40% { opacity: 1; }
+    100% { transform: rotate(32deg) scale(1.85); opacity: 0; }
+}
+.slot-game-machine.is-spinning .slot-game-spin-ring { animation: slot-spin-ring 650ms linear infinite; }
 @media(prefers-reduced-motion:reduce) {
- .slot-game-cell.is-incoming,.slot-game-cell.is-exploding,.slot-game-cell.is-winning .slot-game-symbol-art,.slot-game-cell.is-winning::after {animation:none !important;}
+    .slot-game-cell.is-winning .slot-game-symbol-art { animation: none; }
+    .slot-game-cell.is-exploding::before,.slot-game-cell.is-exploding::after { display: none; }
 }
 
 /* Sound button and left-expanding volume bar, shared with Blackjack. */

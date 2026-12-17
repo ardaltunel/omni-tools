@@ -90,7 +90,7 @@
     volumeControl.addEventListener('pointerleave', event => {
         if (event.pointerType === 'mouse' && volumeControl.contains(document.activeElement)) document.activeElement.blur();
     });
-    const audioFiles = new Map(['spin','cascade','multiplier','win','big','mega','free','miss','toggle'].map(cue => [cue,
+    const audioFiles = new Map(['multiplier','win','big','mega','free','miss','toggle'].map(cue => [cue,
         fetch(`tools/slot-game/audio/${cue}.wav`).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null)
     ]));
     const audioBuffers = new Map();
@@ -272,7 +272,7 @@
         if (audioBuffers.has(cue)) {
             const source = context.createBufferSource();
             source.buffer = audioBuffers.get(cue);
-            if (cue === 'cascade') source.playbackRate.value = 1 + Math.min(6, detail) * .035;
+
             source.connect(audioBus);
             activeSounds.add(source);
             source.onended = () => { activeSounds.delete(source); source.disconnect(); };
@@ -283,16 +283,18 @@
             scheduleTone(context, { frequency, delay, duration, volume: volume * (soundVolume / 100), type, endFrequency });
         };
 
-        if (cue === "stop") {
-            tone(235 + detail * 8, 0, .065, .024, "triangle", 64);
-            tone(1550, .008, .021, .009, "sine", 480);
+        if (cue === "land") {
+            const note = [523, 587, 659, 784, 880, 1047][detail];
+            tone(note * .73, 0, .16, .023, "sine", note);
+            tone(note * 2, .015, .10, .007);
+        } else if (cue === "pop") {
+            [740, 988, 1318].forEach((note, i) => tone(note, i * .035, .14, .019, "sine", note * 1.55));
         } else if (cue === "spin") {
-            tone(150, 0, 0.22, 0.018, "sine", 220);
-            tone(240, 0.07, 0.24, 0.012, "sine", 330);
+            tone(220, 0, .26, .018, "sine", 440);
+            tone(330, .055, .29, .012, "sine", 660);
         } else if (cue === "cascade") {
-            const root = Math.min(760, 410 + (detail * 55));
-            tone(root, 0, 0.12, 0.035, "triangle");
-            tone(root * 1.5, 0.07, 0.16, 0.028, "sine");
+            const root = 392 * 2 ** (Math.min(detail, 8) / 12);
+            [1, 1.25, 1.5, 2].forEach((ratio, i) => tone(root * ratio, .048 * i, .32, .025));
         } else if (cue === "multiplier") {
             tone(620, 0, 0.18, 0.03, "sine");
             tone(930, 0.08, 0.22, 0.032, "sine");
@@ -342,90 +344,72 @@
         return `<span class="slot-game-symbol-art">${SYMBOL_ART[cell.id] || SYMBOL_ART.spark}</span>${cell.kind === "scatter" ? '<small class="slot-game-scatter-label">GEÇİT</small>' : ""}`;
     }
 
-    // Each cylinder has 18 facets. The old grid starts half a turn from
-    // the new one. Only the engine's final cells remain accessible.
-    function rollCylinders(previous, grid) {
-        const board = elements.grid;
-        const pitch = board.clientHeight / engine.ROWS;
-        if (!pitch || !board.animate || reducedMotion.matches) return;
-        const radius = pitch / (2 * Math.tan(Math.PI / 18)) * 1.1;
+    // Keep the outgoing board separate so only the result is exposed to screen readers.
+    function clearBoard(previous, fast) {
         const layer = document.createElement("div");
-        layer.className = "slot-reels";
+        layer.className = "slot-outgoing";
         layer.setAttribute("aria-hidden", "true");
-        const symbols = Object.values(SYMBOL_ART);
+        layer.append(...previous);
+        elements.grid.append(layer);
+        previous.forEach((cell, index) => {
+            const column = index % engine.COLUMNS;
+            const row = Math.floor(index / engine.COLUMNS);
+            const animation = cell.animate([
+                { transform: "translateY(0)", opacity: 1 },
+                { transform: "translateY(-7%) scale(1.025,.98)", offset: .22, easing: "cubic-bezier(.44,0,.78,.58)" },
+                { transform: "translateY(515%) scale(.94,1.08)", opacity: 0 }
+            ], { duration: fast ? 88 : 340, delay: column * (fast ? 9 : 52) + (engine.ROWS - row - 1) * (fast ? 1 : 7), fill: "both" });
+            if (column === engine.COLUMNS - 1 && row === 0) animation.onfinish = () => layer.remove();
+        });
+    }
+
+    function dropJewels(previous, grid, incoming) {
+        const board = elements.grid;
+        if (reducedMotion.matches || !board.animate || !incoming.size) return;
         const fast = turboEnabled;
-        for (let column = 0; column < engine.COLUMNS; column++) {
-            const windowEl = document.createElement("div");
-            windowEl.className = "slot-reel-window";
-            windowEl.style.perspective = `${pitch * 21}px`;
-            const drum = document.createElement("div");
-            drum.className = "slot-reel-drum";
-            for (let index = 0; index < 18; index++) {
-                const facet = document.createElement("div");
-                facet.className = "slot-reel-facet";
-                facet.style.transform = `rotateX(${(2 - index) * 20}deg) translateZ(${radius}px)`;
-                const old = previous[(index - 9) * engine.COLUMNS + column];
-                if (index < engine.ROWS) {
-                    const cell = grid[index][column];
-                    facet.classList.add("is-" + cell.kind);
-                    facet.innerHTML = symbolMarkup(cell);
-                } else if (index >= 9 && index < 9 + engine.ROWS && old) {
-                    facet.innerHTML = old.innerHTML;
-                } else {
-                    facet.innerHTML = `<span class="slot-game-symbol-art">${symbols[(index + column * 3) % 8]}</span>`;
-                }
-                drum.append(facet);
+        const full = incoming.size === engine.ROWS * engine.COLUMNS;
+        const cells = Array.from(board.children);
+        const starts = new Map(previous.map(cell => [cell.dataset.uid, Number(cell.dataset.row)]));
+        if (full && previous.length) clearBoard(previous, fast);
+        // A new jewel starts immediately above the surviving stack, in its own slot.
+        const gaps = grid[0].map((_, col) => grid.filter(row => incoming.has(row[col].uid)).length);
+        const serial = roundSerial;
+        cells.forEach((cell, index) => {
+            const col = index % engine.COLUMNS;
+            const row = Math.floor(index / engine.COLUMNS);
+            const jewel = grid[row][col];
+            const distance = incoming.has(jewel.uid) ? gaps[col] : row - starts.get(cell.dataset.uid);
+            if (!(distance > 0)) return;
+            const wave = full ? 158 + col * 52 : col * 15;
+            const delay = wave + (engine.ROWS - row - 1) * 14;
+            const duration = 355 + Math.sqrt(distance) * 94;
+            const animation = cell.animate([
+                { transform: `translateY(-${100 * distance}%)`, easing: "cubic-bezier(.36,.02,.73,.46)" },
+                { transform: "translateY(3%) scale(1.055,.91)", offset: .65, easing: "cubic-bezier(.18,.76,.35,1)" },
+                { transform: "translateY(-7%) scale(.975,1.045)", offset: .79, easing: "ease-in-out" },
+                { transform: "translateY(1%) scale(1.012,.985)", offset: .92 },
+                { transform: "none" }
+            ], { delay: delay * (fast ? .19 : 1), duration: duration * (fast ? .25 : 1), fill: "backwards" });
+            if (full && row === engine.ROWS - 1 && (!fast || col === engine.COLUMNS - 1)) {
+                animation.onfinish = () => {
+                    if (cell.isConnected && serial === roundSerial) playSound("land", col);
+                };
             }
-            windowEl.append(drum);
-            layer.append(windowEl);
-        }
-        board.append(layer);
-        const pose = degrees => `translateZ(${-radius}px) rotateX(${degrees}deg)`;
-        Array.from(layer.children).forEach((windowEl, column) => {
-            const drum = windowEl.firstElementChild;
-            const animation = drum.animate([
-                { transform: pose(fast ? 180 : 540), easing: "cubic-bezier(.3,.08,.32,1)" },
-                { transform: pose(-2.2), offset: .91, easing: "ease-out" },
-                { transform: pose(0) }
-            ], { duration: fast ? 145 + column * 12 : 850 + column * 120, fill: "both" });
-            animation.onfinish = () => {
-                if (!layer.isConnected) return;
-                if (!fast || column === engine.COLUMNS - 1) playSound("stop", column);
-                if (column === engine.COLUMNS - 1) layer.remove();
-            };
         });
     }
 
     function renderGrid(grid, options = {}) {
-        elements.grid.querySelector(".slot-reels")?.remove();
+        elements.grid.querySelector(".slot-outgoing")?.remove();
+        elements.grid.classList.toggle("is-fast", turboEnabled);
         const previous = Array.from(elements.grid.children);
-        const previousPositions = new Map(previous.map(cell => [cell.dataset.uid, cell.getBoundingClientRect()]));
-        const incoming = new Set(options.incomingUids || []);
-        const fullSpin = incoming.size === engine.ROWS * engine.COLUMNS;
-        elements.grid.innerHTML = grid.map((row, rowIndex) => row.map((cell, columnIndex) => {
-            const incomingClass = !fullSpin && incoming.has(cell.uid) ? " is-incoming" : "";
-            const delay = columnIndex * (turboEnabled ? 15 : 55) + rowIndex * (turboEnabled ? 2 : 8);
-            return `
-                <div class="slot-game-cell is-${cell.kind} symbol-${cell.id}${incomingClass}"
-                    role="gridcell" data-row="${rowIndex}" data-column="${columnIndex}" data-uid="${cell.uid}"
-                    aria-label="${symbolLabel(cell)}" style="--slot-delay:${delay}ms;--slot-drop-duration:${turboEnabled ? 110 : 440}ms">
-                    ${symbolMarkup(cell)}
-                </div>
-            `;
-        }).join("")).join("");
-        if (fullSpin) return rollCylinders(previous, grid);
-        if (!reducedMotion.matches) Array.from(elements.grid.children).forEach(cell => {
-            const old = previousPositions.get(cell.dataset.uid);
-            if (!old || incoming.has(cell.dataset.uid)) return;
-            const next = cell.getBoundingClientRect();
-            const y = old.top - next.top;
-            if (Math.abs(y) < 1) return;
-            cell.animate([
-                {transform:`translateY(${y}px)`},
-                {transform:'translateY(4px)',offset:.82},
-                {transform:'translateY(0)'}
-            ], {duration:turboEnabled ? 110 : 420,easing:'cubic-bezier(.25,.7,.3,1)'});
-        });
+        elements.grid.innerHTML = grid.map((row, rowIndex) => row.map((cell, columnIndex) => `
+            <div class="slot-game-cell is-${cell.kind} symbol-${cell.id}"
+                role="gridcell" data-row="${rowIndex}" data-column="${columnIndex}" data-uid="${cell.uid}"
+                aria-label="${symbolLabel(cell)}">
+                ${symbolMarkup(cell)}
+            </div>
+        `).join("")).join("");
+        dropJewels(previous, grid, new Set(options.incomingUids || []));
     }
 
     function renderReferencePanels() {
@@ -629,7 +613,7 @@
             renderGrid(currentGrid, { incomingUids });
             playSound("spin");
             updateHud();
-            await wait(timing(1510, 220));
+            await wait(timing(1080, 245));
             if (serial !== roundSerial) return;
             elements.machine.classList.remove("is-spinning");
             elements.grid.querySelectorAll(".is-scatter").forEach((cell) => cell.classList.add("is-feature-trigger"));
@@ -677,6 +661,7 @@
     }
 
     function markExplodingCells(positions) {
+        playSound("pop");
         positions.forEach(({ row, column }) => {
             elements.grid.querySelector(`[data-row="${row}"][data-column="${column}"]`)?.classList.add("is-exploding");
         });
@@ -703,7 +688,7 @@
         renderGrid(result.initialGrid, { incomingUids: allInitialUids });
         setPhase(context.mode === "free" ? "FREE SPIN" : "Dönüyor", true);
         setStatus(context.mode === "free" ? "Kasa yeniden açılıyor" : "Yörünge hızlanıyor", "Semboller kozmik kasaya düşüyor…");
-        await wait(timing(1510, 220));
+        await wait(timing(1080, 245));
         if (serial !== roundSerial) return;
         elements.machine.classList.remove("is-spinning");
 
@@ -717,15 +702,17 @@
             markWinningCells(step.removedPositions);
             playSound("cascade", step.index);
             elements.machine.classList.add("is-hit");
-            createBurst(Math.min(26, 10 + step.removedPositions.length));
-            await wait(timing(460, 100));
+            if (!reducedMotion.matches) elements.win.animate?.([
+                { scale: "1" }, { scale: "1.12", color: "#fff5b7", offset: .35 }, { scale: "1" }
+            ], { duration: timing(420, 100), easing: "ease-in-out" });
+            await wait(timing(440, 115));
             if (serial !== roundSerial) return;
             markExplodingCells(step.removedPositions);
-            await wait(timing(300, 90));
+            await wait(timing(375, 105));
             if (serial !== roundSerial) return;
             elements.machine.classList.remove("is-hit");
             renderGrid(step.nextGrid, { incomingUids: step.incomingUids });
-            await wait(timing(780, 220));
+            await wait(timing(730, 195));
             if (serial !== roundSerial) return;
         }
 
