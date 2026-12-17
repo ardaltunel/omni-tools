@@ -1914,92 +1914,200 @@
     }
 }
 
-/* Jewel cabinet: shared reel glass, brass trim and softly lit controls. */
+/* Astral cabinet. A single atlas supplies the reels, cascade and pay table. */
+#slot-game.active {
+    --brass: linear-gradient(118deg,#75431d,#ffeba4 9%,#b47729 16%,#63320d 30%,#ffe5a1 45%,#a26923 57%,#fff3bc 72%,#713d14 89%,#d19b47);
+    background: radial-gradient(ellipse at 50% -30%,#342953,#11101e 57%,#070811);
+    border: 1px solid #b18a554f;
+    color: #fff2cd;
+    padding: clamp(10px,1.2vw,21px);
+    border-radius: 18px;
+}
+.slot-game-heading { padding-inline: 6px; }
+#slot-game-title {
+    font: bold clamp(21px,2vw,34px)/1.1 Georgia,serif;
+    color: #ffe6ae;
+    text-shadow: 0 2px #794117, 0 3px 8px #000c;
+}
+#slot-game-title::before { content: "✦"; margin-right: .4em; color: #ffd46c; }
+#slot-game .slot-game-heading p { color: #d3c5df; font-size: 12px; margin: 5px 0 0; }
 .slot-game-app {
- --slot-gold: #d5ad60; --slot-gold-strong: #fff0be;
- border: 1px solid #a9864d; border-radius: 22px; padding: clamp(12px,1.6vw,20px);
- background: radial-gradient(ellipse at 50% 0,#4a305d55,transparent 65%),linear-gradient(145deg,#29202f,#15131e 65%,#292131);
- box-shadow: inset 0 0 0 4px #17141c,inset 0 0 0 5px #b99a5840,0 20px 50px #0005;
+    --slot-gold: #ffc969;
+    --slot-purple: #ba92ff;
+    --slot-purple-bright: #f1ddff;
+    padding: clamp(10px,1vw,18px);
+    background:
+        radial-gradient(ellipse at 30% 0,#55366e55,transparent 50%),
+        linear-gradient(115deg,#100e19,#262236,#100b18) padding-box,
+        var(--brass) border-box;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    box-shadow: inset 0 2px 7px #000d, 0 7px 16px #0008;
 }
-.slot-game-machine { border: 2px solid #cba765; border-radius: 16px; background:#171020; box-shadow: 0 0 0 4px #090b12,0 0 0 5px #cba76555,0 10px 26px #0006; }
-.slot-game-machine-head { background:linear-gradient(90deg,#271c32,#40304b,#271c32); border-bottom:1px solid #c7a76e66; color:#eee0b9; min-height:36px; }
-.slot-game-grid-frame { padding:10px; background:linear-gradient(90deg,#090812,#291d38 50%,#090812); border-bottom:2px solid #a98243; }
-.slot-game-grid { gap:0; border-radius:9px; overflow:hidden; background:repeating-linear-gradient(90deg,#ffffff03 0%,#ffffff03 calc(16.666% - 1px),#ceb7e41c calc(16.666% - 1px),#ceb7e41c 16.666%); }
-.slot-game-cell { border:0; border-radius:0; background:radial-gradient(ellipse at center,#6d47752b,transparent 72%); box-shadow:none; }
-.slot-game-cell::before { opacity:.04; }
-.slot-game-symbol-art { height:70%; filter:drop-shadow(0 3px 1px #0009) drop-shadow(0 0 5px color-mix(in srgb,currentColor 35%,transparent)); }
-.slot-game-symbol-art svg { fill:color-mix(in srgb,currentColor 65%,#342247); stroke:color-mix(in srgb,currentColor 55%,white); stroke-width:1.7; }
-.slot-game-symbol-art svg > :first-child { filter:drop-shadow(0 2px 0 color-mix(in srgb,currentColor 35%,#000)); }
-.slot-game-grid-frame::before,.slot-game-grid-frame::after { z-index:4; height:25px; }
-.slot-game-grid-frame::before { background:linear-gradient(#080710d9,transparent); }
-.slot-game-grid-frame::after { background:linear-gradient(transparent,#080710d9); }
-.slot-game-cell.is-winning { border-radius:10px; background:radial-gradient(ellipse,#f6cd644a,#f6cd6408); box-shadow:inset 0 0 0 1px #f9dc8e99,inset 0 0 22px #f6cd6422; }
-.slot-game-cell.is-multiplier { border-radius:50%; background:radial-gradient(circle,#846634,#3a234f 58%,transparent 70%); box-shadow:none; }
-.slot-game-cell.is-scatter { border-radius:12px; background:radial-gradient(circle,#dbc58633,transparent 70%); }
-.slot-game-hud { gap:8px; margin-bottom:14px; }
-.slot-game-stat { border:1px solid #d4b5742e; background:linear-gradient(#171420,#100e18); border-radius:9px; box-shadow:inset 0 1px #ffffff08; }
-.slot-game-stat > span { color:#c0a984; letter-spacing:.12em; }
-.slot-game-stat > strong { color:#fff0c5; font-variant-numeric:tabular-nums; text-shadow:0 0 12px #ecc56e22; }
-.slot-game-stat.is-win > strong { color:#90f0ce; }
-.slot-game-controls { background:linear-gradient(#2b2234,#18131f); padding:14px 12px; }
-.slot-game-spin-button { background:radial-gradient(circle at 35% 20%,#ffebaf,#d4a546 55%,#936120); border:2px solid #ffe4a0; box-shadow:0 4px 0 #6c461e,0 7px 16px #0007,inset 0 0 0 4px #b88735; }
-.slot-game-spin-button:hover:not(:disabled) { filter:brightness(1.1); box-shadow:0 4px 0 #6c461e,0 6px 22px #e8b85544,inset 0 0 0 4px #b88735; }
-.slot-game-machine.is-hit { box-shadow:0 0 0 4px #17101d,0 0 0 5px #ebc878,0 0 30px #e7b65e33; }
-@keyframes slot-symbol-drop { from { opacity:0; transform:translateY(-115%) scaleY(1.12); filter:blur(3px); } 75% { opacity:1; transform:translateY(4%) scaleY(.97);filter:blur(0); } to {opacity:1;transform:translateY(0) scaleY(1);filter:blur(0);} }
-@media(max-width:600px) {
- .slot-game-app {padding:9px;border-radius:14px;}
- .slot-game-machine {border-radius:10px;}
- .slot-game-grid-frame {padding:5px;}
- .slot-game-controls {padding:10px 8px;}
- .slot-game-symbol-art {height:73%;}
+.slot-game-app::before,.slot-game-app::after { display: none; }
+.slot-game-hud {
+    gap: 1px; margin-bottom: 15px;
+    background: #c3975859; border-radius: 10px;
+    border: 1px solid #926433; overflow: hidden;
 }
-.slot-game-cell.symbol-orbit .slot-game-symbol-art ellipse { fill:none; }
+.slot-game-stat {
+    background: linear-gradient(#100e19 0%,#211a2a 48%,#17131f 50%,#100c16);
+    border-radius: 0; border: 0; padding: 8px 12px;
+    box-shadow: inset 0 2px 4px #0007;
+}
+.slot-game-stat > span { color: #e3c58c; font-size: 10px; letter-spacing: .08em; }
+.slot-game-stat > strong {
+    font: 700 clamp(18px,1.7vw,28px)/1.16 system-ui,sans-serif;
+    font-variant-numeric: tabular-nums; color: #fff2c9;
+    text-shadow: 0 0 10px #ffb22d4a;
+}
+.slot-game-stat.is-win > strong { color: #8fffd5; }
+.slot-game-stat > small { color: #c8bfd6; font-size: 10px; }
+.slot-game-layout { gap: clamp(12px,1.2vw,22px); }
+.slot-game-machine {
+    background: linear-gradient(#0a0813,#1f1327) padding-box,var(--brass) border-box;
+    border: 5px solid transparent;
+    border-radius: 18px;
+    box-shadow: 0 0 0 1px #f6d98f,0 0 0 4px #08050d,0 4px 0 3px #583112,0 10px 16px #000b;
+}
+.slot-game-machine-head {
+    min-height: 32px;
+    font-size: 11px;
+    padding-inline: 16px;
+    color: #f9e1bc;
+    background: linear-gradient(#443047,#291d37 12%,#161020 85%,#070511);
+    border-bottom: 1px solid #eec16d;
+}
+.slot-game-machine-head::before,.slot-game-machine-head::after {
+    content: "";
+    flex: 1;
+    height: 6px;
+    background: radial-gradient(circle,#fffad1 0 1px,#ffbb45 1.4px,#a35412 2px,transparent 3px) center / 16px 6px repeat-x;
+    filter: drop-shadow(0 0 3px #ff9e32);
+}
+.slot-game-machine.is-spinning .slot-game-machine-head::before,
+.slot-game-machine.is-spinning .slot-game-machine-head::after { animation: slot-lamps .38s linear infinite; }
+@keyframes slot-lamps { to { background-position: calc(50% + 16px) center; } }
+.slot-game-grid-frame {
+    padding: 5px 8px;
+    background: linear-gradient(90deg,#180d06,#ae7133 .5%,#241204 1%,#090510 2% 98%,#ae7133 99.5%,#140c07);
+    border-bottom: 1px solid #e5b461;
+}
+.slot-game-grid {
+    isolation: isolate;
+    overflow: hidden;
+    gap: 0;
+    border-radius: 7px;
+    background:
+        linear-gradient(#050411,#251535 24%,#32204f 51%,#1e1234 77%,#080612);
+    box-shadow: inset 0 0 18px #000b;
+}
+.slot-game-grid::before,.slot-game-grid::after {
+    position: absolute; content: ""; pointer-events: none; inset: 0;
+}
+.slot-game-grid::before {
+    background: linear-gradient(90deg,#02010cbd,transparent 24%,#d7a1ff08 51%,transparent 76%,#03010dbd) 0 0/16.666667% 100%;
+}
+.slot-game-grid::after {
+    z-index: 6;
+    background:
+        linear-gradient(90deg,#8b602a, #ffda88 1px, #311605 2px, transparent 3px,transparent calc(100% - 2px), #06020a 100%) 0 0/16.666667% 100%,
+        linear-gradient(#0009,transparent 13%,#ffffff08 30%,#ffffff0d 36%,transparent 37%,transparent 86%,#0009);
+    box-shadow: inset 0 4px 8px #0009,inset 0 -4px 8px #000a;
+}
+.slot-game-grid-frame::before,.slot-game-grid-frame::after { display: none; }
+.slot-game-cell { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.slot-game-cell::before { display: none; }
+.slot-game-symbol-art {
+    height: 93%; width: auto; max-width: 96%; aspect-ratio: 1;
+    filter: none;
+}
+.slot-game-cell[data-row="0"] .slot-game-symbol-art { transform: perspective(350px) rotateX(25deg); }
+.slot-game-cell[data-row="4"] .slot-game-symbol-art { transform: perspective(350px) rotateX(-25deg); }
+.slot-game-cell:not(.is-winning),.slot-game-pay-icon { mix-blend-mode: screen; }
+.slot-game-pay-icon { filter: none; }
+.slot-gem {
+    display: block; width: 100%; height: 100%;
+    background: url("art/jewels.svg") var(--x,0%) var(--y,0%) / 300% 300% no-repeat;
+    clip-path: inset(0 0 9.5%);
+    transform: translateY(4.75%);
+    pointer-events: none;
+}
+.slot-gem-orbit,.slot-gem-bloom,.slot-gem-nova { --x: 50%; }
+.slot-gem-moon,.slot-gem-sigil,.slot-gem-gateway { --x: 100%; }
+.slot-gem-prism,.slot-gem-bloom,.slot-gem-sigil {
+    --y: 42%; clip-path: inset(6% 0 5%); transform: none;
+}
+.slot-gem-rune,.slot-gem-nova,.slot-gem-gateway {
+    --y: 90%; clip-path: inset(0); transform: none;
+}
+.slot-game-cell.is-winning { background: radial-gradient(ellipse,#e7b8537a,transparent); box-shadow: inset 0 0 0 2px #ffdd79; }
+.slot-game-cell.is-winning .slot-game-symbol-art { mix-blend-mode: screen; }
+.slot-game-cell.is-scatter { background: radial-gradient(ellipse,#8826cf63,transparent); }
+.slot-game-cell.is-scatter .slot-game-symbol-art { height: 78%; align-self: start; }
+.slot-game-cell.is-multiplier,.slot-reel-facet.is-multiplier {
+    border-radius: 0;
+    background: radial-gradient(circle at center,#3d1260 15%,#8823b4 30%,#fbc1ff 33%,#9e4e0c 35%,#ffdc7d 38%,transparent 40%);
+}
+.slot-game-multiplier-value { color: #fffbea; text-shadow: 0 2px 1px #23042a,0 0 9px #fdacff; }
+.slot-game-machine.is-spinning .slot-game-grid { animation: none; }
 
-/* Cosmic Treasure cabinet and sculpted symbol set. */
-.slot-game-app { padding: clamp(12px,1.8vw,24px); border:1px solid transparent; border-radius:24px; background:radial-gradient(ellipse at 50% -20%,#643563 0,transparent 62%),linear-gradient(125deg,#181421,#302036 50%,#12141f); box-shadow:0 25px 60px #0006; }
-.slot-game-app::before { inset:0; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; filter:none; background:radial-gradient(circle at 10% 20%,#fff6d3 0 1px,transparent 2px),radial-gradient(circle at 75% 15%,#dfc398 0 1px,transparent 2px),radial-gradient(circle at 45% 60%,#d9b07688 0 1px,transparent 2px); background-size:173px 151px,211px 193px,131px 233px; opacity:.22; }
-.slot-game-marquee { display:flex; align-items:center; justify-content:center; gap:clamp(18px,4vw,54px); padding:9px 0 22px; text-align:center; }
-.slot-game-marquee > div { display:grid; gap:4px; }
-.slot-game-marquee small { color:#b99dba; font-size:9px; letter-spacing:.32em; }
-.slot-game-marquee strong { font-family:Georgia,'Times New Roman',serif; font-size:clamp(24px,3.1vw,42px); line-height:1.1; letter-spacing:.075em; color:#f9dfa1; background:linear-gradient(#fff8de 5%,#eccc86 42%,#af793e 55%,#ffecc0 82%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 3px 0 #452c25); }
-.slot-game-marquee span:not(.slot-game-marquee-ornament) { color:#c5a679; font-size:8px; letter-spacing:.22em; }
-.slot-game-marquee-ornament { display:grid; place-items:center; width:44px;height:44px;color:#e6c17e;font-size:28px; border:1px solid #ad844444; transform:rotate(45deg);box-shadow:inset 0 0 0 4px #d3a34e0c; }
-.slot-game-hud { gap:1px; padding:1px; border:1px solid #ac865944;border-radius:10px;background:#b7975344; margin-bottom:18px; overflow:hidden; }
-.slot-game-stat { border:0; border-radius:0; padding:10px 14px; background:linear-gradient(#241c2b,#13101c); }
-.slot-game-stat > strong { font-size:clamp(18px,2.1vw,27px); }
-.slot-game-machine { border:5px solid #876035; border-radius:20px; box-shadow:0 0 0 1px #f1d397,inset 0 0 0 1px #ffe8b5,0 0 0 5px #0c0b12,0 0 0 6px #b4925755,0 14px 26px #0007; }
-.slot-game-machine-head { min-height:32px; background:linear-gradient(#382940,#1e1728); padding-inline:16px; }
-.slot-game-grid-frame { padding:10px 12px; background:linear-gradient(90deg,#181322,#604570 50%,#181322); }
-.slot-game-grid { background:repeating-linear-gradient(90deg,#120f1c 0%,#30233f 8%,#171320 calc(16.666% - 2px),#a47d443d calc(16.666% - 1px),#080910 16.666%); border:1px solid #0a0810; box-shadow:inset 0 0 24px #0009; border-radius:7px; }
-.slot-game-cell { background:transparent; }
-.slot-game-symbol-art { width:auto; height:85%; aspect-ratio:120/130; filter:none; }
-.slot-game-symbol-art img { display:block;width:100%;height:100%;object-fit:contain;user-select:none; }
-.slot-game-pay-icon img { display:block;width:100%;height:100%;object-fit:contain; }
-.slot-game-cell.is-winning { background:radial-gradient(ellipse,#edb84655,transparent 75%); box-shadow:inset 0 0 0 1px #e9be6855; }
-.slot-game-cell.is-winning .slot-game-symbol-art { filter:drop-shadow(0 0 7px #fadc8a88); }
-.slot-game-cell.is-multiplier { background:radial-gradient(circle,#a97f36 0%,#44304e 42%,#e6bb6855 44%,transparent 49%); }
-.slot-game-multiplier-value { text-shadow:0 2px 0 #6a4124,0 0 12px #f9d372; }
-.slot-game-controls { border-top:1px solid #edd19b66; background:linear-gradient(#493046,#281d2f 12%,#13121c); padding:16px 14px; box-shadow:inset 0 1px #fff5dc33; }
-.slot-game-bet-control,.slot-game-auto-control,.slot-game-option-button { background:linear-gradient(#302638,#1c1725);border-color:#ba936c33;box-shadow:inset 0 1px #fbe3bd0c; }
-.slot-game-bonus-button { background:linear-gradient(135deg,#423149,#302035);border-color:#cca95f66; }
-.slot-game-spin-button { border-width:3px; box-shadow:0 5px 0 #67451f,0 0 0 4px #e9c16622,0 7px 20px #0008,inset 0 0 0 3px #b88735; }
-@media(max-width:600px) {
- .slot-game-app {padding:10px;border-radius:16px;}
- .slot-game-marquee {gap:15px;padding:7px 0 16px;}
- .slot-game-marquee strong {font-size:25px;}
- .slot-game-marquee small {font-size:7px;letter-spacing:.19em;}
- .slot-game-marquee span:not(.slot-game-marquee-ornament) {font-size:6px;letter-spacing:.1em;}
- .slot-game-marquee-ornament {width:22px;height:22px;font-size:17px;}
- .slot-game-machine {border-width:3px;border-radius:12px;}
- .slot-game-grid-frame {padding:5px;}
- .slot-game-symbol-art {height:91%;}
- .slot-game-stat {padding:8px 6px;}
- .slot-game-stat > strong {font-size:17px;}
- .slot-game-controls {padding:10px 8px;}
+/* Each drum rotates around an axle behind the glass. Keep real grid cells
+   available to assistive technology while the visual strips pass over them. */
+.slot-game-grid:has(.slot-reels) > .slot-game-cell { opacity: 0; }
+.slot-reels { position: absolute; inset: 0; display: flex; pointer-events: none; mix-blend-mode: screen; }
+.slot-reel-window { flex: 1; min-width: 0; overflow: hidden; position: relative; }
+.slot-reel-drum {
+    position: absolute; top: 40%; height: 20%; width: 100%;
+    transform-style: preserve-3d;
 }
-@media(max-width:400px) {
- .slot-game-marquee-ornament {display:none;}
- .slot-game-marquee strong {font-size:clamp(20px,6vw,25px);}
+.slot-reel-facet {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    backface-visibility: hidden;
+}
+.slot-game-controls {
+    border-top: 1px solid #614329;
+    padding: 12px;
+    background: linear-gradient(#4e3853,#281e37 8%,#100d19 85%,#090712);
+    box-shadow: inset 0 1px #ffe5b34a;
+}
+.slot-game-bet-control,.slot-game-auto-control,.slot-game-option-button,.slot-game-bonus-button {
+    background: linear-gradient(#2c2039,#15111e);
+    border-color: #d0a05c80;
+    box-shadow: inset 0 1px #ffdd9733,0 2px 3px #000a;
+}
+.slot-game-spin-button {
+    background: radial-gradient(ellipse at 40% 15%,#fffbe0,#ffdb78 28%,#d49930 67%,#ad6415);
+    border: 2px solid #ffe8a1;
+    color: #2d1504;
+    box-shadow: inset 0 0 0 3px #af691d, inset 0 0 0 4px #fff2a5,0 4px #77390c,0 6px 10px #000b,0 0 17px #ffba4145;
+}
+.slot-game-spin-button:active:enabled { transform: translateY(3px); }
+.slot-game-info-card,.slot-game-buy-dialog,.slot-game-auto-menu {
+    background: linear-gradient(135deg,#261e38,#120e1d);
+    border-color: #98754188;
+    box-shadow: inset 0 1px #ffedbf1a,0 4px 10px #0005;
+}
+.slot-game-info-card h3,.slot-game-card-kicker { color: #ffe0a3; }
+.slot-game-card-kicker { letter-spacing: .09em; }
+.slot-game-machine.is-hit { box-shadow: 0 0 0 2px #ffec93,0 0 24px #e09a4266; }
+@media(max-width:760px) {
+    .slot-game-machine { border-width: 3px; border-radius: 12px; }
+    .slot-game-grid-frame { padding: 4px; }
+    .slot-game-grid::after { background-size: 16.666667% 100%,100% 100%; }
+    .slot-game-stat { padding: 7px 5px; }
+    .slot-game-stat > strong { font-size: 17px; }
+    .slot-game-stat > small { font-size: 9px; }
+    .slot-game-controls { padding: 10px 8px; }
+}
+@media(min-width:901px) and (max-height:720px) {
+    .slot-game-machine-head { min-height: 25px; }
+    .slot-game-stat { padding-block: 4px; }
+    .slot-game-hud { margin-bottom: 10px; }
+    .slot-game-controls { padding-block: 8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .slot-game-machine-head::before,.slot-game-machine-head::after { animation: none !important; }
 }
 
 /* Staggered reel settling and jewel reactions. */

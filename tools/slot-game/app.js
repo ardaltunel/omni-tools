@@ -59,7 +59,7 @@
 
     const SYMBOL_ART = Object.freeze(Object.fromEntries(
         ['spark','orbit','moon','prism','bloom','sigil','rune','nova','gateway'].map(id =>
-            [id, `<img src="tools/slot-game/art/${id}.svg" alt="" draggable="false" width="120" height="130">`])
+            [id, `<i class="slot-gem slot-gem-${id}" aria-hidden="true"></i>`])
     ));
 
     const saved = loadSavedState(initialWallet.snapshot);
@@ -283,7 +283,10 @@
             scheduleTone(context, { frequency, delay, duration, volume: volume * (soundVolume / 100), type, endFrequency });
         };
 
-        if (cue === "spin") {
+        if (cue === "stop") {
+            tone(235 + detail * 8, 0, .065, .024, "triangle", 64);
+            tone(1550, .008, .021, .009, "sine", 480);
+        } else if (cue === "spin") {
             tone(150, 0, 0.22, 0.018, "sine", 220);
             tone(240, 0.07, 0.24, 0.012, "sine", 330);
         } else if (cue === "cascade") {
@@ -339,11 +342,68 @@
         return `<span class="slot-game-symbol-art">${SYMBOL_ART[cell.id] || SYMBOL_ART.spark}</span>${cell.kind === "scatter" ? '<small class="slot-game-scatter-label">GEÇİT</small>' : ""}`;
     }
 
+    // Each cylinder has 18 facets. The old grid starts half a turn from
+    // the new one. Only the engine's final cells remain accessible.
+    function rollCylinders(previous, grid) {
+        const board = elements.grid;
+        const pitch = board.clientHeight / engine.ROWS;
+        if (!pitch || !board.animate || reducedMotion.matches) return;
+        const radius = pitch / (2 * Math.tan(Math.PI / 18)) * 1.1;
+        const layer = document.createElement("div");
+        layer.className = "slot-reels";
+        layer.setAttribute("aria-hidden", "true");
+        const symbols = Object.values(SYMBOL_ART);
+        const fast = turboEnabled;
+        for (let column = 0; column < engine.COLUMNS; column++) {
+            const windowEl = document.createElement("div");
+            windowEl.className = "slot-reel-window";
+            windowEl.style.perspective = `${pitch * 21}px`;
+            const drum = document.createElement("div");
+            drum.className = "slot-reel-drum";
+            for (let index = 0; index < 18; index++) {
+                const facet = document.createElement("div");
+                facet.className = "slot-reel-facet";
+                facet.style.transform = `rotateX(${(2 - index) * 20}deg) translateZ(${radius}px)`;
+                const old = previous[(index - 9) * engine.COLUMNS + column];
+                if (index < engine.ROWS) {
+                    const cell = grid[index][column];
+                    facet.classList.add("is-" + cell.kind);
+                    facet.innerHTML = symbolMarkup(cell);
+                } else if (index >= 9 && index < 9 + engine.ROWS && old) {
+                    facet.innerHTML = old.innerHTML;
+                } else {
+                    facet.innerHTML = `<span class="slot-game-symbol-art">${symbols[(index + column * 3) % 8]}</span>`;
+                }
+                drum.append(facet);
+            }
+            windowEl.append(drum);
+            layer.append(windowEl);
+        }
+        board.append(layer);
+        const pose = degrees => `translateZ(${-radius}px) rotateX(${degrees}deg)`;
+        Array.from(layer.children).forEach((windowEl, column) => {
+            const drum = windowEl.firstElementChild;
+            const animation = drum.animate([
+                { transform: pose(fast ? 180 : 540), easing: "cubic-bezier(.3,.08,.32,1)" },
+                { transform: pose(-2.2), offset: .91, easing: "ease-out" },
+                { transform: pose(0) }
+            ], { duration: fast ? 145 + column * 12 : 850 + column * 120, fill: "both" });
+            animation.onfinish = () => {
+                if (!layer.isConnected) return;
+                if (!fast || column === engine.COLUMNS - 1) playSound("stop", column);
+                if (column === engine.COLUMNS - 1) layer.remove();
+            };
+        });
+    }
+
     function renderGrid(grid, options = {}) {
-        const previousPositions = new Map(Array.from(elements.grid.children, cell => [cell.dataset.uid, cell.getBoundingClientRect()]));
+        elements.grid.querySelector(".slot-reels")?.remove();
+        const previous = Array.from(elements.grid.children);
+        const previousPositions = new Map(previous.map(cell => [cell.dataset.uid, cell.getBoundingClientRect()]));
         const incoming = new Set(options.incomingUids || []);
+        const fullSpin = incoming.size === engine.ROWS * engine.COLUMNS;
         elements.grid.innerHTML = grid.map((row, rowIndex) => row.map((cell, columnIndex) => {
-            const incomingClass = incoming.has(cell.uid) ? " is-incoming" : "";
+            const incomingClass = !fullSpin && incoming.has(cell.uid) ? " is-incoming" : "";
             const delay = columnIndex * (turboEnabled ? 15 : 55) + rowIndex * (turboEnabled ? 2 : 8);
             return `
                 <div class="slot-game-cell is-${cell.kind} symbol-${cell.id}${incomingClass}"
@@ -353,6 +413,7 @@
                 </div>
             `;
         }).join("")).join("");
+        if (fullSpin) return rollCylinders(previous, grid);
         if (!reducedMotion.matches) Array.from(elements.grid.children).forEach(cell => {
             const old = previousPositions.get(cell.dataset.uid);
             if (!old || incoming.has(cell.dataset.uid)) return;
@@ -568,7 +629,7 @@
             renderGrid(currentGrid, { incomingUids });
             playSound("spin");
             updateHud();
-            await wait(timing(800, 220));
+            await wait(timing(1510, 220));
             if (serial !== roundSerial) return;
             elements.machine.classList.remove("is-spinning");
             elements.grid.querySelectorAll(".is-scatter").forEach((cell) => cell.classList.add("is-feature-trigger"));
@@ -642,7 +703,7 @@
         renderGrid(result.initialGrid, { incomingUids: allInitialUids });
         setPhase(context.mode === "free" ? "FREE SPIN" : "Dönüyor", true);
         setStatus(context.mode === "free" ? "Kasa yeniden açılıyor" : "Yörünge hızlanıyor", "Semboller kozmik kasaya düşüyor…");
-        await wait(timing(800, 220));
+        await wait(timing(1510, 220));
         if (serial !== roundSerial) return;
         elements.machine.classList.remove("is-spinning");
 
