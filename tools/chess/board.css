@@ -1,6 +1,14 @@
 /* The veneer has 40 units of trim on each side of an 800-unit board.
    Keep both engines' hit areas entirely inside the trim. */
+.coach-layout > .coach-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+}
 .staunton-frame {
+    min-width: 0;
+    justify-self: center;
+    align-self: start;
     --inlay: 4.54545455%;
     position: relative;
     width: min(100%, 616px, 71vh);
