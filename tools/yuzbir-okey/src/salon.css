@@ -184,21 +184,6 @@
 #app .turn-clock span { display: none; }
 #app .turn-clock > div { height: .48cqw; border-color: #1e0b04; background: #1c0e07c9; }
 #app .turn-clock i { background: linear-gradient(#fff0ad,#d79c41); }
-#app .game-stage .player {
-  display: flex; visibility: visible; gap: .35cqw; flex-direction: row;
-  width: 11cqw; height: 3.5cqw; padding: 0; justify-content: center;
-  border-radius: .5cqw; border: 1px solid #e4bc7559; background: #1a0d048a;
-  transform: translateX(-50%); top: 3%; left: 50%; right: auto; bottom: auto;
-}
-#app .player.west { left: 33%; }
-#app .player.east { left: 67%; }
-#app .game-stage .player.active { border-color: #ffe4aa; background: #12352c; box-shadow: 0 0 .7cqw #f1b95a70; }
-#app .player .avatar, #app .player .player-info > span { display: none; }
-#app .player .player-info { writing-mode: horizontal-tb; display: block; text-align: center; padding: 0; }
-#app .player .player-info strong { color: #fbe8be; font: 650 1.2cqw/1.3 system-ui; }
-#app .player::before { color: #dabc80; font-size: 1.15cqw; content: "▲"; }
-#app .player.west::before { content: "◀"; }
-#app .player.east::before { content: "▶"; }
 #app .game-stage .toast { top: 15%; background: #091e18f5; color: #fff3da; border-color: #dfbe80; z-index: 20; }
 @media (prefers-reduced-motion: reduce) {
   #app :is(.rack,.rack-drag) .tile { transition: none; }

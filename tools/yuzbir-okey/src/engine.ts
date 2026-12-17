@@ -196,14 +196,9 @@ export function bestMelds(hand: Tile[], i: Tile, pairs = false): Meld[] {
   walk(0, [], 0);
   return best;
 }
-export function newGame(old?: Game, previousNames: string[] = []): Game {
-  const names = ["Defne", "Melisa", "Selin", "Elif", "Zeynep", "Ece", "Duru", "İrem", "İpek", "Aslı", "Buse", "Ceren", "Deniz", "Yağmur", "Sude", "Naz", "Ada", "Aylin"]
-    .filter(name => !previousNames.includes(name));
-  for (let k = names.length - 1; k > 0; k--) {
-    const j = Math.floor(Math.random() * (k + 1));
-    [names[k], names[j]] = [names[j], names[k]];
-  }
-  const playerNames = old ? old.players.map(p => p.name) : ["Siz", ...names.slice(0, 3)];
+export const seatLabels = ["Siz", "Sağdaki rakip", "Karşıdaki rakip", "Soldaki rakip"] as const;
+
+export function newGame(old?: Game): Game {
   let deck: Tile[] = [];
   for (let copy = 0; copy < 2; copy++)
     for (let c = 0; c < 4; c++)
@@ -222,7 +217,7 @@ export function newGame(old?: Game, previousNames: string[] = []): Game {
   const starter = (round - 1) % 4;
   return {
     version: 1,
-    players: playerNames.map((name, k) => ({
+    players: seatLabels.map((name, k) => ({
       name,
       hand: deck.splice(0, k === starter ? 22 : 21),
       opened: false,
@@ -480,7 +475,7 @@ export function discard(g: Game, id: number) {
   g.openedTurn = false;
   note(
     g,
-    `Sıra ${g.players[g.turn].name.toLocaleLowerCase("tr-TR")} oyuncusunda.`,
+    ["Sıra sizde.", "Sıra sağda.", "Sıra karşıda.", "Sıra solda."][g.turn],
   );
 }
 // Keep completed combinations before considering partial combinations or points.

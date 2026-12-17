@@ -6,6 +6,7 @@ import { moveRackTiles, sortRemainingTiles } from "./rack";
 import { playEffect, unlockSound, type Effect } from "./sound";
 import {
   newGame,
+  seatLabels,
   timeoutDiscard,
   botDraw,
   draw,
@@ -44,9 +45,19 @@ try {
 } catch {
   g = newGame();
 }
-// Update existing saves without restarting the current hand.
-g.players.forEach((p) => { if (p.name === "Mert") p.name = "Melisa"; });
-g.log = g.log.map((entry) => entry.replace(/Mert/g, "Melisa").replace(/mert/g, "melisa"));
+// Preserve hands, scores and undo state from saves that used named opponents.
+function useSeatLabels(game: Game) {
+  game.players.forEach((p, k) => {
+    const label = seatLabels[k];
+    if (!p.name || p.name === label) return;
+    game.log = game.log.map(entry => entry
+      .replaceAll(p.name, label)
+      .replaceAll(p.name.toLocaleLowerCase("tr-TR"), label.toLocaleLowerCase("tr-TR")));
+    p.name = label;
+  });
+}
+useSeatLabels(g);
+if (savedCheckpoint) useSeatLabels(savedCheckpoint);
 
 const penaltyLayer = document.createElement("div");
 penaltyLayer.className = "penalty-layer";
@@ -206,10 +217,6 @@ function schedule() {
     );
 }
 
-function player(k: number, pos: string) {
-  const p = g.players[k];
-  return `<div class="player ${pos} ${g.turn === k && !g.over ? "active" : ""}"><div class="avatar avatar${k}">${p.name[0]}<span class="level">${k === 0 ? "1" : k === 1 ? "12" : k === 2 ? "18" : "9"}</span></div><div class="player-info"><strong>${p.name}${k === 0 ? ' <span class="you">SİZ</span>' : ""}</strong><span>${g.turn === k && !g.over ? (k === 0 ? "Sıra sizde" : g.drawn ? "Taşları düşünüyor…" : "Taş çekiyor…") : p.opened ? (p.opened === "pairs" ? "Çift açtı" : "Seri açtı") : k === 0 ? "İyi oyunlar" : "Bot oyuncu"}</span></div></div>`;
-}
 function render() {
   const motionBefore = captureTiles();
   const drawOrigin = app.querySelector(".deck")?.getBoundingClientRect();
@@ -251,7 +258,7 @@ function render() {
       .filter(({ m }) => (m.kind === "pair") === pairs)
       .map(
         ({ m, k }) =>
-          `<div class="meld" style="${m.kind !== "pair" ? meldPosition(k) : ""}" data-meld="${k}" role="button" tabindex="0" aria-label="${g.players[m.owner].name} oyuncusunun perine taş işle"><span class="meld-owner">${g.players[m.owner].name}</span><div>${m.tiles.map((t) => tile(t, true)).join("")}</div></div>`,
+          `<div class="meld" style="${m.kind !== "pair" ? meldPosition(k) : ""}" data-meld="${k}" role="button" tabindex="0" aria-label="Pere taş işle · ${g.players[m.owner].name}"><span class="meld-owner">${g.players[m.owner].name}</span><div>${m.tiles.map((t) => tile(t, true)).join("")}</div></div>`,
       )
       .join("");
   // Represent the covered stock in groups of five without exposing hidden faces.
@@ -262,10 +269,9 @@ function render() {
   app.innerHTML = `<main class="game-stage ${unassisted ? "unassisted" : ""} ${can ? "your-turn" : ""}" aria-label="Okey 101 oyun masası">
     <div class="turn-clock" aria-label="Hamle süresi"><span>◷</span><div><i style="width:${turnRemaining / 300}%"></i></div></div>
     <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help">KURALLAR</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
-    ${player(2, "north")}${player(3, "west")}${player(1, "east")}
     <div class="rack-origins" aria-hidden="true"><i data-opponent="1"></i><i data-opponent="2"></i><i data-opponent="3"></i></div>
     <div class="felt-mark" aria-hidden="true"><strong>101</strong><span>OKEY</span></div>
-    <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : escapeText(g.players[g.turn].name) + " oynuyor"}</div>
+    <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : ["", "Sıra sağda", "Sıra karşıda", "Sıra solda"][g.turn]}</div>
     <section class="series-board grid-board" aria-label="Açık seri ve perler"><div class="board-center-line"></div><div class="meld-area">${meldMarkup(false)}</div></section>
     <section class="pairs-board grid-board" aria-label="Açık çiftler"><div class="pair-lines"></div><div class="meld-area">${meldMarkup(true)}</div></section>
     ${g.escalating ? `<aside class="opening-limits" aria-label="Katlamalı açılış sınırları" aria-live="polite"><div><span>Seri: en az <strong>${Math.max(101, (g.lastOpeningTotal ?? 0) + 1)}</strong></span><small>${g.lastOpeningTotal ? `${g.lastSeriesPlayer !== undefined ? g.players[g.lastSeriesPlayer].name : "Son açılış"}: ${g.lastOpeningTotal} puan` : "Henüz seri açılmadı"}</small></div><div><span>Çift: en az <strong>${Math.max(5, (g.lastOpeningPairs ?? 0) + 1)} çift</strong></span><small>${g.lastOpeningPairs ? `${g.lastPairsPlayer !== undefined ? g.players[g.lastPairsPlayer].name : "Son açılış"}: ${g.lastOpeningPairs} çift` : "Henüz çift açılmadı"}</small></div></aside>` : ""}
@@ -316,9 +322,9 @@ function modalContent() {
   if (g.over) {
     const standings = g.players.map((p, k) => ({ ...p, k })).sort((a, b) => a.score - b.score);
     const leaders = standings.filter((p) => p.score === standings[0].score);
-    return `<div class="game-results"><header><span class="eyebrow">EL SONUCU</span><h2 id="dialog-title">${leaders.length > 1 ? "Puanlar eşit" : `${escapeText(leaders[0].name)} ${g.round < g.rounds ? "önde" : "kazandı"}`}</h2><p>En düşük ceza puanı kazanır.</p></header><div class="results-labels"><span>Oyuncu</span><span>Ceza puanı</span></div><ol class="results-list">${standings.map((p, index) => {
+    return `<div class="game-results"><header><span class="eyebrow">EL SONUCU</span><h2 id="dialog-title">${leaders.length > 1 ? "Puanlar eşit" : leaders[0].k === 0 ? (g.round < g.rounds ? "Öndesiniz" : "Kazandınız") : `${escapeText(leaders[0].name)} ${g.round < g.rounds ? "önde" : "kazandı"}`}</h2><p>En düşük ceza puanı kazanır.</p></header><div class="results-labels"><span>Oyuncu</span><span>Ceza puanı</span></div><ol class="results-list">${standings.map((p, index) => {
       const place = standings.findIndex((other) => other.score === p.score) + 1;
-      return `<li class="${p.k === 0 ? "is-you" : ""} ${place === 1 ? "is-winner" : ""}"><span class="results-place">${place}</span><span class="results-avatar" aria-hidden="true">${escapeText(p.name[0])}</span><span class="results-name">${escapeText(p.name)}${p.k === 0 ? '<small>Sen</small>' : ""}</span>${place === 1 ? '<span class="results-badge">' + (leaders.length > 1 ? "Ortak lider" : "Kazanan") + '</span>' : ""}<strong class="results-points">${p.score}</strong></li>`;
+      return `<li class="${p.k === 0 ? "is-you" : ""} ${place === 1 ? "is-winner" : ""}"><span class="results-place">${place}</span><span class="results-name">${escapeText(p.name)}</span>${place === 1 ? '<span class="results-badge">' + (leaders.length > 1 ? "Ortak lider" : "Kazanan") + '</span>' : ""}<strong class="results-points">${p.score}</strong></li>`;
     }).join("")}</ol><footer><span>${g.round} / ${g.rounds} el tamamlandı</span><button class="primary" data-action="next">${g.round < g.rounds ? "Sonraki el" : "Yeni oyun başlat"}</button></footer></div>`;
   }
   const title =
@@ -473,7 +479,7 @@ function action(e: string) {
         const continuing = e === "next" && g.over && g.round < g.rounds;
         selected.clear();
         const escalating = g.escalating;
-        g = continuing ? newGame(g) : newGame(undefined, g.players.slice(1).map(p => p.name));
+        g = continuing ? newGame(g) : newGame();
         g.escalating = continuing ? escalating : nextEscalating;
         if (!continuing) { g.rounds = nextRounds; unassisted = nextUnassisted; }
         (
