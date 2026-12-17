@@ -1608,7 +1608,7 @@
 .blackjack-card.is-hidden.is-revealed .blackjack-card-inner { transform: rotateY(0deg); }
 .blackjack-card-face, .blackjack-card-front, .blackjack-card-back { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 6.2%; background: #f7f3e8; box-shadow: 0 1px 1px #fff9, 0 3px 5px #00110e77, 1px 5px 8px #00110e44; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .blackjack-card .blackjack-card-face, .blackjack-card .blackjack-card-front, .blackjack-card.is-hidden .blackjack-card-face, .blackjack-card.is-hidden .blackjack-card-front { transform: rotateY(0deg); }
-.blackjack-card .blackjack-card-back { transform: rotateY(180deg); background: #14243a; }
+.blackjack-card .blackjack-card-back { transform: rotateY(180deg); background: #fffefa; }
 .blackjack-card-back::after { content: none; }
 .blackjack-card-face > svg, .blackjack-card-front > svg, .blackjack-card-back > svg { display: block; width: 100%; height: 100%; }
 .blackjack-card.is-dealing, .blackjack-card.is-flipping, .blackjack-shoe.is-dealing .blackjack-shoe-machine { animation: none !important; }

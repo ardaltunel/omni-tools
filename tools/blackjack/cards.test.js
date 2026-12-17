@@ -44,10 +44,10 @@ test("six-deck SVG IDs stay unique even when multiple copies of one card are vis
     assert.ok(ids.size >= 312 * 3);
 });
 
-test("every closed card has the same Blackjack back without any private identity", () => {
+test("every closed card has the same rider print as Pişti without any private identity", () => {
     const back = anonymous(cards.svg(null));
-    assert.match(back, />21<\/text>/);
-    assert.match(back, /BLACKJACK/);
+    assert.equal(back, require("../pisti/cards.js").svg(null));
+    assert.match(back, /href="tools\/pisti\/rider-back\.svg"/);
     for (const card of engine.createDeck()) assert.equal(anonymous(cards.svg(card, { faceDown: true })), back);
     const concealed = {};
     for (const key of ["id", "rank", "suit", "color", "suitName", "suitSymbol"]) {
