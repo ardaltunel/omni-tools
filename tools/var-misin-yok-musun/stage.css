@@ -101,8 +101,6 @@
     transform-style:flat;
     isolation:isolate;
     perspective:none;
-    --turn-time:5.8s;
-    --glide:cubic-bezier(.42,0,.58,1);
 }
 .deal-landing-logo,.deal-case,.deal-owned-case,.vault-final,#deal-reveal {container-type:inline-size;}
 /* Case coordinates use the front rim as z=0. Chrome panels extend back to the rear shell. */
@@ -191,18 +189,16 @@
 :is(.deal-landing-logo,.deal-owned-case,.is-owned) .vault-lid::before {
     background:linear-gradient(128deg,#fff6,transparent 35%,#4e240055 75%,#ffe8aa66),repeating-linear-gradient(90deg,#9b5c16,#ecc06f 1.4cqw,#db9d45 3cqw,#ffedb7 4cqw);
 }
-/* Only the metal assembly rotates. Keep its feet on the podium. */
+/* The podium, shadow and lower rim stay still. Only the inset glass catches light. */
 .deal-landing-logo::before {
     content:"";
     position:absolute;
     inset:94% -12% -9%;
     background:radial-gradient(ellipse,#000e 12%,#0008 44%,transparent 72%);
-    animation:vault-contact var(--turn-time) var(--glide) infinite alternate;
 }
 .deal-landing-logo .vault-body {
-    transform-origin:50% 100% -7cqw;
-    transform:perspective(460cqw) rotateX(-5deg) rotateY(-9deg);
-    animation:vault-turn var(--turn-time) var(--glide) infinite alternate;
+    transform:perspective(460cqw) rotateX(-5deg) rotateY(-6deg);
+    transition:none;
 }
 .deal-landing-logo .vault-rear {box-shadow:none;}
 .deal-landing-logo :is(.vault-left,.vault-right) {
@@ -233,24 +229,20 @@
     background:linear-gradient(#414757,#e5e6e9 12%,#8c96a8 65%,#eef3ff);
     box-shadow:0 1px 2px #03061c;
 }
-.deal-landing-logo .vault-lid::after {
-    background:linear-gradient(113deg,transparent 33%,#fff5ca0a 41%,#fff6d140 48%,#fff9e610 52%,transparent 63%) 87% 0/320% 100%;
-    animation:vault-shine var(--turn-time) var(--glide) infinite alternate;
+.deal-landing-logo .vault-lid::after {content:none;}
+@media (prefers-reduced-motion:no-preference) {
+    .deal-landing-logo .vault-number::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        border-radius:inherit;
+        background:radial-gradient(ellipse at 30% 0%,#fff1bf38,transparent 70%);
+        animation:vault-glass 4s ease-in-out infinite alternate;
+    }
 }
-@keyframes vault-turn {
-    from {transform:perspective(460cqw) rotateX(-5deg) rotateY(-12deg);}
-    to {transform:perspective(460cqw) rotateX(-5deg) rotateY(12deg);}
-}
-@keyframes vault-contact {
-    from {transform:translateX(-1.5%) rotate(-1deg);}
-    to {transform:translateX(1.5%) rotate(1deg);}
-}
-@keyframes vault-shine {
-    from {background-position:87% 0;}
-    to {background-position:13% 0;}
-}
-@media(prefers-reduced-motion:reduce) {
-    #deal-home-screen .deal-landing-logo::before {animation:none;}
+@keyframes vault-glass {
+    from {opacity:.12;}
+    to {opacity:.8;}
 }
 
 /* Prize rails and case platform */
