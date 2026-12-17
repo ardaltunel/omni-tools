@@ -2044,7 +2044,7 @@
 .slot-game-cell.is-winning { background: radial-gradient(ellipse,#e7b8537a,transparent); box-shadow: inset 0 0 0 2px #ffdd79; }
 .slot-game-cell.is-winning .slot-game-symbol-art { mix-blend-mode: screen; }
 .slot-game-cell.is-scatter { background: radial-gradient(ellipse,#8826cf63,transparent); }
-.slot-game-cell.is-scatter .slot-game-symbol-art { height: 78%; align-self: start; }
+.slot-game-cell.is-scatter .slot-game-symbol-art { mix-blend-mode: screen; height: 78%; align-self: start; }
 .slot-game-cell.is-multiplier,.slot-reel-facet.is-multiplier {
     border-radius: 0;
     background: radial-gradient(circle at center,#3d1260 15%,#8823b4 30%,#fbc1ff 33%,#9e4e0c 35%,#ffdc7d 38%,transparent 40%);
@@ -2159,7 +2159,7 @@
 .slot-game-audio-controls:hover .slot-game-volume-control,.slot-game-audio-controls:has(:focus-visible) .slot-game-volume-control {opacity:1;visibility:visible;transform:translate(0,-50%);border-color:#18a999b3;background:color-mix(in srgb,var(--accent) 12%,var(--panel-2));}
 @media(max-width:400px) {.slot-game-volume-control {width:145px;}}
 @media(max-width:620px), (hover:none) and (pointer:coarse) {
- .slot-game-heading {display:flex;flex-wrap:wrap;}
+ #slot-game .slot-game-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
  .slot-game-audio-controls {margin-left:auto;}
  .slot-game-volume-control {position:static;order:-1;width:145px;height:44px;opacity:1;visibility:visible;transform:none !important;}
  .slot-game-sound-button {width:44px;height:44px;}
