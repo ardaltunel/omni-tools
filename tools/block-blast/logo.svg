@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 330 152">
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#defaff"/><stop offset="1" stop-color="#61c7ff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff8a4"/><stop offset=".48" stop-color="#ffdc41"/><stop offset="1" stop-color="#ff8d10"/>
+    </linearGradient>
+    <path id="b" fill-rule="evenodd" d="M0 0H36Q51 0 51 15Q51 26 43 29Q53 32 53 44Q53 60 37 60H0ZM18 13V24H28Q34 24 34 18Q34 13 28 13ZM18 36V47H29Q35 47 35 41Q35 36 29 36Z"/>
+    <path id="l" d="M0 0H19V44H44V60H0Z"/>
+    <g id="block" stroke-linejoin="round">
+      <use xlink:href="#b"/><use xlink:href="#l" x="57"/>
+      <path fill-rule="evenodd" d="M104 17Q104 0 121 0H142Q159 0 159 17V43Q159 60 142 60H121Q104 60 104 43ZM123 20V40Q123 45 128 45H135Q140 45 140 40V20Q140 15 135 15H128Q123 15 123 20Z"/>
+      <path d="M215 2V18L188 16Q182 16 182 22V38Q182 44 188 44L215 42V58Q205 61 182 60Q163 60 163 43V17Q163 0 182 0Q205 -1 215 2Z"/>
+      <path d="M220 0H239V22H242L255 0H276L256 29L277 60H254L242 38H239V60H220Z"/>
+    </g>
+    <g id="blast" stroke-linejoin="round">
+      <use xlink:href="#b"/><use xlink:href="#l" x="57"/>
+      <path fill-rule="evenodd" d="M102 60L120 0H148L166 60H146L143 49H125L122 60ZM129 35H139L134 14Z"/>
+      <path d="M218 2V17L191 15Q186 15 186 19Q186 22 192 23L206 25Q220 27 220 41Q220 60 200 60Q176 61 168 58V43L195 45Q201 45 201 41Q201 38 195 37L182 35Q167 33 167 19Q167 0 187 0Q207 -1 218 2Z"/>
+      <path d="M223 0H278V16H260V60H241V16H223Z"/>
+    </g>
+  </defs>
+  <g transform="translate(35 11) skewX(-8) rotate(-3 139 60)">
+    <use xlink:href="#block" stroke="#071438" stroke-width="12" y="5"/>
+    <use xlink:href="#block" fill="#2266ba" stroke="#193f94" stroke-width="4" y="5"/>
+    <use xlink:href="#block" fill="url(#ice)" stroke="#fff" stroke-width="1.5"/>
+    <use xlink:href="#blast" stroke="#071438" stroke-width="12" y="68"/>
+    <use xlink:href="#blast" fill="#d34d0a" stroke="#b13d08" stroke-width="4" y="68"/>
+    <use xlink:href="#blast" fill="url(#sun)" stroke="#fff598" stroke-width="1.5" y="63"/>
+  </g>
+  <path fill="white" d="M19 28L22 40L33 43L22 46L19 58L16 46L5 43L16 40ZM309 70L312 82L324 85L312 88L309 100L306 88L294 85L306 82Z"/>
+</svg>

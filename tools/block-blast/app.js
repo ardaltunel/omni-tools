@@ -137,6 +137,7 @@
             slot.append(button);
             return slot;
         });
+        tray.classList.remove("bb-deal");
         tray.replaceChildren(...slots);
     }
 
@@ -220,9 +221,18 @@
 
     function animateMove(result, previousBoard, piece) {
         if (motion.matches) return;
+        if (result.trayRefilled) tray.classList.add("bb-deal");
+        score.animate?.([
+            { transform: "scale(1)" },
+            { transform: "scale(1.13)", color: "#ffe680", offset: .35 },
+            { transform: "scale(1)" }
+        ], { duration: 340, easing: "ease-out" });
+
         result.clearedCells.forEach(([row, col]) => {
             const effect = document.createElement("span");
             effect.className = "bb-clear-effect";
+            const index = result.clearedRows.includes(row) ? col : row;
+            effect.style.setProperty("--delay", `${index * 21}ms`);
             effect.dataset.color = previousBoard[row][col] || piece.color;
             effect.setAttribute("aria-hidden", "true");
             effect.addEventListener("animationend", () => effect.remove(), { once: true });
@@ -264,7 +274,7 @@
                 resultTimer = window.setTimeout(() => {
                     resultTimer = 0;
                     showResult();
-                }, 360);
+                }, 540);
             } else showResult();
         } else if (lines) {
             const streak = state.combo > 1 ? ` Kombo ×${state.combo}.` : "";
@@ -389,6 +399,7 @@
         status.textContent = idleMessage;
         render();
         save();
+        tray.classList.add("bb-deal");
         tray.querySelector(".bb-piece")?.focus({ preventScroll: true });
     }
 
