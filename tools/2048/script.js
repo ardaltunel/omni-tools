@@ -14,6 +14,7 @@ const game2048State = {
     moves: 0,
     won: false,
     over: false,
+    pointer: null,
     swipeStartX: 0,
     swipeStartY: 0,
 };
@@ -24,10 +25,15 @@ function initGame2048() {
     document.addEventListener("keydown", handleGame2048Keyboard);
     game2048Board.addEventListener("pointerdown", handleGame2048PointerStart);
     game2048Board.addEventListener("pointerup", handleGame2048PointerEnd);
+    game2048Board.addEventListener("pointercancel", () => { game2048State.pointer = null; });
+    document.querySelectorAll("#game-2048 [data-slide]").forEach(button => {
+        button.addEventListener("click", () => moveGame2048(button.dataset.slide));
+    });
     startGame2048();
 }
 
 function startGame2048() {
+    game2048State.pointer = null;
     game2048State.grid = createGame2048Grid();
     game2048State.score = 0;
     game2048State.moves = 0;
@@ -35,7 +41,7 @@ function startGame2048() {
     game2048State.over = false;
     addGame2048Tile();
     addGame2048Tile();
-    updateGame2048Status("Hazır", "Ok tuşlarıyla veya mobilde kaydırarak oynayabilirsin.");
+    updateGame2048Status("Hedef 2048", "Tahtayı kaydır veya ok tuşlarını kullan. Aynı sayılar birleşir.");
     renderGame2048();
     game2048Board.focus({ preventScroll: true });
 }
@@ -57,16 +63,60 @@ function addGame2048Tile() {
     game2048State.grid[cell.rowIndex][cell.columnIndex] = Math.random() < 0.9 ? 2 : 4;
 }
 
-function renderGame2048() {
+function renderGame2048(result) {
     game2048Score.textContent = game2048State.score;
     game2048Best.textContent = game2048State.best;
     game2048Moves.textContent = game2048State.moves;
-    game2048Board.innerHTML = game2048State.grid.map((row) => (
-        row.map((value) => {
-            const label = value ? value : "";
-            return `<div class="game-2048-cell tile-${value || "empty"}">${label}</div>`;
-        }).join("")
-    )).join("");
+    const animate = result && game2048Board.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrivals = new Map();
+    for (const { from, to } of result?.paths || []) {
+        if (!arrivals.has(to)) arrivals.set(to, []);
+        arrivals.get(to).push(from);
+    }
+
+    // The logical board advances immediately. Old faces only live for the slide.
+    const previous = Array.from(game2048Board.children, slot => slot.firstElementChild);
+    game2048Board.innerHTML = game2048State.grid.flat().map(value => {
+        const tile = value ? `<span class="merge-tile tile-${value}" data-digits="${String(value).length}">${value}</span>` : "";
+        return `<div class="merge-slot">${tile}</div>`;
+    }).join("");
+    if (!animate) return;
+
+    const slots = Array.from(game2048Board.children);
+    const positions = slots.map(slot => slot.getBoundingClientRect());
+    const duration = 132;
+    slots.forEach((slot, to) => {
+        const face = slot.firstElementChild;
+        if (!face) return;
+        const sources = arrivals.get(to) || [];
+        if (sources.length === 1 && sources[0] === to) return;
+        for (const from of sources) {
+            const ghost = previous[from].cloneNode(true);
+            ghost.setAttribute("aria-hidden", "true");
+            slot.append(ghost);
+            const dx = positions[from].left - positions[to].left;
+            const dy = positions[from].top - positions[to].top;
+            const travel = ghost.animate([
+                { transform: `translate3d(${dx}px,${dy}px,0)` },
+                { transform: "translate3d(0,0,0)" }
+            ], { duration, easing: "cubic-bezier(.28,.58,.32,1)" });
+            travel.onfinish = () => ghost.remove();
+        }
+        if (sources.length === 1) {
+            face.animate([{ opacity: 0 }, { opacity: 0 }], duration);
+        } else {
+            const merged = sources.length === 2;
+            face.animate([
+                { transform: merged ? "scale(.96)" : "scale(.42)", opacity: merged ? 1 : 0 },
+                { transform: "scale(1.07)", opacity: 1, filter: "brightness(1.15)", offset: .43 },
+                { transform: "scale(1)", opacity: 1, filter: "brightness(1)" }
+            ], { duration: 205, delay: duration, fill: "backwards", easing: "ease-out" });
+        }
+    });
+    if (result.scoreGain) {
+        game2048Score.animate([{ transform: "scale(1.17)", color: "#ffdc83" }, { transform: "scale(1)" }],
+            { duration: 280, delay: duration, easing: "ease-out" });
+    }
 }
 
 function handleGame2048Keyboard(event) {
@@ -87,11 +137,16 @@ function handleGame2048Keyboard(event) {
 }
 
 function handleGame2048PointerStart(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    game2048State.pointer = event.pointerId;
+    game2048Board.setPointerCapture(event.pointerId);
     game2048State.swipeStartX = event.clientX;
     game2048State.swipeStartY = event.clientY;
 }
 
 function handleGame2048PointerEnd(event) {
+    if (game2048State.pointer !== event.pointerId) return;
+    game2048State.pointer = null;
     const deltaX = event.clientX - game2048State.swipeStartX;
     const deltaY = event.clientY - game2048State.swipeStartY;
     const absX = Math.abs(deltaX);
@@ -115,78 +170,57 @@ function moveGame2048(direction) {
     localStorage.setItem("omni-2048-best", String(game2048State.best));
     addGame2048Tile();
     evaluateGame2048State();
-    renderGame2048();
+    renderGame2048(result);
 }
 
 function slideGame2048Grid(grid, direction) {
     const nextGrid = createGame2048Grid();
+    const paths = [];
     let scoreGain = 0;
-
-    for (let index = 0; index < game2048State.size; index += 1) {
-        const line = getGame2048Line(grid, direction, index);
-        const merged = mergeGame2048Line(line);
-        scoreGain += merged.scoreGain;
-        setGame2048Line(nextGrid, direction, index, merged.values);
-    }
-
-    return { grid: nextGrid, scoreGain };
-}
-
-function getGame2048Line(grid, direction, index) {
-    if (direction === "left") return grid[index];
-    if (direction === "right") return [...grid[index]].reverse();
-    if (direction === "up") return grid.map((row) => row[index]);
-    return grid.map((row) => row[index]).reverse();
-}
-
-function setGame2048Line(grid, direction, index, values) {
-    const line = direction === "right" || direction === "down" ? [...values].reverse() : values;
-    for (let position = 0; position < game2048State.size; position += 1) {
-        if (direction === "left" || direction === "right") {
-            grid[index][position] = line[position];
-        } else {
-            grid[position][index] = line[position];
+    const size = game2048State.size;
+    const vertical = direction === "up" || direction === "down";
+    const reverse = direction === "right" || direction === "down";
+    for (let line = 0; line < size; line++) {
+        const cells = [];
+        for (let offset = 0; offset < size; offset++) {
+            const pos = reverse ? size - offset - 1 : offset;
+            cells.push(vertical ? pos * size + line : line * size + pos);
+        }
+        const valueAt = index => grid[Math.floor(index / size)][index % size];
+        const filled = cells.filter(valueAt);
+        let destination = 0;
+        for (let i = 0; i < filled.length; i++) {
+            const from = filled[i];
+            const to = cells[destination++];
+            let value = valueAt(from);
+            paths.push({ from, to });
+            if (i + 1 < filled.length && value === valueAt(filled[i + 1])) {
+                paths.push({ from: filled[++i], to });
+                value *= 2;
+                scoreGain += value;
+            }
+            nextGrid[Math.floor(to / size)][to % size] = value;
         }
     }
-}
-
-function mergeGame2048Line(line) {
-    const compact = line.filter(Boolean);
-    const values = [];
-    let scoreGain = 0;
-
-    for (let index = 0; index < compact.length; index += 1) {
-        if (compact[index] === compact[index + 1]) {
-            const mergedValue = compact[index] * 2;
-            values.push(mergedValue);
-            scoreGain += mergedValue;
-            index += 1;
-        } else {
-            values.push(compact[index]);
-        }
-    }
-
-    while (values.length < game2048State.size) values.push(0);
-    return { values, scoreGain };
+    return { grid: nextGrid, scoreGain, paths };
 }
 
 function evaluateGame2048State() {
     const has2048 = game2048State.grid.some((row) => row.includes(2048));
-    if (has2048 && !game2048State.won) {
+    const canMove = canMoveGame2048();
+    if (has2048 && !game2048State.won && canMove) {
         game2048State.won = true;
         updateGame2048Status("Kazandın", "2048 taşına ulaştın. İstersen daha yüksek skor için devam edebilirsin.");
         return;
     }
 
-    if (!canMoveGame2048()) {
+    if (!canMove) {
         game2048State.over = true;
         updateGame2048Status("Oyun Bitti", "Hamle kalmadı. Yeni bir tur başlatabilirsin.");
         return;
     }
 
-    if (!game2048State.won) {
-        updateGame2048Status("Oyun sürüyor", "Birleşebilecek taşları aynı yöne kaydır.");
-    }
+
 }
 
 function canMoveGame2048() {

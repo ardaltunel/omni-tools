@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .18" numOctaves="3" seed="18" result="fibres"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="2" seed="6"/>
+      <feDisplacementMap in="fibres" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix values="1.4 0 0 0 -.33  .92 0 0 0 -.27  .48 0 0 0 -.16  0 0 0 0 1"/>
+    </filter>
+    <linearGradient id="satin" x2=".65" y2="1">
+      <stop stop-color="#ffd099" stop-opacity=".42"/>
+      <stop offset=".35" stop-color="#531b06" stop-opacity=".2"/>
+      <stop offset=".81" stop-color="#330f04" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#ef9b46" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <path fill="#8a4825" d="M0 0H768V768H0Z"/>
+  <path filter="url(#grain)" opacity=".65" d="M0 0H768V768H0Z"/>
+  <path fill="url(#satin)" d="M0 0H768V768H0Z"/>
+</svg>

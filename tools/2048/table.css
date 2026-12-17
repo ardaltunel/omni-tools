@@ -1,0 +1,221 @@
+/* The table stays flat so a swipe and a tile always share the same axes. */
+#game-2048 {
+    container: puzzle / inline-size;
+    position: relative;
+    isolation: isolate;
+    padding: clamp(20px, 3vw, 52px);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' opacity='.16' d='M0 0H144V144H0Z'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 35% 20%, #326459, #143e39 54%, #09221f);
+    border-radius: 24px;
+    border: 1px solid #906238;
+    box-shadow: inset 0 1px 2px #ffc782, inset 0 0 0 5px #331d0d, inset 0 0 0 6px #ad7744, inset 0 0 45px 5px #001713a8;
+    color: #fff1cf;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+#game-2048::before {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px dashed #f7cf8659;
+    border-radius: 14px;
+}
+#game-2048.active { display: grid; place-items: center; }
+.merge-table {
+    display: grid;
+    width: min(100%, 1200px, calc(75dvh + 480px));
+    grid-template-columns: minmax(0, 1fr) clamp(304px, 35%, 410px);
+    grid-template-areas: "case title" "case scores" "case info" "case keys" "case restart";
+    gap: clamp(15px, 2.6dvh, 32px) 5cqw;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+}
+.merge-case {
+    grid-area: case;
+    width: min(98%, 74dvh, 716px);
+    aspect-ratio: 1;
+    position: relative;
+    container-type: inline-size;
+    background: url(walnut.svg) center / cover, #8b4925;
+    border-radius: 6%;
+    box-shadow: inset 0 2px 2px #ffe2ac, inset 2px 4px 5px #ffcb8566,
+        inset 0 -4px 5px #3b1205, 0 3px #572609, 0 8px #411e0d, 0 11px #2a1007,
+        0 15px 12px #02090588, 0 30px 38px #00160ea8;
+}
+.merge-case::before, .merge-case::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+.merge-case::before {
+    inset: 1.84%;
+    border: 1px solid #efc4819e;
+    box-shadow: 0 -1px #38190599;
+    border-radius: 4.5%;
+}
+.merge-case::after {
+    width: 1.75%;
+    height: 1.75%;
+    top: 2%;
+    left: 2%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4b7, #d09544 45%, #623311 77%);
+    box-shadow: 0 1px 2px #100800, 94.25cqw 0 #efbc70, 0 94.25cqw #efbc70, 94.25cqw 94.25cqw #db9d4e;
+}
+#game-2048-board {
+    position: absolute;
+    inset: 4.5%;
+    display: grid;
+    grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+    gap: 1.45cqw;
+    padding: 1.6cqw;
+    border-radius: 4.2%;
+    background: linear-gradient(#401e10b3, #281107b3), url(walnut.svg) center / cover;
+    box-shadow: 0 1px 1px #ffd190, 0 -1px 1px #321204, inset 0 4px 9px #160600bd;
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+}
+#game-2048-board:active { cursor: grabbing; }
+#game-2048 :focus-visible { outline: 2px solid #ffe8a6; outline-offset: 3px; }
+.merge-slot {
+    position: relative;
+    border-radius: 13%;
+    background: linear-gradient(155deg, #1d0906af, #79412569);
+    box-shadow: inset 0 .6cqw 1.1cqw #150701b8, inset .17cqw 0 .22cqw #180806ab, 0 1px 1px #ffbf7757;
+}
+.merge-tile {
+    --face: #196459;
+    --ink: #fff6d5;
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 1% 1% 6%;
+    pointer-events: none;
+    border-radius: 13%;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -.045em;
+    text-shadow: 0 1px 1px #ffffff59, 0 -1px 1px #2110039c;
+    background:
+        radial-gradient(ellipse at 25% -15%, #fff7, transparent 65%),
+        linear-gradient(154deg, #fff1 0 35%, transparent 36% 70%, #34150020),
+        var(--face);
+    box-shadow: inset 0 .035em .03em #fff9, inset .035em 0 .04em #fff4,
+        inset 0 -.045em .055em #5a220642, inset 0 0 0 1px #fff5,
+        0 .055em color-mix(in srgb, var(--face) 80%, #301003),
+        0 .11em color-mix(in srgb, var(--face) 58%, #260d03),
+        0 .15em .09em #130701a8;
+}
+.merge-tile::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border: 1px solid #53210823;
+    border-radius: 10%;
+    box-shadow: 0 1px #ffffff42;
+}
+.merge-tile.tile-2 { --face: #ffedc9; --ink: #67361d; }
+.merge-tile.tile-4 { --face: #ffcd7b; --ink: #672e14; }
+.merge-tile.tile-8 { --face: #ea8036; }
+.merge-tile.tile-16 { --face: #ca4932; }
+.merge-tile.tile-32 { --face: #a42e45; }
+.merge-tile.tile-64 { --face: #763159; }
+.merge-tile.tile-128 { --face: #5449a4; }
+.merge-tile.tile-256 { --face: #265491; }
+.merge-tile.tile-512 { --face: #007b84; }
+.merge-tile.tile-1024 { --face: #108060; }
+.merge-tile.tile-2048 { --face: #ffc429; --ink: #63300b; filter: drop-shadow(0 0 8px #ffd633b8); }
+.merge-slot .merge-tile { font-size: 11cqw; }
+.merge-tile[data-digits="2"] { font-size: 9.2cqw; }
+.merge-tile[data-digits="3"] { font-size: 7.4cqw; }
+.merge-tile[data-digits="4"] { font-size: 6.1cqw; }
+.merge-tile[data-digits="5"], .merge-tile[data-digits="6"] { font-size: 5cqw; }
+#game-2048-title {
+    grid-area: title;
+    display: flex;
+    width: 89%;
+    gap: 2.5%;
+    margin: 0 0 8px;
+    align-self: end;
+    container-type: inline-size;
+}
+#game-2048-title span {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    aspect-ratio: 1;
+    font-size: 15cqw;
+}
+#game-2048-title span:nth-child(1) { transform: rotate(-7deg) translateY(5%); }
+#game-2048-title span:nth-child(2) { transform: rotate(2deg) translateY(-3%); }
+#game-2048-title span:nth-child(3) { transform: rotate(-3deg); }
+#game-2048-title span:nth-child(4) { transform: rotate(6deg) translateY(4%); }
+.merge-scores {
+    grid-area: scores;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding-block: 16px;
+    background: linear-gradient(90deg, transparent, #00151250, transparent);
+    border-block: 1px solid #eeb77577;
+}
+.merge-scores div + div { border-left: 1px solid #eeb77555; }
+.merge-scores dt { color: #edc186; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.merge-scores dd {
+    margin: 5px 0 0;
+    font: bold clamp(22px, 2.6cqw, 32px)/1 Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 2px #001a17;
+}
+.merge-info { grid-area: info; }
+.merge-info strong { color: #ffda96; font: bold 24px Georgia, serif; }
+.merge-info p { color: #e2eae2; margin: 6px auto 0; max-width: 32ch; font-size: 15px; line-height: 1.4; }
+.merge-keys { grid-area: keys; display: flex; gap: 10px; }
+#game-2048 button {
+    border-radius: 12px;
+    padding: 0;
+    border: 1px solid #ebc185aa;
+    color: #ffe9bf;
+    background: linear-gradient(#2b6056,#124338);
+    box-shadow: inset 0 1px #fff4, 0 4px #061f1a, 0 7px 8px #00171390;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: filter .14s, transform .12s;
+}
+.merge-keys button { width: clamp(48px, 5cqw, 62px); aspect-ratio: 1.15; font: bold 26px system-ui; }
+#game-2048 button:hover { filter: brightness(1.15); }
+#game-2048 button:active { transform: translateY(3px); }
+#game-2048 #game-2048-new {
+    grid-area: restart;
+    align-self: start;
+    width: min(100%, 280px);
+    min-height: 48px;
+    color: #441f0d;
+    background: linear-gradient(#ffebbb, #e3ad61);
+    border-color: #ffde9a;
+    box-shadow: inset 0 1px #fff9, 0 4px #8c5020, 0 7px 12px #00171390;
+    font: bold 19px Georgia, serif;
+}
+@container puzzle (max-width: 740px) {
+    .merge-table {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "title restart" "scores scores" "case case" "info info" "keys keys";
+        gap: 16px 8px;
+        width: min(100%, max(270px, calc(100dvh - 410px)), 530px);
+    }
+    #game-2048-title { justify-self: start; width: min(95%, 172px); }
+    #game-2048 #game-2048-new { align-self: center; width: 100px; min-height: 40px; font-size: 16px; }
+    .merge-scores { padding-block: 9px; }
+    .merge-case { width: 100%; margin-bottom: 8px; }
+    .merge-info strong { font-size: 20px; }
+    .merge-info p { font-size: 13px; margin-top: 3px; }
+}
