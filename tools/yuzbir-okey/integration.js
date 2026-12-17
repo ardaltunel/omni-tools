@@ -9,12 +9,18 @@
     }
     new MutationObserver(synchronize).observe(panel, { attributes: true, attributeFilter: ['class'] });
     frame.addEventListener('load', synchronize);
-    document.getElementById('okey-fullscreen').addEventListener('click', async () => {
+    const fullscreen = document.getElementById('okey-fullscreen');
+    function setExpanded(expanded) {
+        shell.classList.toggle('okey-expanded', expanded);
+        fullscreen.textContent = expanded ? 'Küçült' : 'Tam ekran';
+    }
+    fullscreen.addEventListener('click', async () => {
+        if (shell.classList.contains('okey-expanded')) return setExpanded(false);
         try {
             if (document.fullscreenElement) await document.exitFullscreen();
             else await shell.requestFullscreen();
         } catch {
-            shell.classList.toggle('okey-expanded');
+            setExpanded(true);
         }
     });
     synchronize();
