@@ -1,0 +1,309 @@
+/* Studio shell. Keep fixed dialogs and the mobile ladder outside transformed layers. */
+#milyoner-bilgi-yarismasi {
+    --text: #f7f9ff;
+    --muted: #c1d0ee;
+    --line: #6685bc66;
+    --panel-2: #101e43;
+    --surface: #08142f;
+    --accent: #8cdcff;
+    --rim: #9dbdff88;
+    --glass: linear-gradient(175deg,#213f77f5,#091c46f7 45%,#050e29fa 55%,#10295af7);
+    --metal: linear-gradient(175deg,#fff7cd,#ffda85 40%,#e8a946 70%,#ffd484);
+    position: relative;
+    padding: 0;
+    background: #030819;
+    color: var(--text);
+    border-radius: 18px;
+    container-type: inline-size;
+}
+.millionaire-panel .millionaire-panel-heading {
+    position: absolute;
+    z-index: 8;
+    inset: 16px 18px auto auto;
+    margin: 0;
+    width: auto;
+}
+.millionaire-panel-heading > div:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.millionaire-panel .millionaire-toolbar { display: flex; width: auto; gap: 6px; }
+.millionaire-panel .secondary-button,
+.millionaire-panel .millionaire-lifeline {
+    background: linear-gradient(#132f62ed,#051333ed);
+    color: #f3f8ff;
+    box-shadow: inset 0 1px #ffffff24,0 3px 10px #0005;
+    border: 1px solid var(--rim);
+    border-radius: 24px;
+    font-weight: 600;
+}
+.millionaire-panel .primary-button {
+    background: var(--metal);
+    border: 1px solid #fff2bc;
+    color: #241604;
+    font-weight: 800;
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 2px #86400642,0 3px 0 #8d530e,0 7px 20px #01041199;
+}
+.millionaire-panel button:not(:disabled):hover { border-color: #fff0aa; filter: brightness(1.13); }
+.millionaire-panel button:not(:disabled):active { transform: translateY(2px); }
+.millionaire-panel .millionaire-toolbar button { font-size: 12px; min-height: 36px; padding: 6px 13px; }
+.millionaire-app {
+    --millionaire-gold: #ffda85;
+    --stage-height: max(575px,calc(100dvh - 58px));
+    isolation: isolate;
+    background: #060e27;
+}
+.millionaire-app::before,.millionaire-app::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+.millionaire-app::before {
+    background: linear-gradient(transparent 58%,#01061377 74%,#010512f5),url(studio.svg) center/cover;
+    transition: filter .65s,background-position .85s;
+}
+.millionaire-app::after {
+    background: radial-gradient(ellipse at 50% 80%,var(--wash,#369dff) 0%,transparent 68%);
+    mix-blend-mode: screen;
+    opacity: .09;
+    transition: opacity .55s;
+}
+.millionaire-app[data-verdict="correct"] { --wash:#05deaa; }
+.millionaire-app[data-verdict="wrong"] { --wash:#ff3659; }
+.millionaire-app.is-answer-locking { --wash:#ffb12b; }
+.millionaire-app:is(.is-answer-locking,[data-verdict="correct"],[data-verdict="wrong"])::after { opacity: .45; }
+.millionaire-app.is-answer-locking::before { filter: brightness(.52); }
+.millionaire-app[data-screen="result"]::before { filter: brightness(.45); }
+.millionaire-screen { position: relative; min-height: var(--stage-height); }
+.millionaire-screen::before,.millionaire-screen::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    width: 34%;
+    height: min(64%,560px);
+    transform-origin: 50% top;
+    pointer-events: none;
+    background: linear-gradient(#d0f6ff96,#4baaff14 85%,transparent);
+    clip-path: polygon(49% 0,51% 0,100% 100%,0 100%);
+    animation: studio-light 8s ease-in-out infinite alternate;
+}
+.millionaire-screen::before { left: -4%; }
+.millionaire-screen::after { right: -4%; animation-direction: alternate-reverse; animation-delay: -3s; }
+@keyframes studio-light {
+    from { transform: rotate(-29deg); opacity: .23; }
+    to { transform: rotate(23deg); opacity: .55; }
+}
+.millionaire-app .millionaire-home,.millionaire-app .millionaire-result {
+    background: none;
+    border: none;
+    min-height: var(--stage-height);
+}
+.millionaire-app .millionaire-home {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: max(52px,7dvh) 14px max(26px,5dvh);
+    text-shadow: 0 3px 15px #000;
+}
+.studio-cup {
+    width: clamp(98px,16dvh,190px);
+    filter: drop-shadow(0 6px 9px #0008) drop-shadow(0 0 17px #ffbc4244);
+}
+#millionaire-home-title {
+    order: 1;
+    color:#ffdfa1;
+    font: 700 clamp(34px,min(7.7cqw,8dvh),94px)/1.08 Georgia,serif;
+    letter-spacing:.06em;
+    margin: 0;
+    text-transform: uppercase;
+    text-shadow: 0 2px #8e5819,0 4px #452607,0 7px 22px #000;
+}
+#millionaire-home-title span {
+    display: block;
+    font: 600 clamp(11px,1.6cqw,19px)/2 Inter,sans-serif;
+    color: #f6f9ff;
+    letter-spacing: .38em;
+    text-shadow:0 2px 12px #000;
+}
+.millionaire-home .millionaire-kicker {
+    order: 2;
+    margin-top: auto;
+    padding-top: 50px;
+    color: #dae8ff;
+    font-size: 12px;
+    letter-spacing:.19em;
+}
+.millionaire-home > p {
+    order: 3;
+    margin: 6px 0 0;
+    color:#edf5ff;
+    font-size: clamp(15px,1.7cqw,22px);
+}
+.millionaire-home > p strong { color: #ffdb8b; }
+.millionaire-home .millionaire-resume-card { order:4; margin-top:12px; background:#051330eb; border-radius:16px; }
+.millionaire-home .millionaire-home-actions { order:5; display:flex; width:auto; margin-top:16px; gap:12px; }
+.millionaire-home-actions button { min-height:46px; padding-inline:22px; }
+#millionaire-start { font-size:16px; min-width:196px; }
+.millionaire-resume-card:not([hidden]) + .millionaire-home-actions #millionaire-start { display:none; }
+.millionaire-app[data-screen="game"]::before {
+    background: linear-gradient(#030a2088,transparent 31%,#03091a77 60%,#020617f5),url(studio.svg) center 42%/cover;
+}
+.millionaire-game { padding: 14px clamp(14px,2cqw,34px) 20px; }
+.millionaire-game .millionaire-actionsbar { gap:8px; padding-right:205px; align-items:center; margin-bottom:10px; }
+.millionaire-game .millionaire-lifeline { min-height:42px; min-width:0; padding:4px 12px 4px 6px; grid-template-columns:32px auto; gap:5px; }
+.millionaire-game .millionaire-lifeline span { width:32px; height:32px; background:#040d29; }
+.millionaire-game .millionaire-withdraw { margin-left:auto; font-size:12px; }
+.millionaire-game-layout { grid-template-columns:minmax(0,1fr) clamp(176px,16cqw,240px); gap:2cqw; align-items:stretch; }
+.millionaire-question-area {
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    min-height:calc(var(--stage-height) - 90px);
+    padding-bottom:80px;
+}
+.millionaire-question-area:has(.millionaire-decision:not([hidden]),.millionaire-feedback:not([hidden])) { padding-bottom:0; }
+.millionaire-question-card {
+    background:none;
+    padding:0;
+    min-height:0;
+    border:0;
+    overflow:visible;
+    box-shadow:none;
+    grid-template-columns:minmax(0,1fr);
+}
+.millionaire-question-card::after { display:none; }
+.millionaire-question-card.is-final { box-shadow:none; }
+.millionaire-question-card.is-final h3 { border-color:gold; }
+.millionaire-question-card .millionaire-question-meta {
+    display:grid;
+    grid-template-columns: 1fr auto 1fr;
+    margin:0 auto 12px;
+    gap:12px;
+    align-items:center;
+    width:fit-content;
+    max-width:100%;
+    padding:4px 20px;
+    border:1px solid #dabb7899;
+    border-radius:50px;
+    background:linear-gradient(#11285aee,#030b24f7);
+    box-shadow:0 5px 20px #01071988;
+    font-size:14px;
+    font-weight:700;
+}
+#millionaire-value { color:#ffdc87; grid-column:3; text-align:center; }
+.millionaire-question-meta .millionaire-question-timer { width:50px;height:50px; }
+.millionaire-question-meta .millionaire-question-timer strong { font-size:19px; }
+.millionaire-question-card h3,.millionaire-answers .millionaire-answer {
+    border:1px solid #96b8f2;
+    background:var(--glass);
+    box-shadow:0 4px 0 #010519,inset 0 0 0 2px #031031,inset 0 0 0 3px #7290c866,0 8px 18px #0005;
+    border-radius:36px;
+    color:white;
+}
+.millionaire-question-card h3 {
+    max-width:none;
+    text-align:center;
+    padding:18px 30px;
+    text-wrap:balance;
+    font-size:clamp(18px,2cqw,27px);
+}
+.millionaire-answers { gap:12px; margin-top:14px; }
+.millionaire-answers .millionaire-answer {
+    min-height:clamp(52px,7dvh,78px);
+    padding:8px 18px;
+    grid-template-columns:32px minmax(0,1fr);
+}
+.millionaire-answer .millionaire-answer-letter { width:31px;height:31px;border:0;border-right:1px solid #829cc493;border-radius:0;font-size:17px; }
+.millionaire-answer-text { font-size:clamp(14px,1.45cqw,19px); }
+.millionaire-answers .millionaire-answer.is-selected,.millionaire-game .millionaire-ladder li.is-current {
+    background:var(--metal);
+    color:#251500;
+    border-color:#fff2ae;
+    box-shadow:0 0 20px #f5b14b55,inset 0 1px white;
+}
+.millionaire-answer.is-selected .millionaire-answer-letter { background:transparent; }
+.millionaire-answers .millionaire-answer.is-correct { background:linear-gradient(#14906c,#03523d);border-color:#91ffdd; }
+.millionaire-answers .millionaire-answer.is-wrong { background:linear-gradient(#ba394f,#771127);border-color:#ffb3b3; }
+.millionaire-answers .millionaire-answer:is(.is-correct,.is-wrong) { animation:studio-reveal .55s ease-out; }
+@keyframes studio-reveal { 35% { filter:brightness(1.5); transform:scale(1.025); } }
+.millionaire-game :is(.millionaire-decision,.millionaire-feedback) {
+    background:#071434ed;
+    border-radius:18px;
+    margin-top:14px;
+    padding:12px 16px;
+}
+.millionaire-feedback.is-correct strong { color:#7af3cc; }
+.millionaire-feedback.is-wrong strong { color:#ffa3b4; }
+.millionaire-game .millionaire-ladder,.millionaire-modal .millionaire-modal-card {
+    background:linear-gradient(135deg,#132d5cf7,#050c24fa 60%,#101d42fa);
+    border:1px solid var(--rim);
+    box-shadow:inset 0 1px #bedbff55,0 8px 24px #0007;
+    border-radius:20px;
+}
+.millionaire-ladder ol {gap:2px;}
+.millionaire-ladder li {font-size:12px;min-height:clamp(27px,calc((100dvh - 202px)/15),56px);border-radius:20px;}
+.millionaire-ladder li strong {font-size:clamp(12px,1.1cqw,16px);}
+.millionaire-ladder li.is-guarantee {background:#ffd77e12;}
+.millionaire-result-grid > div,.millionaire-stats-grid > div {background:#051434dd;border:1px solid var(--rim);border-radius:16px;}
+#millionaire-result-prize { color: #ffdc89; }
+.millionaire-app.millionaire-high-contrast { --glass:#000;--muted:white; }
+.millionaire-app.millionaire-high-contrast::before { filter:brightness(.25); }
+
+@media(min-width:821px) {
+    .millionaire-game .millionaire-ladder { align-self:center; }
+    .millionaire-feedback { grid-template-columns:1fr auto; align-items:center; }
+    .millionaire-feedback p { grid-column:1; }
+    .millionaire-feedback button { grid-column:2; grid-row:1/3; }
+}
+@media(max-width:820px) {
+    .millionaire-game-layout {grid-template-columns:1fr;}
+    .millionaire-ladder li {min-height:36px;}
+    .millionaire-question-area {min-height:calc(var(--stage-height) - 148px);}
+}
+@container (max-width:920px) {
+    .millionaire-game .millionaire-lifeline { padding:4px;grid-template-columns:32px; }
+    .millionaire-game .millionaire-lifeline strong { display:none; }
+    .millionaire-panel .millionaire-toolbar button {padding:5px 10px;}
+    .millionaire-game .millionaire-actionsbar {padding-right:175px;}
+}
+@container (max-width:700px) {
+    .millionaire-app {--stage-height:max(570px,calc(100dvh - 112px));}
+    .millionaire-panel .millionaire-panel-heading { inset:10px 10px auto auto; }
+    .millionaire-game {padding:9px 10px 14px;}
+    .millionaire-game .millionaire-actionsbar { display:flex;gap:5px;flex-wrap:wrap;padding:0; }
+    .millionaire-game .millionaire-lifeline {min-height:36px;padding:2px;}
+    .millionaire-game #millionaire-phone { margin-right:calc(100% - 126px); }
+    .millionaire-game .millionaire-withdraw,.millionaire-game .millionaire-ladder-toggle {min-height:32px;padding:4px 12px;font-size:11px;}
+    .millionaire-question-area { min-height:calc(var(--stage-height) - 110px);padding-bottom:68px; }
+    .millionaire-question-card h3 {font-size:17px; padding:15px 16px; border-radius:20px;}
+    .millionaire-question-card .millionaire-question-meta {font-size:12px;gap:8px;padding:3px 11px;}
+    .millionaire-question-meta .millionaire-question-timer {width:42px;height:42px;}
+    .millionaire-answers {grid-template-columns:1fr;gap:8px;margin-top:10px;}
+    .millionaire-answers .millionaire-answer {min-height:45px;padding:6px 12px;}
+    .millionaire-game .millionaire-decision {display:flex;flex-direction:column;gap:6px;padding:7px;}
+    .millionaire-decision p {display:none;}
+    .millionaire-decision > div {display:flex;justify-content:center;}
+    .millionaire-decision button {font-size:12px;padding:7px 10px;}
+    .millionaire-app::before {background-size:100% 100%,auto 71%;background-position:center,center 36%;background-repeat:no-repeat;}
+    .millionaire-app .millionaire-home {padding:58px 8px 22px;}
+    .millionaire-home .millionaire-home-actions {display:grid;width:100%;max-width:370px;grid-template-columns:1fr 1fr;gap:8px;}
+    .millionaire-home-actions button {padding:6px;font-size:12px;min-height:42px;}
+    #millionaire-start { grid-column:1/-1; }
+    .studio-cup {width:94px;}
+    .millionaire-home .millionaire-resume-card { flex-direction:column;gap:6px;padding:8px;font-size:12px;text-align:center; }
+    .millionaire-resume-actions {justify-content:center;gap:6px;}
+    .millionaire-resume-actions button {font-size:12px;padding:6px;}
+    .millionaire-result {padding:62px 12px 20px;}
+}
+@container (max-width:315px) {
+    .millionaire-toolbar button span:last-child {display:none;}
+    .millionaire-panel .millionaire-toolbar button {padding:4px 7px;min-width:30px;}
+}
+.millionaire-panel [hidden] { display:none !important; }

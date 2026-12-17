@@ -28,7 +28,7 @@
 
     const ids = [
         "home", "game", "result", "start", "resume-card", "resume-summary", "resume", "new-from-save",
-        "rules", "stats", "settings", "sound", "timer-card", "timer", "fifty", "audience", "phone",
+        "rules", "stats", "settings", "sound", "timer-card", "timer", "round", "value", "fifty", "audience", "phone",
         "ladder-toggle", "withdraw", "question-card", "question", "answers", "decision", "selection-text",
         "confirm", "change", "feedback",
         "feedback-title", "explanation", "next", "ladder", "ladder-close", "ladder-list", "ladder-backdrop",
@@ -144,6 +144,8 @@
     }
 
     function showScreen(name) {
+        app.dataset.screen = name;
+        delete app.dataset.verdict;
         elements.home.hidden = name !== "home";
         elements.game.hidden = name !== "game";
         elements.result.hidden = name !== "result";
@@ -158,6 +160,16 @@
         const isFinal = state.questionIndex === state.questions.length - 1;
 
         app.classList.toggle("is-final-question", isFinal);
+        elements.round.textContent = `Soru ${state.questionIndex + 1} / ${state.questions.length}`;
+        elements.value.textContent = formatMoney(engine.PRIZES[state.questionIndex]);
+        app.dataset.verdict = isReview && outcome ? (outcome.isCorrect ? "correct" : "wrong") : "";
+        if (elements.question.textContent !== question.text && settings.animations && !settings.fastTransitions
+            && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            elements["question-card"].animate?.([
+                { opacity: .4, transform: "perspective(900px) rotateX(-9deg) translateY(12px)" },
+                { opacity: 1, transform: "none" }
+            ], { duration: 420, easing: "cubic-bezier(.16,.7,.24,1)" });
+        }
         elements.question.textContent = question.text;
         elements["question-card"].classList.toggle("is-final", isFinal);
         renderTimerState();

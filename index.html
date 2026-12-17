@@ -105,6 +105,7 @@
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
+    <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=1">
 </head>
 
 <body class="is-app-home">
@@ -4770,10 +4771,10 @@ Disallow:</code></pre>
 
                 <div id="millionaire-app" class="millionaire-app">
                     <section id="millionaire-home" class="millionaire-screen millionaire-home" aria-labelledby="millionaire-home-title">
-                        <div class="millionaire-emblem" aria-hidden="true"><span>15</span></div>
-                        <span class="millionaire-kicker">Bilgi, strateji ve cesaret</span>
-                        <h3 id="millionaire-home-title">Milyoner Bilgi Yarışması</h3>
-                        <p>Doğru cevapları bul, jokerlerini akıllıca kullan ve 1.000.000 TL'ye ulaş.</p>
+                        <canvas class="studio-cup" width="360" height="300" aria-hidden="true"></canvas>
+                        <span class="millionaire-kicker">15 soru · 3 joker</span>
+                        <h3 id="millionaire-home-title">Milyoner<span>Bilgi Yarışması</span></h3>
+                        <p>Büyük ödül <strong>1.000.000 TL</strong></p>
 
                         <div id="millionaire-resume-card" class="millionaire-resume-card" hidden>
                             <div>
@@ -4813,10 +4814,12 @@ Disallow:</code></pre>
                             <main class="millionaire-question-area">
                                 <article id="millionaire-question-card" class="millionaire-question-card">
                                     <div class="millionaire-question-meta">
+                                        <span id="millionaire-round"></span>
                                         <div id="millionaire-timer-card" class="millionaire-question-timer" aria-label="Kalan süre: 30 saniye" hidden>
                                             <span class="sr-only">Kalan süre</span>
                                             <strong id="millionaire-timer" aria-live="polite">30</strong>
                                         </div>
+                                        <strong id="millionaire-value"></strong>
                                     </div>
                                     <h3 id="millionaire-question">Soru hazırlanıyor…</h3>
                                 </article>
@@ -6152,7 +6155,8 @@ Disallow:</code></pre>
     <script src="tools/milyoner-bilgi-yarismasi/questions.js?v=2"></script>
     <script src="tools/milyoner-bilgi-yarismasi/engine.js?v=3"></script>
     <script src="tools/milyoner-bilgi-yarismasi/audio.js?v=1"></script>
-    <script src="tools/milyoner-bilgi-yarismasi/script.js?v=11"></script>
+    <script src="tools/milyoner-bilgi-yarismasi/script.js?v=12"></script>
+    <script src="tools/milyoner-bilgi-yarismasi/trophy.js?v=1"></script>
     <script src="tools/var-misin-yok-musun/engine.js?v=2"></script>
     <script src="tools/var-misin-yok-musun/audio.js?v=2"></script>
     <script src="tools/var-misin-yok-musun/script.js?v=7"></script>
