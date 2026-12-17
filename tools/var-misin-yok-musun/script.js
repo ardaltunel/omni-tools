@@ -49,6 +49,7 @@
     initialize();
 
     function initialize() {
+        app.querySelector(".deal-landing-logo").append(model("?"));
         settings = normalizeSettings(settings);
         stats = normalizeStats(stats);
         renderMoneyBoards();
@@ -132,6 +133,7 @@
     }
 
     function showScreen(name) {
+        app.dataset.screen = name;
         const selected = elements[`${name}-screen`];
         screens.forEach((screen) => {
             screen.hidden = screen !== selected;
@@ -166,70 +168,59 @@
         }
     }
 
+    // All views use the same hinged case. Closed cases receive only an ID.
+    function part(name, text = "") {
+        const node = document.createElement("span");
+        node.className = "vault-" + name;
+        node.textContent = text;
+        return node;
+    }
+
+    function model(id, openedValue) {
+        const body = part("body");
+        const front = part("lid");
+        body.append(part("rear"), part("left"), part("right"), part("top"), part("grip"));
+        if (openedValue === undefined) {
+            front.append(part("lock left-lock"), part("lock right-lock"), part("number", id));
+        } else {
+            front.classList.add("empty");
+            front.append(part("index", id), part("amount", formatMoney(openedValue)));
+        }
+        body.append(front);
+        return body;
+    }
+
     function renderCases() {
         const fragment = document.createDocumentFragment();
-        state.cases.forEach((caseItem) => {
-            if (state.ownCaseId && caseItem.id === state.ownCaseId) return;
+        state.cases.forEach((item) => {
+            if (item.id === state.ownCaseId) return;
             const button = document.createElement("button");
-            const face = document.createElement("span");
-            const meta = document.createElement("span");
-            const number = document.createElement("strong");
-
+            const opened = item.status === "opened";
             button.type = "button";
             button.className = "deal-case";
-            button.dataset.caseId = String(caseItem.id);
-            face.className = "deal-case-face";
-            meta.className = "deal-case-meta";
-            meta.textContent = `Kasa ${caseItem.id}`;
-            number.className = "deal-case-number";
-            number.textContent = String(caseItem.id);
-
-            if (caseItem.status === "opened") {
-                const prize = document.createElement("span");
-                const value = document.createElement("strong");
-                const unit = document.createElement("span");
-                prize.className = "deal-case-prize";
-                value.className = "deal-case-value";
-                unit.className = "deal-case-unit";
-                value.textContent = Math.round(caseItem.value).toLocaleString("tr-TR");
-                unit.textContent = "TL";
-                prize.append(value, unit);
-                face.append(meta, prize);
+            button.dataset.caseId = String(item.id);
+            button.append(model(item.id, opened ? item.value : undefined));
+            if (opened) {
                 button.classList.add("is-opened");
                 button.disabled = true;
-                button.setAttribute("aria-label", `${caseItem.id} numaralı kasa açıldı, ${formatMoney(caseItem.value)}`);
+                button.setAttribute("aria-label", `${item.id} numaralı kasa açıldı, ${formatMoney(item.value)}`);
             } else {
-                face.append(meta, number);
-                const canSelect = state.phase === "selecting";
-                const canOpen = state.phase === "opening" && !locked;
-                button.disabled = !(canSelect || canOpen);
-                button.setAttribute("aria-label", canSelect
-                    ? `${caseItem.id} numaralı kasayı kendi kasan olarak seç`
-                    : `${caseItem.id} numaralı kasayı aç`);
-                button.addEventListener("click", () => handleCaseClick(caseItem.id, button));
+                const selecting = state.phase === "selecting";
+                button.disabled = locked || !(selecting || state.phase === "opening");
+                button.setAttribute("aria-label", selecting
+                    ? `${item.id} numaralı kasayı kendi kasan olarak seç`
+                    : `${item.id} numaralı kasayı aç`);
+                button.addEventListener("click", () => handleCaseClick(item.id, button));
             }
-            button.append(face);
             fragment.appendChild(button);
         });
         elements["case-grid"].replaceChildren(fragment);
     }
 
     function renderOwnedCase() {
-        const hasOwnCase = Boolean(state.ownCaseId);
-        elements["owned-station"].hidden = !hasOwnCase;
-        if (!hasOwnCase) return;
-
-        const face = document.createElement("span");
-        const meta = document.createElement("span");
-        const number = document.createElement("strong");
-
-        face.className = "deal-case-face";
-        meta.className = "deal-case-meta";
-        meta.textContent = `Kasa ${state.ownCaseId}`;
-        number.className = "deal-case-number";
-        number.textContent = String(state.ownCaseId);
-        face.append(meta, number);
-        elements["owned-case"].replaceChildren(face);
+        elements["owned-station"].hidden = !state.ownCaseId;
+        if (!state.ownCaseId) return;
+        elements["owned-case"].replaceChildren(model(state.ownCaseId));
         elements["owned-case"].setAttribute("aria-label", `Senin kasan ${state.ownCaseId} numaralı kasa`);
     }
 
@@ -276,7 +267,7 @@
         const token = animationToken;
         button.classList.add("is-opening");
         audio.effects.caseOpen();
-        await wait(duration(520, 150));
+        await wait(duration(310, 150));
         if (token !== animationToken || !state) return;
 
         const value = engine.openCase(state, caseId);
@@ -290,7 +281,7 @@
         renderMoneyBoards();
         showReveal(caseId, value);
         audio.effects.reveal(value >= HIGH_VALUE);
-        await wait(duration(1100, 360));
+        await wait(duration(1480, 360));
         if (token !== animationToken || !state) return;
         hideReveal();
         locked = false;
@@ -313,12 +304,16 @@
         elements["reveal-case"].textContent = `${caseId} Numaralı Kasa`;
         elements["reveal-value"].textContent = formatMoney(value);
         elements.reveal.classList.toggle("is-high", value >= HIGH_VALUE);
+        const closeup = model(caseId);
+        closeup.setAttribute("aria-hidden", "true");
+        elements.reveal.append(closeup);
         elements.reveal.hidden = false;
         announce(`${caseId} numaralı kasadan ${formatMoney(value)} çıktı.`);
     }
 
     function hideReveal() {
         elements.reveal.hidden = true;
+        elements.reveal.querySelector(".vault-body")?.remove();
         elements.reveal.classList.remove("is-high", "is-final");
     }
 
@@ -393,9 +388,10 @@
             box.className = "deal-final-case";
             if (item.id === state.ownCaseId) box.classList.add("is-owned");
             const label = document.createElement("span");
-            const number = document.createElement("strong");
+            const number = document.createElement("div");
+            number.className = "vault-final";
             label.textContent = item.id === state.ownCaseId ? "Senin kasan" : "Diğer kasa";
-            number.textContent = String(item.id);
+            number.append(model(item.id));
             box.append(label, number);
             fragment.appendChild(box);
         });
@@ -586,7 +582,7 @@
         const buttons = Array.from(elements["case-grid"].querySelectorAll(".deal-case:not(:disabled)"));
         const currentIndex = buttons.indexOf(current);
         if (currentIndex < 0 || !buttons.length) return;
-        const rowSize = window.matchMedia("(max-width: 520px)").matches ? 3 : window.matchMedia("(max-width: 900px)").matches ? 4 : 6;
+        const rowSize = getComputedStyle(elements["case-grid"]).gridTemplateColumns.split(" ").length;
         const deltaMap = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -rowSize, ArrowDown: rowSize };
         const nextIndex = Math.max(0, Math.min(buttons.length - 1, currentIndex + deltaMap[key]));
         buttons[nextIndex]?.focus();
