@@ -141,7 +141,7 @@
 .table-controls legend { margin: 0 auto 12px; }
 .table-buttons { display: flex; gap: 8px; }
 .table-buttons button { flex: 1; }
-.chess-table button {
+.table-controls button {
     cursor: pointer;
     min-height: 43px;
     padding: 8px;
@@ -154,15 +154,15 @@
     box-shadow: inset 0 1px #ffffff20, 0 3px 0 #011914, 0 5px 8px #00181270;
     transition: filter .15s, transform .15s;
 }
-.chess-table :is(button.brass, .chess-level.active) {
+.table-controls :is(button.brass, .chess-level.active) {
     color: #321e0b;
     background: linear-gradient(#ffebbe, #deb06a 85%, #cea061);
     border-color: #ffe4ac;
     box-shadow: inset 0 1px #fff8, 0 3px 0 #724019, 0 5px 9px #00181280;
 }
-.chess-table button:hover { filter: brightness(1.13); }
-.chess-table button:active { transform: translateY(2px); }
-.chess-table button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.table-controls button:hover { filter: brightness(1.13); }
+.table-controls button:active { transform: translateY(2px); }
+.table-controls button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 #chess-new { font: bold 20px Georgia, serif; min-height: 50px; }
 #chess-coach .table-controls { gap: 13px; font-size: 14px; }
 #chess-coach .table-score { padding-block: 8px; }
@@ -210,5 +210,5 @@
     .table-controls { gap: 14px; }
     .table-score { padding-block: 8px; }
     .table-score dd { font-size: 18px; }
-    .chess-table button { font-size: 13px; padding: 6px 3px; }
+    .table-controls button { font-size: 13px; padding: 6px 3px; }
 }
