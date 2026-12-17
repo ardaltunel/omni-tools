@@ -8,7 +8,11 @@
     overflow: hidden;
     border-radius: 14px;
     color: #fff4db;
-    background: #44200e url("rail.svg") center / 100% 100%;
+    /* Frame the lower felt and curved leather rail, keeping the chip tray off screen. */
+    background:
+        radial-gradient(ellipse at 50% 40%, #57b88a0d, #00181030 65%, #000a0866),
+        url("../blackjack/table.webp") center bottom / 116% 150% no-repeat #054631;
+    box-shadow: inset 0 9px 24px #0007, inset 0 0 42px #0005;
     font: 500 clamp(12px, 1.85cqmin, 17px)/1.3 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
 }
@@ -16,20 +20,9 @@
     --card: min(17cqh, 16cqw);
     --gold: #f9d28b;
     position: absolute;
-    inset: 2.4cqh 1.5cqw 3.6cqh;
-    border-radius: 7% / 11%;
-    background:
-        radial-gradient(ellipse at 47% 42%, #69d5ae18, #021c1a52 57%, #000f0dd9 100%),
-        url("../blackjack/table.webp") center 70% / 110% 188% no-repeat #054631;
-    box-shadow: inset 0 0 0 2px #20150b, inset 0 10px 22px #000c, inset 0 0 65px #0006,
-        0 1px 1px 2px #ecbf73, 0 2px 1px 4px #421f0e, 0 4px 3px 5px #110804ad;
+    inset: 1.5cqh 1.5cqw 8cqh;
     text-shadow: 0 1px 3px #00150e;
     font-size: clamp(12px, 1.9cqmin, 17px);
-}
-.pisti-shell::before {
-    content: ""; position: absolute; inset: 2.1cqmin; pointer-events: none;
-    border: 1px solid #d6bb734a; border-radius: inherit;
-    outline: 1px solid #edc78224; outline-offset: 4px;
 }
 .pisti-shell [hidden], .pisti-shell .pisti-seat-avatar, .pisti-team-avatar, .pisti-match-label,
 .pisti-player-identity, .pisti-captured-caption, .pisti-key-hint { display: none; }
@@ -175,7 +168,7 @@
 .is-human .pisti-captured::before { content: "♠"; font: 1.25em Georgia; color: var(--gold); }
 .pisti-action-row {
     position: absolute; display: flex; align-items: center; justify-content: center; gap: 1em;
-    bottom: 6%; left: 5%; color: #f6dfaf;
+    bottom: 10%; left: 5%; color: #f6dfaf;
 }
 #pisti-status { font-size: .96em; margin: 0; color: inherit; }
 #pisti-next-round, .pisti-dialog button.pisti-primary-button {
@@ -203,7 +196,7 @@
     .pisti-action-row { left: 4%; max-width: 19%; }
 }
 @container pisti (max-aspect-ratio: 6/5) {
-    .pisti-shell { --card: min(20cqw,15cqh); inset: 1.8cqh 2cqw 2.6cqh; }
+    .pisti-shell { --card: min(20cqw,13.6cqh); inset: 1.8cqh 2cqw 10cqh; }
     .pisti-topbar { top: 4%; left: 6%; right: 6%; }
     .pisti-scoreboard { top: 13%; left: 5%; width: 25cqw; padding: .45em; font-size: clamp(10px,2.4cqw,13px); }
     .pisti-team-detail { display: none; }
@@ -211,9 +204,9 @@
     .pisti-opponent-hand { height: min(17cqw,12cqh); }
     .pisti-opponent-hand .pisti-card { width: min(12cqw,8.5cqh); }
     .pisti-match-progress { flex-wrap: wrap; gap: 0 .3em; }
-    .pisti-action-row { bottom: 4%; max-width: 64%; left: 6%; height: 30px; }
-    .pisti-seat.is-human { bottom: max(12%,60px); }
-    .pisti-seat.is-human .pisti-seat-meta { top: auto; bottom: calc(-1 * max(7.5cqh,38px)); right: 5%; }
+    .pisti-action-row { bottom: 6%; max-width: 64%; left: 6%; height: 30px; }
+    .pisti-seat.is-human { bottom: max(14%,64px); }
+    .pisti-seat.is-human .pisti-seat-meta { top: auto; bottom: calc(-1 * max(7cqh,36px)); right: 5%; }
     .pisti-table[data-players="4"] .pisti-center { --deck-x: 81%; }
     [data-players="4"] #pisti-deck { top: 21%; width: min(12cqw,8cqh); }
     [data-players="4"] .pisti-deck-count { top: 31%; font-size: 10px; }
