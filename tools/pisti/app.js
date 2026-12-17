@@ -561,8 +561,10 @@
 
         function continueGame() {
             get("dialog").close();
-            if (controller.getState().phase === "match-over") controller.newGame(readNewGameSettings());
-            else controller.nextRound();
+            if (controller.getState().phase === "match-over") {
+                const { mode, target } = controller.getView();
+                controller.newGame({ mode, target });
+            } else controller.nextRound();
         }
 
         get("human-hand").addEventListener("click", (event) => {
