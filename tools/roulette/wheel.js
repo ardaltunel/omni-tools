@@ -48,7 +48,12 @@
         const wheelAngle = timeline.wheelStart + (timeline.wheelEnd - timeline.wheelStart) * easeOut(progress);
         const drop = clamp01((progress - DROP_AT) / (CAPTURE_AT - DROP_AT));
         const captured = clamp01((progress - CAPTURE_AT) / (1 - CAPTURE_AT));
-        const freeBall = timeline.ballStart + (timeline.ballCapture - timeline.ballStart) * easeOut(clamp01(progress / CAPTURE_AT));
+        // Rolling friction bleeds speed gradually. The ball is still moving
+        // across the dividers when it comes off the track.
+        const travel = clamp01(progress / CAPTURE_AT);
+        const freeBall = timeline.ballStart + (timeline.ballCapture - timeline.ballStart) * travel * (2 - travel);
+        const impact = 1 - Math.abs(2 * ((drop * 4) % 1) - 1);
+        const hop = impact * (2 - impact) * (1 - drop);
         const settledBall = timeline.ballCapture + wheelAngle - timeline.wheelCapture;
         const pocketBounce = Math.sin(captured * Math.PI * 6) * (1 - captured) ** 3;
         const radius = 0.885 + (0.615 - 0.885) * smooth(drop);
@@ -60,7 +65,7 @@
             wheelAngle,
             ballAngle: progress === 1 ? timeline.ballEnd : progress < CAPTURE_AT ? freeBall : settledBall + pocketBounce * 0.035,
             ballRadius: progress === 1 ? 0.615 : timeline.ballStartRadius + (radius - timeline.ballStartRadius) * launch + pocketBounce * 0.008,
-            ballHeight: Math.sin(drop * Math.PI * 5) ** 2 * (1 - drop) * 0.025,
+            ballHeight: hop * .046 + Math.abs(pocketBounce) * .018,
             phase: progress === 1 ? "settled" : progress >= CAPTURE_AT ? "pocket" : progress >= DROP_AT ? "dropping" : "orbiting",
         };
     }
@@ -100,6 +105,38 @@
         context.fill();
     }
 
+    // Simulate reflections of overhead strips on polished metal.
+    function metal(ctx, x, y, dx, dy) {
+        const gradient = ctx.createLinearGradient(x - dx, y - dy, x + dx, y + dy);
+        ["#331805", "#ad6826", "#ffdc87", "#fffce3", "#da9840", "#6b330d", "#371902", "#b47b37", "#fff1ac", "#a66823", "#422007"]
+            .forEach((color, i) => gradient.addColorStop(i / 10, color));
+        return gradient;
+    }
+
+    function lacquer(ctx) {
+        // Light stays fixed in the room while the wood turns underneath.
+        const light = ctx.createConicGradient?.(-0.6, 0, 0);
+        if (!light) return "#ffffff08";
+        ["#12040055","#ffc37a28","#fff8c95a","#fdf4cf14","#19060070","#16040018","#ffbc5926","#14040066","#09020066","#ffc88926","#fffde970","#ffecaa22","#260b0044","#12040055"]
+            .forEach((color, i) => light.addColorStop(i / 13, color));
+        return light;
+    }
+
+    // Seeded once into the static bowl and rotor textures; never affects the game RNG.
+    function veneer(ctx, radius, inner, outer, count) {
+        let seed = 31;
+        const random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296);
+        for (let i = 0; i < count; i++) {
+            const r = radius * (inner + (outer - inner) * random());
+            const a = random() * TAU;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r, r * (.988 + .012 * random()), a, 0, .12 + random() * 1.8);
+            ctx.lineWidth = radius * (.0009 + random() * .003);
+            ctx.strokeStyle = i % 3 ? "#1a030025" : "#ffaf5e27";
+            ctx.stroke();
+        }
+    }
+
     function createRotorTexture(document) {
         const texture = document.createElement("canvas");
         texture.width = 1200;
@@ -114,27 +151,27 @@
             const start = angle - STEP / 2;
             const end = angle + STEP / 2;
             const color = core.getColor(number);
-            const pocket = color === "red" ? "#841f28" : color === "green" ? "#176445" : "#131d1c";
-            const label = color === "red" ? "#a42b33" : color === "green" ? "#287b56" : "#1c2423";
+            const pocket = color === "red" ? "#981421" : color === "green" ? "#00693c" : "#101010";
+            const label = color === "red" ? "#cc1222" : color === "green" ? "#07804b" : "#111113";
             sector(context, start + 0.001, end - 0.001, radius * 0.681, radius * 0.807, label);
             sector(context, start + 0.002, end - 0.002, radius * 0.551, radius * 0.673, pocket);
             context.beginPath();
             context.moveTo(Math.cos(start) * radius * 0.548, Math.sin(start) * radius * 0.548);
             context.lineTo(Math.cos(start) * radius * 0.675, Math.sin(start) * radius * 0.675);
             context.strokeStyle = "#ebd495";
-            context.lineWidth = 2.3;
+            context.lineWidth = 5;
             context.stroke();
             context.beginPath();
             context.moveTo(Math.cos(start + 0.007) * radius * 0.552, Math.sin(start + 0.007) * radius * 0.552);
             context.lineTo(Math.cos(start + 0.007) * radius * 0.67, Math.sin(start + 0.007) * radius * 0.67);
             context.strokeStyle = "#00000066";
-            context.lineWidth = 2.5;
+            context.lineWidth = 3.5;
             context.stroke();
             context.save();
             context.translate(Math.cos(angle) * radius * 0.748, Math.sin(angle) * radius * 0.748);
             context.rotate(angle + Math.PI / 2);
             context.fillStyle = "#fff4dd";
-            context.font = `650 ${radius * 0.044}px Inter, Arial, sans-serif`;
+            context.font = `bold ${radius * 0.064}px Arial, sans-serif`;
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(String(number), 0, 0);
@@ -142,13 +179,13 @@
         });
         ring(context, radius * 0.684, radius * 0.672, "#dfc680");
         ring(context, radius * 0.552, radius * 0.54, "#ab8d4a");
-        circle(context, radius * 0.541, radial(context, radius * 0.541, [[0, "#b68b4f"], [0.46, "#79542e"], [0.87, "#30261a"], [1, "#a88c50"]]));
-        for (let index = 0; index < 40; index += 1) {
-            context.beginPath();
-            context.arc(0, 0, radius * (0.36 + index * 0.0043), 0, TAU);
-            context.strokeStyle = index % 2 ? "#e4bb6813" : "#1b110f22";
-            context.lineWidth = 1.3;
-            context.stroke();
+        circle(context, radius * .541, radial(context, radius * .541, [
+            [0,"#180804"],[.42,"#3a0e05"],[.56,"#792305"],[.66,"#361005"],
+            [.7,"#631e08"],[.91,"#9c3e13"],[.97,"#441303"],[1,"#1a0601"]
+        ],0,0));
+        veneer(context, radius, .27, .54, 1450);
+        for (let i = 0; i < 24; i++) {
+            sector(context, i*TAU/24, (i+.5)*TAU/24, .34*radius, .504*radius, "#26070028");
         }
         return texture;
     }
@@ -158,55 +195,111 @@
         context.save();
         context.translate(centerX, centerY);
         context.scale(1, TILT);
+        const r = radius;
+        const brass = metal(context, 0, 0, r * .84, r * .56);
         context.save();
-        context.translate(0, radius * 0.075);
-        context.shadowColor = "#00000099";
-        context.shadowBlur = radius * 0.09;
-        context.shadowOffsetY = radius * 0.035;
-        circle(context, radius, "#20140e");
+        context.translate(0, r * .095);
+        context.shadowColor = "#000e";
+        context.shadowBlur = r * .09;
+        context.shadowOffsetY = r * .035;
+        circle(context, r * .988, "#180703");
         context.restore();
-        const wood = radial(context, radius, [[0.79, "#70452a"], [0.87, "#a06c40"], [0.92, "#352318"], [0.96, "#815535"], [0.985, "#c49762"], [1, "#54381f"]]);
-        circle(context, radius, wood, "#c29b65", radius * 0.004);
-        for (let index = 0; index < 22; index += 1) {
-            context.beginPath();
-            context.ellipse(0, 0, radius * (0.906 + index * 0.0037), radius * (0.906 + index * 0.0037), index * 0.05, 0, TAU);
-            context.strokeStyle = index % 3 ? "#24130e30" : "#efc28736";
-            context.lineWidth = radius * 0.0016;
-            context.stroke();
+        // Project the front skirt of the bowl below its playing surface.
+        context.save();
+        for (let layer = 12; layer > 0; layer--) {
+            context.save();
+            context.translate(0, layer * r * .008);
+            circle(context, r * (1 - .0008 * layer), layer === 9 ? brass : layer > 9 ? "#170702" : "#481608");
+            context.restore();
         }
-        const brass = context.createLinearGradient(-radius, -radius, radius, radius);
-        [[0, "#8c672f"], [0.2, "#f9e7ae"], [0.38, "#b89b55"], [0.6, "#6c4c24"], [0.83, "#d2b272"], [1, "#f2d89a"]].forEach(([offset, color]) => brass.addColorStop(offset, color));
-        ring(context, radius * 0.914, radius * 0.895, brass);
-        circle(context, radius * 0.895, radial(context, radius * 0.895, [[0.77, "#3c473f"], [0.91, "#101c19"], [0.97, "#31443a"], [1, "#07100f"]]), "#f3d59955", 1);
-        ring(context, radius * 0.854, radius * 0.837, brass);
-        ring(context, radius * 0.837, radius * 0.815, "#12221c");
+        context.restore();
+        circle(context, r, radial(context, r, [
+            [.81,"#100403"],[.85,"#341609"],[.884,"#7c3111"],[.90,"#291006"],
+            [.92,"#110603"],[.935,"#6c280d"],[.964,"#af531e"],[.978,"#692207"],[.99,"#3b0f03"],[1,"#170601"]
+        ], 0, 0));
+        veneer(context, r, .835, .997, 740);
+        ring(context, r, r * .818, lacquer(context));
+        for (const [a,b] of [[.995,.988],[.946,.941],[.927,.913],[.859,.854],[.831,.821]]) {
+            ring(context, r*a, r*b, brass);
+        }
+        ring(context, r*.911, r*.89, "#1a07039c");
+        // Alternating diamond deflectors on the fixed track.
+        for (let i=0; i<8; i++) {
+            context.save();
+            context.rotate((i+.5) * TAU / 8);
+            context.translate(0, -r * .845);
+            context.rotate(i%2 ? Math.PI/2 : 0);
+            context.beginPath();
+            context.moveTo(-r*.031,0);
+            context.lineTo(0,-r*.009);
+            context.lineTo(r*.031,0);
+            context.lineTo(0,r*.009);
+            context.closePath();
+            context.fillStyle = metal(context,0,0,0,r*.01);
+            context.fill();
+            context.restore();
+        }
         context.restore();
     }
 
-    function drawSpindle(context, radius, angle) {
-        circle(context, radius * 0.355, radial(context, radius * 0.355, [[0, "#f1d99c"], [0.4, "#bf995b"], [0.75, "#725433"], [1, "#b09056"]]));
-        context.save();
-        context.rotate(angle);
-        for (let index = 0; index < 4; index += 1) {
-            context.rotate(Math.PI / 2);
-            context.beginPath();
-            context.moveTo(-radius * 0.024, 0);
-            context.lineTo(-radius * 0.012, -radius * 0.24);
-            context.lineTo(radius * 0.014, -radius * 0.24);
-            context.lineTo(radius * 0.026, 0);
-            context.fillStyle = "#eee2b6";
-            context.fill();
-            context.strokeStyle = "#7e633a";
-            context.lineWidth = radius * 0.004;
-            context.stroke();
-            context.beginPath();
-            context.arc(0, -radius * 0.24, radius * 0.025, 0, TAU);
-            context.fillStyle = "#f3dfa5";
-            context.fill();
+    function drawSpindle(ctx, r, angle) {
+        const brass = metal(ctx, 0, 0, r*.45, -r*.26);
+        ring(ctx, r*.817, r*.805, brass);
+        ring(ctx, r*.805, r*.68, "#00000010");
+        ring(ctx, r*.674, r*.548, radial(ctx,r*.674,[[.80,"#000c"],[.87,"#0002"],[.94,"#0000"],[1,"#0009"]],0,0));
+        ring(ctx, r*.548, r*.313, lacquer(ctx));
+        for (const scale of [.54,.505,.353,.321]) ring(ctx,r*scale,r*(scale-.009),brass);
+
+        // The turret stands above the rotor. Project each shaft end separately
+        // so the nearer pair occludes the column as the cross turns.
+        ctx.save();
+        ctx.translate(r*.05,r*.04);
+        circle(ctx,r*.31,radial(ctx,r*.31,[[0,"#100400fa"],[.65,"#160700bb"],[1,"#19040000"]],0,0));
+        ctx.restore();
+        function tier(y, size, depth) {
+            ctx.save();
+            ctx.translate(0,-r*y);
+            const w = r*size;
+            ctx.save();
+            ctx.translate(0,depth*r);
+            circle(ctx,w,metal(ctx,0,0,w,0));
+            ctx.restore();
+            circle(ctx,w,radial(ctx,w,[[0,"#fff9cf"],[.23,"#f5bb64"],[.48,"#915020"],[.72,"#4d2309"],[.9,"#ffce73"],[1,"#512401"]],-.08,-.13),metal(ctx,0,0,w,w*.1),r*.006);
+            ctx.restore();
         }
-        context.restore();
-        circle(context, radius * 0.095, "#6c4c25", "#d5b679", radius * 0.008);
-        circle(context, radius * 0.072, radial(context, radius * 0.072, [[0, "#fff5cf"], [0.4, "#e0c38a"], [1, "#8b693b"]]));
+        tier(.024,.267,.028);
+        tier(.052,.223,.02);
+        tier(.085,.158,.032);
+        tier(.165,.091,.085);
+        const arms = [];
+        for (let i=0; i<4; i++) {
+            const a = angle + Math.PI * (.25 + i*.5);
+            arms.push({ x: Math.cos(a)*r*.252, y: Math.sin(a)*r*.252, z: Math.sin(a) });
+        }
+        ctx.save();
+        ctx.translate(0,-r*.184);
+        arms.sort((a, b) => a.z - b.z);
+        for (const arm of arms) {
+            if (arm === arms[2]) tier(0,.078,.025);
+            const size = r * (.032 + .003 * arm.z);
+            ctx.beginPath();
+            ctx.moveTo(0,0);
+            ctx.lineTo(arm.x,arm.y);
+            ctx.lineWidth = size*1.12;
+            ctx.strokeStyle = metal(ctx,0,0,-arm.y*.077,arm.x*.077);
+            ctx.stroke();
+            ctx.save();
+            ctx.translate(arm.x,arm.y);
+            ctx.scale(1,1/TILT);
+            circle(ctx,size,radial(ctx,size,[[0,"#fff"],[.26,"#ffe2a0"],[.52,"#a26620"],[.68,"#411902"],[.88,"#eeba68"],[1,"#57300f"]],-.35,-.44));
+            ctx.restore();
+        }
+        tier(.025,.073,.025);
+        tier(.061,.042,.036);
+        ctx.translate(0,-r*.092);
+        ctx.scale(1,1/TILT);
+        circle(ctx,r*.052,radial(ctx,r*.052,[[0,"#fff"],[.18,"#fff4ce"],[.45,"#d29444"],[.64,"#432001"],[.85,"#f5c16b"],[1,"#67320c"]],-.33,-.39));
+        ctx.restore();
     }
 
     function create(canvas, options = {}) {
@@ -426,23 +519,33 @@
             drawSpindle(context, radius, current.wheelAngle);
             context.restore();
 
+            if (current.phase === "settled") {
+                context.save();
+                context.translate(centerX, centerY);
+                context.scale(1, TILT);
+                context.shadowColor = "#ffcb56";
+                context.shadowBlur = radius*.048;
+                sector(context, current.ballAngle - STEP/2, current.ballAngle + STEP/2, radius*.802, radius*.824, "#ffedac");
+                context.restore();
+            }
             if (current.number !== null) {
                 const x = centerX + Math.cos(current.ballAngle) * radius * current.ballRadius;
                 const groundY = centerY + Math.sin(current.ballAngle) * radius * current.ballRadius * TILT;
                 const y = groundY - current.ballHeight * radius;
-                const ballSize = Math.max(3, radius * 0.021);
+                const ballSize = Math.max(3, radius * 0.031);
                 context.save();
                 context.shadowColor = "#000000b3";
-                context.shadowBlur = ballSize * 0.7;
+                context.shadowBlur = ballSize * (0.48 + current.ballHeight * 10);
                 context.fillStyle = "#00000070";
                 context.beginPath();
-                context.ellipse(x + ballSize * 0.4, groundY + ballSize * 0.6, ballSize * 0.9, ballSize * 0.5, 0, 0, TAU);
+                context.ellipse(x + ballSize * 0.4, groundY + ballSize * 0.72, ballSize * 0.9, ballSize * 0.5, 0, 0, TAU);
                 context.fill();
                 context.restore();
                 const ivory = context.createRadialGradient(x - ballSize * 0.35, y - ballSize * 0.45, ballSize * 0.05, x, y, ballSize);
                 ivory.addColorStop(0, "#ffffff");
-                ivory.addColorStop(0.58, "#faf6e6");
-                ivory.addColorStop(1, "#989e96");
+                ivory.addColorStop(.22, "#fffef5");
+                ivory.addColorStop(.67, "#edddbe");
+                ivory.addColorStop(1, "#858070");
                 context.beginPath();
                 context.arc(x, y, ballSize, 0, TAU);
                 context.fillStyle = ivory;

@@ -152,7 +152,7 @@
     function applyTableLayout() {
         const width = table.getBoundingClientRect().width;
         if (!width) return;
-        const orientation = width < 600 ? "portrait" : "landscape";
+        const orientation = width < 510 ? "portrait" : "landscape";
         if (currentLayout?.orientation === orientation) return;
         cancelDrag();
         currentLayout = layout.createLayout(orientation);
@@ -198,6 +198,7 @@
         wheel.setInteractive(!spinning && panel.classList.contains("active") && !document.hidden);
         app.dataset.phase = state.phase;
         get("balance").textContent = format.format(walletBalance);
+        get("total").textContent = core.totalBet(state) ? `${format.format(core.totalBet(state))} kredi` : "";
         const latest = state.history[0];
         const repeatedLayout = Object.keys(state.lastBets).length === Object.keys(state.bets).length
             && Object.entries(state.lastBets).every(([id, amount]) => state.bets[id] === amount);
@@ -242,7 +243,7 @@
         get("sound").setAttribute("aria-pressed", String(!muted));
         get("sound").setAttribute("aria-label", muted ? "Oyun seslerini aç" : "Oyun seslerini kapat");
         get("sound").title = muted ? "Sesi aç" : "Sesi kapat";
-        get("sound").querySelector("span").textContent = muted || soundVolume === 0 ? "🔇" : "🔊";
+        get("sound").dataset.muted = String(muted || soundVolume === 0);
         get("volume").value = String(Math.round(soundVolume * 100));
         get("volume-value").textContent = `%${get("volume").value}`;
     }
