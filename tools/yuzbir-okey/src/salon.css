@@ -195,7 +195,7 @@
   background: #0b251efc; box-shadow: 0 .4cqw 1cqw #00130e66;
   visibility: hidden;
   /* Allow a diagonal move from the speaker to either end of the slider. */
-  transition: visibility 0s .32s;
+  transition: visibility 0s 120ms;
 }
 .volume-flyout::before {
   content: ""; position: absolute; inset: -1cqw 0 100%;
