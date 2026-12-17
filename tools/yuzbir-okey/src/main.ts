@@ -1,6 +1,7 @@
 import "./style.css";
 import "./table.css";
 import "./omni.css";
+import "./salon.css";
 import { moveRackTiles, sortRemainingTiles } from "./rack";
 import { playEffect, unlockSound, type Effect } from "./sound";
 import {
@@ -94,7 +95,7 @@ const icons: Record<string, string> = {
 };
 function tile(t: Tile, mini = false) {
   const f = face(t, g.indicator);
-  return `<${mini ? "span" : "button"} data-visual-id="${t.id}" class="tile c${f.c} ${mini ? "mini" : ""} ${isWild(t, g.indicator) && (mini ? g.melds.some((m) => m.tiles.some((v) => v.id === t.id)) : !faceUpOkeys.has(t.id)) ? "flipped" : ""} ${isWild(t, g.indicator) ? "wild" : ""} ${t.fake ? "fake" : ""} ${!unassisted && !mini && g.melds.some((m) => extension(g, m, t) || replacementIndex(g, m, t) >= 0) ? "playable" : ""} ${selected.has(t.id) ? "selected" : ""}" ${mini ? 'tabindex="-1"' : `data-tile="${t.id}"`} aria-label="${t.fake ? "Sahte okey" : colors[f.c] + " " + f.n}${isWild(t, g.indicator) ? ", okey" : ""}" aria-pressed="${selected.has(t.id)}"><span>${t.fake ? "♣" : f.n}</span><i>${isWild(t, g.indicator) ? "★" : t.fake ? "◆" : "●"}</i></${mini ? "span" : "button"}>`;
+  return `<${mini ? "span" : "button"} data-visual-id="${t.id}" class="tile c${f.c} ${mini ? "mini" : ""} ${isWild(t, g.indicator) && (mini ? g.melds.some((m) => m.tiles.some((v) => v.id === t.id)) : !faceUpOkeys.has(t.id)) ? "flipped" : ""} ${isWild(t, g.indicator) ? "wild" : ""} ${t.fake ? "fake" : ""} ${!unassisted && !mini && g.melds.some((m) => extension(g, m, t) || replacementIndex(g, m, t) >= 0) ? "playable" : ""} ${selected.has(t.id) ? "selected" : ""}" ${mini ? 'tabindex="-1"' : `data-tile="${t.id}"`} aria-label="${t.fake ? "Sahte okey" : colors[f.c] + " " + f.n}${isWild(t, g.indicator) ? ", okey" : ""}" aria-pressed="${selected.has(t.id)}">${mini ? "" : '<b class="stone-edge bottom" aria-hidden="true"></b><b class="stone-edge side" aria-hidden="true"></b>'}<span>${t.fake ? "♣" : f.n}</span><i>${isWild(t, g.indicator) ? "★" : t.fake ? "◆" : "●"}</i></${mini ? "span" : "button"}>`;
 }
 function save() {
   try {
@@ -123,6 +124,11 @@ function notify(s: string) {
     }
   }, 4500);
 }
+// Use the physical racks as animation endpoints, independently of the nameplates.
+function rackBounds(player: number) {
+  return app.querySelector(`[data-opponent="${player}"]`)?.getBoundingClientRect();
+}
+
 function act(fn: () => void) {
   try {
     const visibleIds = new Set(
@@ -130,9 +136,7 @@ function act(fn: () => void) {
         (el) => el.dataset.visualId,
       ),
     );
-    const actorOrigin = app
-      .querySelector([".south", ".east", ".north", ".west"][g.turn])
-      ?.getBoundingClientRect();
+    const actorOrigin = rackBounds(g.turn);
     const previousTurn = g.turn,
       previousPenalty = g.penalties[g.turn],
       previousDeck = g.deck.length,
@@ -250,24 +254,30 @@ function render() {
           `<div class="meld" style="${m.kind !== "pair" ? meldPosition(k) : ""}" data-meld="${k}" role="button" tabindex="0" aria-label="${g.players[m.owner].name} oyuncusunun perine taş işle"><span class="meld-owner">${g.players[m.owner].name}</span><div>${m.tiles.map((t) => tile(t, true)).join("")}</div></div>`,
       )
       .join("");
+  // Represent the covered stock in groups of five without exposing hidden faces.
+  const stock = Array.from({ length: Math.max(1, Math.ceil(g.deck.length / 5)) },
+    (_, i) => `<span class="deck-face" style="--level:${i}" aria-hidden="true"></span>`).join("");
   const pile = (k: number, cls: string) =>
     `<div class="discard-pile ${cls}">${g.discards[k].length ? tile(g.discards[k].at(-1)!, true) : '<span class="empty-slot"></span>'}</div>`;
   app.innerHTML = `<main class="game-stage ${unassisted ? "unassisted" : ""} ${can ? "your-turn" : ""}" aria-label="Okey 101 oyun masası">
-    <div class="turn-clock" aria-label="Hamle süresi"><span>◷</span><div><i style="width:${turnRemaining / 300}%"></i></div></div><header class="game-hud"><a class="mini-brand" href="./">OKEY <b>101</b></a></header>
+    <div class="turn-clock" aria-label="Hamle süresi"><span>◷</span><div><i style="width:${turnRemaining / 300}%"></i></div></div>
     <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help">KURALLAR</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
     ${player(2, "north")}${player(3, "west")}${player(1, "east")}
+    <div class="rack-origins" aria-hidden="true"><i data-opponent="1"></i><i data-opponent="2"></i><i data-opponent="3"></i></div>
+    <div class="felt-mark" aria-hidden="true"><strong>101</strong><span>OKEY</span></div>
+    <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : escapeText(g.players[g.turn].name) + " oynuyor"}</div>
     <section class="series-board grid-board" aria-label="Açık seri ve perler"><div class="board-center-line"></div><div class="meld-area">${meldMarkup(false)}</div></section>
     <section class="pairs-board grid-board" aria-label="Açık çiftler"><div class="pair-lines"></div><div class="meld-area">${meldMarkup(true)}</div></section>
     ${g.escalating ? `<aside class="opening-limits" aria-label="Katlamalı açılış sınırları" aria-live="polite"><div><span>Seri: en az <strong>${Math.max(101, (g.lastOpeningTotal ?? 0) + 1)}</strong></span><small>${g.lastOpeningTotal ? `${g.lastSeriesPlayer !== undefined ? g.players[g.lastSeriesPlayer].name : "Son açılış"}: ${g.lastOpeningTotal} puan` : "Henüz seri açılmadı"}</small></div><div><span>Çift: en az <strong>${Math.max(5, (g.lastOpeningPairs ?? 0) + 1)} çift</strong></span><small>${g.lastOpeningPairs ? `${g.lastPairsPlayer !== undefined ? g.players[g.lastPairsPlayer].name : "Son açılış"}: ${g.lastOpeningPairs} çift` : "Henüz çift açılmadı"}</small></div></aside>` : ""}
     <div class="table-mode"><span>Tek</span><span class="${unassisted ? "" : "assisted"}">${unassisted ? "Yardımsız" : "Yardımlı"}</span><span class="${g.escalating ? "escalating" : ""}">${g.escalating ? "Katlamalı" : "Katlamasız"}</span><span>${g.rounds === 1 ? "1 El" : `${g.round}/${g.rounds} El`}</span></div>
     <div class="indicator" title="Gösterge · Okey: ${colors[g.indicator.c]} ${(g.indicator.n % 13) + 1}">${tile(g.indicator, true)}</div>
-    <button class="deck" data-action="draw" ${!can || g.drawn ? "disabled" : ""} aria-label="Ortadan taş çek"><span class="deck-face"></span><b>${g.deck.length}</b></button>
+    <button class="deck" style="--stack:${Math.ceil(g.deck.length / 5)}" data-action="draw" ${!can || g.drawn ? "disabled" : ""} aria-label="Ortadan taş çek, ${g.deck.length} taş kaldı">${stock}<b>${g.deck.length}</b></button>
     ${pile(2, "upper")}${pile(1, "opposite")}
     <button class="take-left" data-action="left" ${!can || g.drawn || !g.discards[3].length ? "disabled" : ""} aria-label="Soldan taş al">${g.discards[3].length ? tile(g.discards[3].at(-1)!, true) : '<span class="empty-slot"></span>'}<i>❯</i></button>
     <button class="discard-zone" data-action="discard" ${!can || !g.drawn ? "disabled" : ""} aria-label="Seçili taşı at">${g.discards[0].length ? tile(g.discards[0].at(-1)!, true) : '<span class="empty-slot"></span>'}<i>❮</i></button>
     <div class="turn-controls"><button data-action="open" ${!can || !g.drawn ? "disabled" : ""}><span>▤</span> SERİ AÇ</button><button data-action="pair" ${!can || !g.drawn ? "disabled" : ""}><span>▥</span> ÇİFT AÇ</button><button data-action="collect" ${!can || (!staged.length && !turnCheckpoint) ? "disabled" : ""}>GERİ TOPLA</button><button data-action="process-all" ${!can || !g.drawn || !me.opened ? "disabled" : ""}>TAŞLARI İŞLE</button><button data-action="process-pair" ${!can || !g.drawn || !me.opened ? "disabled" : ""}>ÇİFT İŞLE</button></div>
     ${g.taken !== null && !me.opened ? '<button class="return-taken" data-action="undo-left">GERİ<br>BIRAK</button>' : ""}
-    <div class="hand-total" aria-label="${showRemaining ? "Elde kalan taşların puanı" : "Açılabilecek per toplamı"}: ${sum}" title="${showRemaining ? "Elde kalan taşların sayı toplamı (okey: 101)" : "Bulunan perlerin toplamı"}">${sum}</div>
+    <div class="hand-total" data-label="${showRemaining ? "Elde" : "Per"}" aria-label="${showRemaining ? "Elde kalan taşların puanı" : "Açılabilecek per toplamı"}: ${sum}" title="${showRemaining ? "Elde kalan taşların sayı toplamı (okey: 101)" : "Bulunan perlerin toplamı"}">${sum}</div>
     <section class="rack-section" aria-label="Taşlığınız"><div class="rack">${[
       0, 1,
     ]
@@ -279,7 +289,7 @@ function render() {
           }).join("")}</div>`,
       )
       .join("")}</div></section>
-    <button class="sort-wing sort-pairs" data-action="pairsort"><span class="sort-tiles"><i>5</i><i>5</i></span><b>ÇİFT<br>DİZ</b></button><button class="sort-wing sort-series" data-action="sort"><span class="sort-tiles"><i>1</i><i>2</i><i>3</i></span><b>SERİ<br>DİZ</b></button>
+    <button class="sort-wing sort-pairs" data-action="pairsort"><span class="sort-tiles"><i>5</i><i>5</i></span><b>ÇİFT DİZ</b></button><button class="sort-wing sort-series" data-action="sort"><span class="sort-tiles"><i>1</i><i>2</i><i>3</i></span><b>SERİ DİZ</b></button>
     ${staged.length ? `<div class="staging">${staged.map((m, k) => `<button class="staged-group" data-unstage="${k}">${m.tiles.map((t) => tile(t, true)).join("")}<span>${total(m)} ×</span></button>`).join("")}</div>` : ""}
   ${toast ? `<div class="toast" role="status">${escapeText(toast)}</div>` : ""}</main><dialog aria-labelledby="dialog-title">${modalContent()}</dialog>`;
   bind();
@@ -784,9 +794,7 @@ function meldPosition(k: number) {
 function animateBotDraw(player: number, source?: DOMRect) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const from = source ?? app.querySelector(".deck")?.getBoundingClientRect(),
-    to = app
-      .querySelector([".south", ".east", ".north", ".west"][player])
-      ?.getBoundingClientRect();
+    to = rackBounds(player);
   if (!from || !to) return;
   const back = document.createElement("div");
   back.className = "bot-flight";
@@ -797,11 +805,13 @@ function animateBotDraw(player: number, source?: DOMRect) {
     height: from.height + "px",
   });
   document.body.append(back);
+  const dx = to.left + to.width / 2 - from.left - from.width / 2;
+  const dy = to.top + to.height / 2 - from.top - from.height / 2;
   const animation = back.animate(
     [
       { transform: "translate(0,0) scale(1)", opacity: 1 },
       {
-        transform: `translate(${to.x - from.x}px,${to.y - from.y}px) scale(.5)`,
+        transform: `translate(${dx}px,${dy}px) scale(.5) rotate(12deg)`,
         opacity: 0.5,
       },
     ],
@@ -828,6 +838,8 @@ function startTilePointer(
           : [id];
   const x = e.clientX,
     y = e.clientY;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let lastDragX: number | undefined;
   let layer: HTMLElement | null = null,
     held = false,
     moved = false,
@@ -912,6 +924,11 @@ function startTilePointer(
       beep("pick");
     }
     const p = coords(ev.clientX, ev.clientY);
+    if (lastDragX !== undefined && !reduceMotion.matches) {
+      const lean = Math.max(-12, Math.min(12, (p.x - lastDragX) * .6));
+      layer!.style.setProperty("--lean", lean + "deg");
+    }
+    lastDragX = p.x;
     layer!.style.left = p.x - anchorX + "px";
     layer!.style.top = p.y - anchorY + "px";
     app
@@ -1116,12 +1133,21 @@ function animateTiles(before: Map<string, DOMRect>, origin?: DOMRect) {
       sy = previous.height / next.height;
     const base = getComputedStyle(el).transform;
     el.style.zIndex = "40";
+    // Lift stones off the felt during a draw, discard or rack rearrangement.
+    const x = portrait ? dy : dx, y = portrait ? -dx : dy;
+    const lift = Math.min(next.height * .28, Math.hypot(x, y) * .12);
     const motion = el.animate(
       [
         {
           transformOrigin: "top left",
-          transform: `translate(${portrait ? dy : dx}px, ${portrait ? -dx : dy}px) scale(${portrait ? sy : sx}, ${portrait ? sx : sy})`,
+          transform: `translate(${x}px, ${y}px) scale(${portrait ? sy : sx}, ${portrait ? sx : sy})`,
           filter: "drop-shadow(0 8px 8px #0006)",
+        },
+        {
+          transformOrigin: "top left",
+          offset: .53,
+          transform: `translate(${x * .43}px, ${y * .43 - lift}px) scale(${.65 + .43 * (portrait ? sy : sx)}, ${.65 + .43 * (portrait ? sx : sy)}) rotate(${Math.sign(x) * 3}deg)`,
+          filter: "drop-shadow(3px 11px 6px #12080166)",
         },
         {
           transformOrigin: "top left",
@@ -1129,7 +1155,7 @@ function animateTiles(before: Map<string, DOMRect>, origin?: DOMRect) {
           filter: "drop-shadow(0 1px 1px #0002)",
         },
       ],
-      { duration: 240, easing: "cubic-bezier(.18,.75,.28,1)" },
+      { duration: 315, easing: "cubic-bezier(.22,.52,.32,1)" },
     );
     motion.onfinish = () => el.style.removeProperty("z-index");
   });

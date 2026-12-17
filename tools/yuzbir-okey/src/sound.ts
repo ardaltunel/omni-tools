@@ -45,9 +45,11 @@ export function playEffect(effect: Effect, enabled: boolean, volume = 0.65) {
     };
   };
   const tap = (delay = 0, strength = 1) => {
-    tone(6765, 0.027, 0.009 * strength, delay);
-    tone(1850, 0.039, 0.005 * strength, delay);
-    tone(380, 0.047, 0.004 * strength, delay);
+    // Short ceramic click followed by the lower resonance of the wooden shelf.
+    const pitch = .95 + Math.random() * .1;
+    tone(3620 * pitch, .022, .026 * strength, delay);
+    tone(1880 * pitch, .038, .032 * strength, delay);
+    tone(460 * pitch, .079, .031 * strength, delay + .002);
     const buffer = ctx.createBuffer(
         1,
         Math.ceil(ctx.sampleRate * 0.028),
@@ -58,7 +60,7 @@ export function playEffect(effect: Effect, enabled: boolean, volume = 0.65) {
       data[k] =
         (Math.random() * 2 - 1) *
         Math.exp(-k / (ctx.sampleRate * 0.004)) *
-        0.012 *
+        0.065 *
         strength *
         volume;
     const source = ctx.createBufferSource();
@@ -77,9 +79,12 @@ export function playEffect(effect: Effect, enabled: boolean, volume = 0.65) {
     tone(180, 0.13, 0.018);
     tone(145, 0.16, 0.015, 0.12);
   } else if (effect === "sort" || effect === "open") {
-    for (let k = 0; k < 6; k++) tap(k * 0.035, 0.45);
+    for (let k = 0; k < 6; k++) tap(k * 0.042 + Math.random() * .012, 0.38);
   } else if (effect === "flip") {
     tap(0, 0.55);
     tap(0.16, 0.6);
+  } else if (effect === "drop") {
+    tap(0, .8);
+    tap(.052, .22);
   } else tap(0, effect === "pick" ? 0.35 : effect === "draw" ? 0.5 : 0.7);
 }
