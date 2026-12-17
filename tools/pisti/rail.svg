@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="walnut" x2="0" y2="1">
+      <stop stop-color="#200a04"/><stop offset=".004" stop-color="#955123"/>
+      <stop offset=".008" stop-color="#e09854"/><stop offset=".018" stop-color="#7f3717"/>
+      <stop offset=".05" stop-color="#3b1609"/><stop offset=".54" stop-color="#6e3014"/>
+      <stop offset=".95" stop-color="#491a07"/><stop offset=".977" stop-color="#934819"/>
+      <stop offset=".984" stop-color="#c1743b"/><stop offset=".988" stop-color="#60270e"/>
+      <stop offset="1" stop-color="#150600"/>
+    </linearGradient>
+    <filter id="grain" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".005 .25" numOctaves="3" seed="27"/>
+      <feColorMatrix values=".9 0 0 0 .06 .58 0 0 0 .04 .32 0 0 0 .03 0 0 0 0 1"/>
+    </filter>
+    <linearGradient id="glaze">
+      <stop stop-color="#120502" stop-opacity=".9"/><stop offset=".008" stop-color="#ffb578" stop-opacity=".34"/>
+      <stop offset=".03" stop-color="#250b05" stop-opacity=".45"/><stop offset=".35" stop-color="#ffbb74" stop-opacity=".12"/>
+      <stop offset=".82" stop-color="#150400" stop-opacity=".53"/><stop offset=".992" stop-color="#d58b54" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#120502"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="960" fill="url(#walnut)"/>
+  <path d="M0 0h1600v960H0z" filter="url(#grain)" opacity=".59" style="mix-blend-mode:overlay"/>
+  <rect width="1600" height="960" fill="url(#glaze)"/>
+</svg>

@@ -197,10 +197,11 @@
         app.innerHTML = `
             <div class="pisti-shell">
                 <header class="pisti-topbar">
-                    <div class="pisti-heading"><span class="pisti-eyebrow">KLASİK KART OYUNU</span><h2 id="pisti-title">Pişti</h2></div>
+                    <div class="pisti-heading"><h2 id="pisti-title">Pişti</h2></div>
                     <div class="pisti-toolbar">
+                        <button id="pisti-configure" type="button" aria-haspopup="dialog">Yeni Oyun</button>
                         <div class="pisti-volume-control">
-                            <button id="pisti-sound" type="button" class="pisti-icon-button" aria-pressed="true" aria-label="Oyun seslerini kapat" title="Ses"><span aria-hidden="true">🔊</span></button>
+                            <button id="pisti-sound" type="button" class="pisti-icon-button" aria-pressed="true" aria-label="Oyun seslerini kapat" title="Ses"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
                             <div class="pisti-volume-popover">
                                 <label for="pisti-volume">Ses seviyesi <output id="pisti-volume-value" for="pisti-volume">%25</output></label>
                                 <input id="pisti-volume" type="range" min="0" max="100" step="1" value="25" aria-label="Oyun sesi seviyesi">
@@ -208,18 +209,6 @@
                         </div>
                     </div>
                 </header>
-                <div class="pisti-settings">
-                    <fieldset class="pisti-setting-group"><legend>Oyun türü</legend><div class="pisti-setting-options">
-                        <label class="pisti-option" for="pisti-mode-duel"><input id="pisti-mode-duel" name="pisti-mode" type="radio" value="duel" checked><span class="pisti-option-icon" aria-hidden="true">${personIcon}</span><span class="pisti-option-copy"><span>İki Kişi</span><small>Bire bir</small></span></label>
-                        <label class="pisti-option" for="pisti-mode-teams"><input id="pisti-mode-teams" name="pisti-mode" type="radio" value="teams"><span class="pisti-option-icon" aria-hidden="true">${teamIcon}</span><span class="pisti-option-copy"><span>Eşli Oyun</span><small>2’ye 2</small></span></label>
-                    </div></fieldset>
-                    <fieldset class="pisti-setting-group is-target"><legend>Hedef puan</legend><div class="pisti-setting-options">
-                        <label class="pisti-option" for="pisti-target-51"><input id="pisti-target-51" name="pisti-target" type="radio" value="51"><span class="pisti-option-copy"><span>51</span><small>puan</small></span></label>
-                        <label class="pisti-option" for="pisti-target-101"><input id="pisti-target-101" name="pisti-target" type="radio" value="101"><span class="pisti-option-copy"><span>101</span><small>puan</small></span></label>
-                        <label class="pisti-option" for="pisti-target-151"><input id="pisti-target-151" name="pisti-target" type="radio" value="151" checked><span class="pisti-option-copy"><span>151</span><small>puan</small></span></label>
-                    </div></fieldset>
-                    <button id="pisti-new-game" type="button" class="pisti-primary-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4.4 9a8 8 0 0 1 13.2-3L20 9M4 17v-5h5m10.6 3A8 8 0 0 1 6.4 18L4 15"/></svg><span>Yeni Oyun</span></button>
-                </div>
                 <div class="pisti-scoreboard" aria-label="Maç puanları"><div class="pisti-team-score" data-team="0"></div><div class="pisti-match-progress"><small class="pisti-match-label">Maç</small><span id="pisti-round"></span><small id="pisti-target-label"></small></div><div class="pisti-team-score" data-team="1"></div></div>
                 <div class="pisti-table" id="pisti-table" data-players="2">
                     <div class="pisti-seat" data-seat="0"><div class="pisti-seat-meta"></div><div id="pisti-human-hand" class="pisti-human-hand" aria-label="Elindeki kartlar"></div></div>
@@ -231,6 +220,24 @@
                 </div>
                 <div class="pisti-action-row"><p id="pisti-status" role="status" aria-live="polite"></p><span class="pisti-key-hint">1–4 ile kart oyna</span><button id="pisti-next-round" type="button" class="pisti-primary-button" hidden>Sonraki El</button></div>
             </div>
+            <dialog id="pisti-setup" class="pisti-dialog" aria-labelledby="pisti-setup-title">
+                <h3 id="pisti-setup-title">Yeni oyun</h3>
+                <p>Yeni oyun başlattığında mevcut maç sona erer.</p>
+                <div class="pisti-settings">
+                    <fieldset class="pisti-setting-group"><legend>Oyun türü</legend><div class="pisti-setting-options">
+                        <label class="pisti-option" for="pisti-mode-duel"><input id="pisti-mode-duel" name="pisti-mode" type="radio" value="duel" checked><span class="pisti-option-icon" aria-hidden="true">${personIcon}</span><span class="pisti-option-copy"><span>İki Kişi</span><small>Bire bir</small></span></label>
+                        <label class="pisti-option" for="pisti-mode-teams"><input id="pisti-mode-teams" name="pisti-mode" type="radio" value="teams"><span class="pisti-option-icon" aria-hidden="true">${teamIcon}</span><span class="pisti-option-copy"><span>Eşli Oyun</span><small>2’ye 2</small></span></label>
+                    </div></fieldset>
+                    <fieldset class="pisti-setting-group is-target"><legend>Hedef puan</legend><div class="pisti-setting-options">
+                        <label class="pisti-option" for="pisti-target-51"><input id="pisti-target-51" name="pisti-target" type="radio" value="51"><span class="pisti-option-copy"><span>51</span><small>puan</small></span></label>
+                        <label class="pisti-option" for="pisti-target-101"><input id="pisti-target-101" name="pisti-target" type="radio" value="101"><span class="pisti-option-copy"><span>101</span><small>puan</small></span></label>
+                        <label class="pisti-option" for="pisti-target-151"><input id="pisti-target-151" name="pisti-target" type="radio" value="151" checked><span class="pisti-option-copy"><span>151</span><small>puan</small></span></label>
+                    </div></fieldset>
+                    <button type="button" id="pisti-cancel">Vazgeç</button>
+                    <button id="pisti-new-game" type="button" class="pisti-primary-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4.4 9a8 8 0 0 1 13.2-3L20 9M4 17v-5h5m10.6 3A8 8 0 0 1 6.4 18L4 15"/></svg><span>Başlat</span></button>
+                </div>
+
+            </dialog>
             <dialog id="pisti-dialog" class="pisti-dialog" aria-labelledby="pisti-result-title"><h3 id="pisti-result-title"></h3><p id="pisti-result-description"></p><div id="pisti-round-scores" class="pisti-round-scores"></div><div class="pisti-dialog-actions"><button id="pisti-close-result" type="button">Masaya Dön</button><button id="pisti-continue" type="button" class="pisti-primary-button">Sonraki El</button></div></dialog>
             <dialog id="pisti-captures-dialog" class="pisti-dialog" aria-labelledby="pisti-captures-title"><h3 id="pisti-captures-title">Kazandığınız Kartlar</h3><p>Takımınızın bildiği toplanmış kartlar.</p><div id="pisti-captured-grid" class="pisti-captured-grid"></div><button id="pisti-close-captures" type="button" class="pisti-primary-button">Masaya Dön</button></dialog>`;
         const get = (name) => document.getElementById(`pisti-${name}`);
@@ -249,7 +256,7 @@
         const names = (game) => game.mode === "teams" ? ["Sen", "Rakip 1", "Eşin", "Rakip 2"] : ["Sen", "Rakip"];
         const teams = (game) => game.mode === "teams" ? ["Sen & Eşin", "Rakip Takım"] : ["Sen", "Rakip"];
         const teamOf = (seat, game) => game.mode === "teams" ? seat % 2 : seat;
-        const live = () => panel.classList.contains("active") && !document.hidden && !get("captures-dialog").open;
+        const live = () => panel.classList.contains("active") && !document.hidden && !get("captures-dialog").open && !get("setup").open;
 
         function element(tag, className, text) {
             const node = document.createElement(tag);
@@ -281,7 +288,7 @@
         function sound(kind) { if (live()) audio?.play(kind); }
 
         function renderPreferences(preferences) {
-            get("sound").firstElementChild.textContent = preferences.muted ? "🔇" : "🔊";
+
             get("sound").setAttribute("aria-pressed", String(!preferences.muted));
             get("sound").setAttribute("aria-label", preferences.muted ? "Oyun seslerini aç" : "Oyun seslerini kapat");
             get("sound").title = preferences.muted ? "Sesi aç" : "Sesi kapat";
@@ -298,6 +305,7 @@
             get("table").setAttribute("aria-busy", String(ui.busy));
             get("round").textContent = `${game.roundNumber}. El`;
             get("target-label").textContent = `Hedef ${game.target}`;
+            get("deck").style.setProperty("--depth", `${Math.ceil(game.deckCount / 4)}px`);
             get("deck-count").textContent = `Destede ${game.deckCount}`;
             get("pile-count").textContent = game.table.length ? `Ortada ${game.table.length} kart` : "Orta boş";
             const teamNames = teams(game);
@@ -357,6 +365,7 @@
                 const button = element("button", "pisti-hand-card");
                 button.type = "button";
                 button.dataset.cardId = card.id;
+                button.style.setProperty("--fan", index - (game.hand.length - 1) / 2);
                 button.disabled = !canPlay;
                 button.setAttribute("aria-label", `${cards.label(card)}, ${index + 1} tuşuyla oyna`);
                 button.append(cards.create(card), element("span", "pisti-card-key", String(index + 1)));
@@ -433,10 +442,19 @@
             } else flight.append(clone || cards.create(card, { faceDown: !card }));
             document.body.append(flight);
             flights.add(flight);
+            // Keep the card centred as it rises, banks and lands on the felt.
+            const dx = from.left + from.width / 2 - to.left - to.width / 2;
+            const dy = from.top + from.height / 2 - to.top - to.height / 2;
+            const bank = Math.sign(dx || dy) * 9;
+            const lift = Math.min(54, Math.hypot(dx, dy) * .16);
+            const pose = (x, y, scale, roll, pitch) =>
+                `translate3d(${to.left + x}px,${to.top + y}px,0) perspective(850px) rotateX(${pitch}deg) rotateZ(${roll}deg) scale(${scale})`;
+            const ratio = from.width / to.width;
             const moving = run(flight, [
-                { transform: `translate3d(${from.left}px,${from.top}px,0) scale(${from.width / to.width}) rotate(-7deg)`, opacity: 1 },
-                { transform: `translate3d(${to.left}px,${to.top}px,0) scale(1) rotate(0deg)`, opacity: fade ? 0 : 1 },
-            ], { duration, delay, fill: "both", easing: "cubic-bezier(.2,.75,.25,1)" });
+                { transform: pose(dx, dy, ratio, -bank, 6), opacity: 1 },
+                { transform: pose(dx * .48, dy * .48 - lift, (ratio + 1) * .56, bank, -15), opacity: 1, offset: .48 },
+                { transform: pose(0, 0, 1, 0, 0), opacity: fade ? 0 : 1 },
+            ], { duration, delay, fill: "both", easing: "cubic-bezier(.22,.55,.36,1)" });
             return Promise.all([moving, turning]).finally(() => { flight.remove(); flights.delete(flight); });
         }
 
@@ -450,7 +468,15 @@
                 const from = move.seat === 0 ? context.prepared?.hand.get(move.card.id) : context.prepared?.opponents[move.seat];
                 const target = get("pile").lastElementChild?.querySelector?.(".pisti-card");
                 const to = rect(target) || rect(get("pile"));
-                if (!move.capturedCount) hide(target);
+                // The engine has already removed won cards. Keep them on the felt until contact.
+                const pile = get("pile");
+                if (move.capturedCount || move.leftoversCount) {
+                    for (const item of context.prepared?.pile || []) {
+                        const layer = element("div", "pisti-pile-card");
+                        layer.append(item.node);
+                        pile.append(layer);
+                    }
+                } else hide(target);
                 sound("play");
                 await fly(move.card, from, to, { flip: move.seat !== 0 });
                 reveal(target);
@@ -459,6 +485,7 @@
                     const captureSeat = move.capturedCount ? move.seat : move.leftoversSeat;
                     const destination = rect(seats[captureSeat]?.querySelector(".pisti-captured")) || rect(seats[captureSeat]);
                     const captured = [...(context.prepared?.pile || []), { rect: to, node: cards.create(move.card) }];
+                    pile.querySelectorAll(".pisti-pile-card").forEach((layer) => layer.remove());
                     sound(move.pisti ? "pisti" : "capture");
                     await Promise.all(captured.map((item, index) => fly(null, item.rect, destination, { clone: item.node, fade: true, duration: 300, delay: index * 24 })));
                     if (!context.isCurrent()) return;
@@ -528,7 +555,7 @@
         (get(`target-${initial.target}`) || get("target-151")).checked = true;
 
         function syncActivity() {
-            if (!panel.classList.contains("active")) for (const id of ["dialog", "captures-dialog"]) if (get(id).open) get(id).close();
+            if (!panel.classList.contains("active")) for (const id of ["dialog", "captures-dialog", "setup"]) if (get(id).open) get(id).close();
             controller.setActive(live());
         }
 
@@ -552,9 +579,18 @@
                 if (controller.play(card.id)) event.preventDefault();
             }
         });
+        get("configure").addEventListener("click", () => {
+            const game = controller.getView();
+            get(`mode-${game.mode}`).checked = true;
+            get(`target-${game.target}`).checked = true;
+            showDialog(get("setup"));
+            syncActivity();
+        });
+        get("cancel").addEventListener("click", () => get("setup").close());
         get("new-game").addEventListener("click", () => {
             audio?.unlock();
-            for (const id of ["dialog", "captures-dialog"]) if (get(id).open) get(id).close();
+            for (const id of ["dialog", "captures-dialog", "setup"]) if (get(id).open) get(id).close();
+            syncActivity();
             controller.newGame(readNewGameSettings());
         });
         get("sound").addEventListener("click", () => { audio?.unlock(); controller.setPreferences({ muted: !controller.getPreferences().muted }); });
@@ -576,7 +612,7 @@
             showDialog(get("captures-dialog"));
             syncActivity();
         });
-        for (const id of ["dialog", "captures-dialog"]) get(id).addEventListener("close", () => {
+        for (const id of ["dialog", "captures-dialog", "setup"]) get(id).addEventListener("close", () => {
             syncActivity();
             const previous = dialogFocus.get(get(id));
             if (panel.classList.contains("active")) {
