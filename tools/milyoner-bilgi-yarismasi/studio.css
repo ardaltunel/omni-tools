@@ -91,7 +91,7 @@
     transform-origin: 50% top;
     pointer-events: none;
     background: linear-gradient(#d0f6ff96,#4baaff14 85%,transparent);
-    clip-path: polygon(49% 0,51% 0,100% 100%,0 100%);
+    mask-image: conic-gradient(from 0deg at 50% 0%,transparent 158deg,#000 177deg 183deg,transparent 202deg);
     animation: studio-light 8s ease-in-out infinite alternate;
 }
 .millionaire-screen::before { left: -4%; }
@@ -291,7 +291,17 @@
     .millionaire-decision p {display:none;}
     .millionaire-decision > div {display:flex;justify-content:center;}
     .millionaire-decision button {font-size:12px;padding:7px 10px;}
-    .millionaire-app::before {background-size:100% 100%,auto 71%;background-position:center,center 36%;background-repeat:no-repeat;}
+    .millionaire-app::before,.millionaire-app[data-screen="game"]::before {
+        background-image:linear-gradient(#060e27,transparent 16% 74%,#060e27),url(studio.svg);
+        background-repeat:no-repeat;
+        background-size:100% 100cqw,178% auto;
+        background-position:center 50%;
+    }
+    .millionaire-app[data-screen="game"]::before {
+        background-position:center 77px;
+        background-size:100% 94cqw,167% auto;
+    }
+    .millionaire-app:has(.millionaire-resume-card:not([hidden]))[data-screen="home"]::before { background-position:center 40%; }
     .millionaire-app .millionaire-home {padding:58px 8px 22px;}
     .millionaire-home .millionaire-home-actions {display:grid;width:100%;max-width:370px;grid-template-columns:1fr 1fr;gap:8px;}
     .millionaire-home-actions button {padding:6px;font-size:12px;min-height:42px;}
@@ -306,4 +316,5 @@
     .millionaire-toolbar button span:last-child {display:none;}
     .millionaire-panel .millionaire-toolbar button {padding:4px 7px;min-width:30px;}
 }
+.millionaire-panel:has(.millionaire-ladder.is-open,.millionaire-modal:not([hidden])) .millionaire-panel-heading { visibility:hidden; }
 .millionaire-panel [hidden] { display:none !important; }
