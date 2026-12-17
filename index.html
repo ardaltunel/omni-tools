@@ -105,6 +105,7 @@
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
+    <link rel="stylesheet" href="tools/chess/board.css?v=1">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=3">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=2">
 </head>
@@ -4206,7 +4207,9 @@ Disallow:</code></pre>
                             <span id="chess-status">Sıra sende. Beyaz taşları oynat.</span>
                             <strong id="chess-turn">Beyaz</strong>
                         </div>
-                        <div id="chess-board" class="chess-board-shell" aria-label="Satranç tahtası"></div>
+                        <div class="staunton-frame">
+                            <div id="chess-board" class="chess-board-shell" aria-label="Satranç tahtası"></div>
+                        </div>
                     </div>
                     <aside class="chess-side">
                         <strong>Zorluk</strong>
@@ -4245,7 +4248,9 @@ Disallow:</code></pre>
                             <span id="coach-status">Beyaz oynar.</span>
                             <strong id="coach-eval">0.00</strong>
                         </div>
-                        <div id="coach-board" class="coach-board" aria-label="Satranç Koçu tahtası"></div>
+                        <div class="staunton-frame">
+                            <div id="coach-board" class="coach-board" aria-label="Satranç Koçu tahtası"></div>
+                        </div>
                     </div>
                     <aside class="coach-side">
                         <strong>Koç Önerisi</strong>

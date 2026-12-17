@@ -1,0 +1,60 @@
+/* The veneer has 40 units of trim on each side of an 800-unit board.
+   Keep both engines' hit areas entirely inside the trim. */
+.staunton-frame {
+    --inlay: 4.54545455%;
+    position: relative;
+    width: min(100%, 616px, 71vh);
+    aspect-ratio: 1;
+    border-radius: 1.45%;
+    background: #422311;
+    box-shadow:
+        0 1px 0 #a66537, 0 3px 0 #603018, 0 5px 0 #2c1308,
+        0 6px 0 #140803, 0 10px 15px #0007, 0 20px 32px #0003;
+    margin-bottom: 7px;
+}
+.staunton-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        url(veneers.svg) center / 100% 100% no-repeat,
+        repeating-conic-gradient(#834c2e 0 25%, #f0d1a2 0 50%) center / 22.72727273% 22.72727273%;
+}
+.staunton-frame > :is(.chess-board-shell, .coach-board) {
+    position: absolute;
+    inset: var(--inlay);
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 0 0 5px #210d0773;
+}
+.staunton-frame #chess-board .row .tile,
+.staunton-frame .coach-board .square-55d63 {
+    background-color: transparent;
+}
+.staunton-frame .chess-board-shell {
+    --color-highlight-active: #ffde72;
+    --color-highlight-move: #075648b3;
+    --color-highlight-capture: #ef4444;
+}
+.staunton-frame .tile:is(.highlight-active,.highlight-move,.highlight-capture)::after {
+    box-shadow: 0 0 0 1px #fff6dc92, 0 1px 4px #200f0570;
+}
+.staunton-frame .coach-board .highlight-from {
+    box-shadow: inset 0 0 0 3px #ffdb61, inset 0 0 0 4px #6b3807, inset 0 0 15px #ffc65588;
+}
+.staunton-frame .coach-board .highlight-to {
+    box-shadow: inset 0 0 0 3px #43e1b8, inset 0 0 0 4px #075648, inset 0 0 15px #1cd4b788;
+}
+.staunton-frame .chess-symbol img,
+.staunton-frame .coach-board img {
+    filter: drop-shadow(0 2px 2px #1d0c0666);
+}
+@media (max-width: 900px) {
+    .staunton-frame { width: min(100%, 560px); }
+}
