@@ -84,15 +84,6 @@
 #app .grid-board:has(.meld), #app .grid-board.drop-target {
   background: #03271c36; outline: 1px solid #fce6ae3d;
 }
-#app .felt-mark {
-  position: absolute; top: 35%; left: 44%; transform: translate(-50%,-50%);
-  color: #f3d69a; opacity: .32; mix-blend-mode: screen; text-align: center;
-  font-family: Georgia,serif; pointer-events: none;
-}
-.felt-mark strong { display: block; font-size: 7cqw; line-height: 1; letter-spacing: -.055em; }
-.felt-mark span { font-size: 1.55cqw; letter-spacing: .68cqw; padding-left: .68cqw; }
-.felt-mark span::before,.felt-mark span::after { content: "◆"; font-size: .85cqw; vertical-align: middle; }
-#app .game-stage:has(.meld) .felt-mark { opacity: .08; }
 #app :is(.indicator,.deck,.discard-pile,.take-left,.discard-zone) {
   width: 4.05%; height: 8.7%; padding: 0; border: 0; background: transparent;
   box-shadow: none; border-radius: .36cqw; opacity: 1; filter: none;
@@ -133,53 +124,80 @@
 #app .discard-zone .empty-slot::after { content: "↓"; display: grid; place-items: center; height: 100%; font-size: 2.4cqw; color: #fae5b4; }
 #app :is(.take-left,.discard-zone,.indicator,.discard-pile) .tile { box-shadow: .08cqw .24cqw #afa080,.18cqw .47cqw .35cqw #0008; }
 
-/* Keep the move strip clear of both the meld grid and the top shelf. */
-#app .game-stage :is(.game-tools,.turn-controls) button,
-#app .game-stage :is(.sort-wing,.return-taken) {
-  background: var(--glass); border: 1px solid #f1cd8547;
-  color: #fff1d5; border-radius: .65cqw; box-shadow: inset 0 1px #fff2,0 .18cqw .4cqw #0005;
-  padding: 0; margin: 0; text-shadow: 0 1px #0006;
+/* Keep the draw pile centered until the first meld needs the playing area. */
+#app .game-stage:not(:has(.meld)) :is(.deck,.indicator) {
+  top: 29%; width: 5.2%; height: 11.2%;
 }
-#app .turn-controls { top: 24.6%; left: 83.5%; width: 12.5%; gap: .6cqh; }
-#app .turn-controls button { height: 5.1cqh; min-height: 0; font: 650 1.08cqw/1 system-ui; }
-#app .turn-controls button > span { display: none; }
-#app .turn-controls button:disabled { opacity: .62; }
-#app .game-stage .turn-controls button:not(:disabled),
-#app .game-stage .sort-wing:hover, #app .game-stage .game-tools button:hover {
-  background: linear-gradient(165deg,#ffedbc,#d7ad6a); color: #2e1b0d;
-  border-color: #ffe9a9; text-shadow: none;
+#app .game-stage:not(:has(.meld)) .indicator { left: 43.7%; }
+#app .game-stage:not(:has(.meld)) .deck { left: 51.1%; }
+#app .game-stage:not(:has(.meld)) .deck b { font-size: 2.2cqw; }
+#app .game-stage:not(:has(.meld)) :is(.deck,.indicator)::after {
+  font-size: 1.14cqw; top: 120%; letter-spacing: 0; text-shadow: 0 1px 3px #0008;
 }
-#app .turn-controls button:hover:not(:disabled) { filter: brightness(1.12); }
-#app .sort-wing {
-  bottom: 35.4%; height: 6.1% !important; width: 12%; display: flex;
-  flex-direction: row; gap: .65cqw; justify-content: center; align-items: center;
+#app .discard-pile:has(.empty-slot), #app .take-left:has(.empty-slot),
+#app .discard-zone:disabled:has(.empty-slot) { visibility: hidden; }
+
+/* Leave the corners free for taking and discarding tiles. */
+#app .move-bar {
+  position: absolute; left: 15%; right: 10%; bottom: 35.4%; height: 6.6%;
+  display: flex; align-items: stretch; justify-content: center; gap: 1.2cqw;
 }
-#app .sort-wing .sort-tiles { height: auto; display: flex; align-items: center; }
-#app .sort-wing .sort-tiles i { width: 1.25cqw; height: 1.74cqw; font-size: 1cqw; }
-#app .sort-wing b { color: inherit; font: 700 1.1cqw/1 system-ui; }
-#app .sort-pairs { left: 38%; }
-#app .sort-series { right: 37%; }
-#app .unassisted .sort-wing { display: none; }
-#app .opening-limits { left: 14.6%; width: 22.6%; top: 56%; bottom: 35%; font-size: .95cqw; gap: .8cqw; }
-#app .opening-limits small { font-size: .83cqw; color: #e7dfc7; }
-#app .hand-total, .turn-cue {
-  position: absolute; inset: auto auto 35.4% 65%; width: 11%; height: 6.1%; display: flex;
-  align-items: center; justify-content: center; gap: .65cqw;
-  color: #ffe1a1; background: #041b15b5; border: 1px solid #edcf914d;
-  border-radius: .65cqw; font: 700 1.5cqw/1 system-ui; box-shadow: none; text-shadow: none;
+#app .move-bar:not(:has(.moves [data-action="collect"])) { right: 15%; }
+.move-bar > div { display: flex; align-items: stretch; gap: .5cqw; }
+#app .game-stage .move-bar button, #app .game-stage .return-taken {
+  display: grid; place-items: center; border-radius: .7cqw;
+  min-width: 8.9cqw; min-height: 0; padding: 0 1cqw; margin: 0;
+  background: var(--glass); color: #fff2d7; border: 1px solid #ffe3a84d;
+  font: 600 1.32cqw/1.1 system-ui; white-space: nowrap;
+  box-shadow: inset 0 1px #ffffff14,0 .15cqw .32cqw #00170c66;
 }
-#app .hand-total::before { content: attr(data-label); position: static; background: none; transform: none; border: none; font-size: 1.05cqw; width: auto; height: auto; }
+#app .game-stage .return-taken { min-width: 0; padding: 0; font-size: 1cqw; }
+#app .game-stage .moves :is([data-action="open"],[data-action="pair"]) {
+  color: #362111; background: linear-gradient(#ffeab9,#d9b16e);
+  border-color: #ffe3a3; text-shadow: none;
+}
+#app .game-stage .move-bar button:hover { border-color: #ffebbc; filter: brightness(1.12); }
+#app .move-bar .hand-total {
+  position: static; flex: none; height: auto; width: auto; padding: 0 .4cqw;
+  display: flex; gap: .55cqw; align-items: center; justify-content: center;
+  font: 700 1.65cqw/1 system-ui; color: #fff1c8; background: none;
+  text-shadow: 0 1px 3px #0008; border: none; box-shadow: none;
+}
+#app .hand-total::before { content: attr(data-label); position: static; background: none; transform: none; border: none; font: 500 1.2cqw system-ui; width: auto; height: auto; }
 #app .hand-total::after { display: none; }
-.turn-cue { left: 77%; width: 13%; color: #fff6dc; font-size: 1.25cqw; }
-#app .game-tools { inset: 4.5% 3.8% auto auto; display: flex; gap: .45cqw; }
-#app .game-tools button { height: 3.4cqw; width: 3.4cqw; min-width: 0; min-height: 0; }
-#app .game-tools .help-button { width: 8cqw; font: 600 1.02cqw/1 system-ui; }
-#app .table-mode {
-  inset: 4.6% auto auto 4%; width: 17%; height: 7.8%; display: grid;
-  grid-template-columns: auto auto; gap: 0; align-content: center;
-  background: #041f18b8; border-radius: .55cqw; padding: .32cqw;
+#app .opening-limits {
+  left: 83%; width: 13%; top: 25%; bottom: 49%; text-align: center;
+  flex-direction: column; font-size: 1.1cqw; gap: 1.7cqh;
 }
-#app .table-mode > span { background: none; padding: 0; font: 600 1cqw/1.45 system-ui; height: auto; color: #f9e6be; border: none; }
+#app .opening-limits strong { color: #ffe0a0; }
+#app .opening-limits small { font-size: .95cqw; color: #e7dfc7; }
+.turn-cue {
+  position: absolute; inset: 2.5% 30% auto; height: 6%; display: grid; place-items: center;
+  color: #ffedc6; font: 600 1.56cqw/1 system-ui; text-shadow: 0 1px 4px #190900;
+}
+#app .game-tools {
+  inset: 4.6% 3.5% auto auto; display: flex; align-items: center; gap: 0;
+  background: #071e18b8; border: 1px solid #ffdf9c3b; border-radius: 3cqw; padding: .12cqw .4cqw;
+}
+#app .game-stage .game-tools button {
+  display: grid; place-items: center; height: 3.5cqw; width: 3.5cqw; min-width: 0; min-height: 0;
+  background: transparent; border: none; color: #fff2d9; box-shadow: none; border-radius: 2cqw; padding: 0;
+}
+#app .game-stage .game-tools button:hover { background: #ffe6ae21; }
+#app .game-stage .game-tools .help-button { font: bold 1.8cqw Georgia,serif; }
+#app .game-stage .game-tools .volume-button {
+  width: 4.25cqw; font: 650 1.26cqw/1 system-ui; color: #ffe1a1; font-variant-numeric: tabular-nums;
+}
+#app .table-mode {
+  inset: 4.7% auto auto 4.7%; width: auto; height: auto; display: flex; gap: .25cqh;
+  flex-direction: column; align-items: flex-start; background: none; border: 0; box-shadow: none;
+  text-shadow: 0 1px 4px #001807b3;
+}
+#app .table-mode strong { font: bold 2cqw Georgia,serif; color: #fff4d5; }
+#app .table-mode > span {
+  background: none; padding: 0; font: 500 1.1cqw/1.3 system-ui; height: auto;
+  color: #ffedbb; border: none; text-shadow: inherit;
+}
 #app .turn-clock { inset: 9.7% auto auto 29%; width: 42%; height: 1.2%; }
 #app .turn-clock span { display: none; }
 #app .turn-clock > div { height: .48cqw; border-color: #1e0b04; background: #1c0e07c9; }
@@ -192,15 +210,6 @@
 .rack-origins [data-opponent="1"] { right: 0; }
 .rack-origins [data-opponent="2"] { left: 48%; top: 4%; }
 .rack-origins [data-opponent="3"] { left: 0; }
-
-/* The speaker mutes immediately. The adjacent percentage opens fine adjustment. */
-#app .game-tools { right: 2.4%; gap: .32cqw; }
-#app .game-tools .help-button { width: 6.7cqw; }
-#app .game-tools .volume-button {
-  width: 4.65cqw; font: 700 1.23cqw/1 system-ui; color: #ffe1a1;
-  font-variant-numeric: tabular-nums;
-}
-#app .game-tools .volume-button:hover { color: #2e1b0d; }
 
 /* Match dialogs to the walnut rail and warm light on the felt. */
 #app dialog {

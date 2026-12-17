@@ -248,7 +248,7 @@ function render() {
   }
   const plan = staged.length ? staged : unassisted ? bestMelds(me.hand, g.indicator) : arrangedMelds();
   const showRemaining = (!unassisted && rackMode === "pairs") || !!me.opened;
-  const sum = !showHandPoints && !unassisted
+  const sum = !showHandPoints && !unassisted && !me.opened
     ? 0
     : showRemaining
       ? handPoints(me.hand, g.indicator)
@@ -289,22 +289,33 @@ function render() {
     `<div class="discard-pile ${cls}">${g.discards[k].length ? tile(g.discards[k].at(-1)!, true) : '<span class="empty-slot"></span>'}</div>`;
   app.innerHTML = `<main class="game-stage ${unassisted ? "unassisted" : ""} ${can ? "your-turn" : ""}" aria-label="Okey 101 oyun masası">
     <div class="turn-clock" aria-label="Hamle süresi"><span>◷</span><div><i style="width:${turnRemaining / 300}%"></i></div></div>
-    <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help">KURALLAR</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="volume-button" data-action="volume" aria-label="Ses düzeyi, %${sound ? Math.round(volume * 100) : 0}" aria-haspopup="dialog" title="Ses düzeyini ayarla">%${sound ? Math.round(volume * 100) : 0}</button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
+    <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help" title="Kurallar" aria-label="Kurallar">?</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="volume-button" data-action="volume" aria-label="Ses düzeyi, %${sound ? Math.round(volume * 100) : 0}" aria-haspopup="dialog" title="Ses düzeyini ayarla">%${sound ? Math.round(volume * 100) : 0}</button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
     <div class="rack-origins" aria-hidden="true"><i data-opponent="1"></i><i data-opponent="2"></i><i data-opponent="3"></i></div>
-    <div class="felt-mark" aria-hidden="true"><strong>101</strong><span>OKEY</span></div>
     <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : ["", "Sıra sağda", "Sıra karşıda", "Sıra solda"][g.turn]}</div>
     <section class="series-board grid-board" aria-label="Açık seri ve perler"><div class="board-center-line"></div><div class="meld-area">${meldMarkup(false)}</div></section>
     <section class="pairs-board grid-board" aria-label="Açık çiftler"><div class="pair-lines"></div><div class="meld-area">${meldMarkup(true)}</div></section>
     ${g.escalating ? `<aside class="opening-limits" aria-label="Katlamalı açılış sınırları" aria-live="polite"><div><span>Seri: en az <strong>${Math.max(101, (g.lastOpeningTotal ?? 0) + 1)}</strong></span><small>${g.lastOpeningTotal ? `${g.lastSeriesPlayer !== undefined ? g.players[g.lastSeriesPlayer].name : "Son açılış"}: ${g.lastOpeningTotal} puan` : "Henüz seri açılmadı"}</small></div><div><span>Çift: en az <strong>${Math.max(5, (g.lastOpeningPairs ?? 0) + 1)} çift</strong></span><small>${g.lastOpeningPairs ? `${g.lastPairsPlayer !== undefined ? g.players[g.lastPairsPlayer].name : "Son açılış"}: ${g.lastOpeningPairs} çift` : "Henüz çift açılmadı"}</small></div></aside>` : ""}
-    <div class="table-mode"><span>Tek</span><span class="${unassisted ? "" : "assisted"}">${unassisted ? "Yardımsız" : "Yardımlı"}</span><span class="${g.escalating ? "escalating" : ""}">${g.escalating ? "Katlamalı" : "Katlamasız"}</span><span>${g.rounds === 1 ? "1 El" : `${g.round}/${g.rounds} El`}</span></div>
+    <div class="table-mode"><strong>101 Okey</strong><span>${g.round}. el${g.rounds > 1 ? " / " + g.rounds : ""}${unassisted ? " · Yardımsız" : ""}</span></div>
     <div class="indicator" title="Gösterge · Okey: ${colors[g.indicator.c]} ${(g.indicator.n % 13) + 1}">${tile(g.indicator, true)}</div>
     <button class="deck" style="--stack:${Math.ceil(g.deck.length / 5)}" data-action="draw" ${!can || g.drawn ? "disabled" : ""} aria-label="Ortadan taş çek, ${g.deck.length} taş kaldı">${stock}<b>${g.deck.length}</b></button>
     ${pile(2, "upper")}${pile(1, "opposite")}
     <button class="take-left" data-action="left" ${!can || g.drawn || !g.discards[3].length ? "disabled" : ""} aria-label="Soldan taş al">${g.discards[3].length ? tile(g.discards[3].at(-1)!, true) : '<span class="empty-slot"></span>'}<i>❯</i></button>
     <button class="discard-zone" data-action="discard" ${!can || !g.drawn ? "disabled" : ""} aria-label="Seçili taşı at">${g.discards[0].length ? tile(g.discards[0].at(-1)!, true) : '<span class="empty-slot"></span>'}<i>❮</i></button>
-    <div class="turn-controls"><button data-action="open" ${!can || !g.drawn ? "disabled" : ""}><span>▤</span> SERİ AÇ</button><button data-action="pair" ${!can || !g.drawn ? "disabled" : ""}><span>▥</span> ÇİFT AÇ</button><button data-action="collect" ${!can || (!staged.length && !turnCheckpoint) ? "disabled" : ""}>GERİ TOPLA</button><button data-action="process-all" ${!can || !g.drawn || !me.opened ? "disabled" : ""}>TAŞLARI İŞLE</button><button data-action="process-pair" ${!can || !g.drawn || !me.opened ? "disabled" : ""}>ÇİFT İŞLE</button></div>
     ${g.taken !== null && !me.opened ? '<button class="return-taken" data-action="undo-left">GERİ<br>BIRAK</button>' : ""}
-    <div class="hand-total" data-label="${showRemaining ? "Elde" : "Per"}" aria-label="${showRemaining ? "Elde kalan taşların puanı" : "Açılabilecek per toplamı"}: ${sum}" title="${showRemaining ? "Elde kalan taşların sayı toplamı (okey: 101)" : "Bulunan perlerin toplamı"}">${sum}</div>
+    <div class="move-bar" role="group" aria-label="Taş işlemleri">
+      ${unassisted ? "" : `<div class="arrange">
+        <button data-action="sort">Seri diz</button>
+        <button data-action="pairsort">Çift diz</button>
+      </div>`}
+      ${showHandPoints || unassisted || me.opened ? `<div class="hand-total" data-label="${showRemaining ? "Elde" : "Per"}" aria-label="${showRemaining ? "Elde kalan taşların puanı" : "Açılabilecek per toplamı"}: ${sum}" title="${showRemaining ? "Elde kalan taşların sayı toplamı (okey: 101)" : "Bulunan perlerin toplamı"}">${sum}</div>` : ""}
+      ${can && g.drawn ? `<div class="moves">
+        ${me.opened !== "pairs" ? '<button data-action="open">Seri aç</button>' : ""}
+        ${me.opened !== "series" ? '<button data-action="pair">Çift aç</button>' : ""}
+        ${me.opened && !unassisted ? '<button data-action="process-all">Taşları işle</button>' : ""}
+        ${me.opened && g.melds.some(m => m.kind === "pair") ? '<button data-action="process-pair">Çift işle</button>' : ""}
+        ${staged.length || turnCheckpoint ? '<button data-action="collect">Geri topla</button>' : ""}
+      </div>` : ""}
+    </div>
     <section class="rack-section" aria-label="Taşlığınız"><div class="rack">${[
       0, 1,
     ]
@@ -316,7 +327,6 @@ function render() {
           }).join("")}</div>`,
       )
       .join("")}</div></section>
-    <button class="sort-wing sort-pairs" data-action="pairsort"><span class="sort-tiles"><i>5</i><i>5</i></span><b>ÇİFT DİZ</b></button><button class="sort-wing sort-series" data-action="sort"><span class="sort-tiles"><i>1</i><i>2</i><i>3</i></span><b>SERİ DİZ</b></button>
     ${staged.length ? `<div class="staging">${staged.map((m, k) => `<button class="staged-group" data-unstage="${k}">${m.tiles.map((t) => tile(t, true)).join("")}<span>${total(m)} ×</span></button>`).join("")}</div>` : ""}
   ${toast ? `<div class="toast" role="status">${escapeText(toast)}</div>` : ""}</main><dialog aria-labelledby="dialog-title">${modalContent()}</dialog>`;
   bind();
