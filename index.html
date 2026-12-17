@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
-    <link rel="stylesheet" href="tools/chess/board.css?v=2">
+    <link rel="stylesheet" href="tools/chess/board.css?v=3">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=3">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=2">
 </head>
@@ -4191,89 +4191,69 @@ Disallow:</code></pre>
                 </div>
             </section>
 
-            <section id="chess" class="tool-panel" aria-labelledby="chess-title">
-                <div class="panel-heading">
-                    <div>
-                        <h2 id="chess-title">Satranç</h2>
-                        <p>Beyaz taşlarla oyna, siyah bot zorluk seviyesine göre cevap versin.</p>
+            <section id="chess" class="tool-panel chess-table" aria-labelledby="chess-title">
+                <div class="table-setting">
+                    <h2 id="chess-title">Satranç</h2>
+                    <div class="staunton-frame">
+                        <div id="chess-board" class="chess-board-shell" aria-label="Satranç tahtası"></div>
                     </div>
-                    <div class="button-row panel-actions">
-                        <button id="chess-new" class="primary-button" type="button">Yeni Oyun</button>
+                    <div class="table-controls">
+                        <p id="chess-status" role="status">Sıra sende. Beyaz taşları oynat.</p>
+                        <dl class="table-score">
+                            <div><dt>Sıra</dt><dd id="chess-turn">Beyaz</dd></div>
+                            <div><dt>Hamle</dt><dd id="chess-moves">0</dd></div>
+                            <div><dt>Bot</dt><dd id="chess-bot-text">Siyah</dd></div>
+                        </dl>
+                        <fieldset>
+                            <legend>Zorluk</legend>
+                            <div class="table-buttons">
+                                <button class="chess-level" data-level="easy" type="button">Kolay</button>
+                                <button class="chess-level active" data-level="normal" type="button">Normal</button>
+                                <button class="chess-level" data-level="hard" type="button">Zor</button>
+                            </div>
+                        </fieldset>
+                        <button id="chess-new" class="brass" type="button">Yeni Oyun</button>
                     </div>
-                </div>
-                <div class="chess-layout">
-                    <div class="chess-card">
-                        <div class="chess-topline">
-                            <span id="chess-status">Sıra sende. Beyaz taşları oynat.</span>
-                            <strong id="chess-turn">Beyaz</strong>
-                        </div>
-                        <div class="staunton-frame">
-                            <div id="chess-board" class="chess-board-shell" aria-label="Satranç tahtası"></div>
-                        </div>
-                    </div>
-                    <aside class="chess-side">
-                        <strong>Zorluk</strong>
-                        <div class="chess-levels" aria-label="Bot zorluğu">
-                            <button class="chess-level" data-level="easy" type="button">Kolay</button>
-                            <button class="chess-level active" data-level="normal" type="button">Normal</button>
-                            <button class="chess-level" data-level="hard" type="button">Zor</button>
-                        </div>
-                        <div class="chess-stats">
-                            <p>Hamle <span id="chess-moves">0</span></p>
-                            <p>Bot <span id="chess-bot-text">Siyah</span></p>
-                            <p>Mod <span id="chess-level-text">Normal</span></p>
-                        </div>
-                        <div class="result-card">
-                            <strong>Bot mantığı</strong>
-                            <p>Kolay daha serbest oynar, normal iyi hamleleri karıştırır, zor taş değeri ve güvenli kareleri daha fazla önemser.</p>
-                        </div>
-                    </aside>
                 </div>
             </section>
 
-            <section id="chess-coach" class="tool-panel" aria-labelledby="coach-title">
-                <div class="panel-heading">
-                    <div>
-                        <h2 id="coach-title">Satranç Koçu</h2>
-                        <p>Satranç oynarken anlık değerlendirme, aday hamle ve sade koç notları al.</p>
+            <section id="chess-coach" class="tool-panel chess-table" aria-labelledby="coach-title">
+                <div class="table-setting">
+                    <h2 id="coach-title">Satranç Koçu</h2>
+                    <div class="staunton-frame">
+                        <div id="coach-board" class="coach-board" aria-label="Satranç Koçu tahtası"></div>
                     </div>
-                    <div class="button-row panel-actions">
-                        <button id="coach-reset" class="secondary-button" type="button">Yeni Pozisyon</button>
-                        <button id="coach-undo" class="secondary-button" type="button">Geri Al</button>
-                    </div>
-                </div>
-                <div class="coach-layout">
-                    <div class="coach-card">
-                        <div class="coach-topline">
+                    <div class="table-controls">
+                        <div class="table-status" role="status">
                             <span id="coach-status">Beyaz oynar.</span>
-                            <strong id="coach-eval">0.00</strong>
+                            <span id="coach-state">Oyun sürüyor</span>
                         </div>
-                        <div class="staunton-frame">
-                            <div id="coach-board" class="coach-board" aria-label="Satranç Koçu tahtası"></div>
-                        </div>
-                    </div>
-                    <aside class="coach-side">
-                        <strong>Koç Önerisi</strong>
-                        <div class="coach-best">
-                            <span id="coach-best-label">Hazır</span>
+                        <dl class="table-score">
+                            <div><dt>Sıra</dt><dd id="coach-turn">Beyaz</dd></div>
+                            <div><dt>Hamle</dt><dd id="coach-move-count">0</dd></div>
+                            <div><dt>Değer</dt><dd id="coach-eval">0.00</dd></div>
+                        </dl>
+                        <div class="table-advice">
                             <strong id="coach-best-move">-</strong>
-                            <p id="coach-best-reason">Tahtadan bir taş seçip hamle yap veya öneriyi oynat.</p>
+                            <div>
+                                <strong id="coach-best-label">Hazır</strong>
+                                <p id="coach-best-reason">Tahtadan bir taş seçip hamle yap veya öneriyi oynat.</p>
+                            </div>
                         </div>
-                        <div class="button-row coach-actions">
-                            <button id="coach-suggest" class="primary-button" type="button">Öneriyi Yenile</button>
-                            <button id="coach-play" class="secondary-button" type="button">Öneriyi Oyna</button>
+                        <div class="table-buttons">
+                            <button id="coach-suggest" type="button">Öneriyi Yenile</button>
+                            <button id="coach-play" class="brass" type="button">Öneriyi Oyna</button>
                         </div>
-                        <div class="coach-stats">
-                            <p>Sıra <span id="coach-turn">Beyaz</span></p>
-                            <p>Hamle <span id="coach-move-count">0</span></p>
-                            <p>Durum <span id="coach-state">Oyun sürüyor</span></p>
-                        </div>
-                        <div class="coach-lines" id="coach-lines" aria-label="Aday hamleler"></div>
-                        <div class="result-card">
+                        <div id="coach-lines" aria-label="Aday hamleler"></div>
+                        <div class="table-history">
                             <strong>Hamle Geçmişi</strong>
                             <p id="coach-history">Henüz hamle yok.</p>
                         </div>
-                    </aside>
+                        <div class="table-buttons">
+                            <button id="coach-reset" type="button">Yeni Pozisyon</button>
+                            <button id="coach-undo" type="button">Geri Al</button>
+                        </div>
+                    </div>
                 </div>
             </section>
 

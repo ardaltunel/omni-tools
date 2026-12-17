@@ -1,10 +1,5 @@
 /* The veneer has 40 units of trim on each side of an 800-unit board.
    Keep both engines' hit areas entirely inside the trim. */
-.coach-layout > .coach-card {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    align-items: start;
-}
 .staunton-frame {
     min-width: 0;
     justify-self: center;
@@ -63,6 +58,157 @@
 .staunton-frame .coach-board img {
     filter: drop-shadow(0 2px 2px #1d0c0666);
 }
-@media (max-width: 900px) {
-    .staunton-frame { width: min(100%, 560px); }
+
+/* One felt surface shared by play and analysis. */
+.tool-panel.chess-table {
+    container: table / inline-size;
+    color: #fff5dc;
+    background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.16' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 43% 34%, #20644f, #0a392f 56%, #031c18);
+    padding: clamp(18px, 3vw, 52px);
+    border: 2px solid #996634;
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 1px #ffdc94, inset 0 0 0 7px #291508,
+        inset 0 0 0 8px #be9659, inset 0 0 44px 8px #0009, 0 5px 12px #0005;
+}
+.chess-table.active {
+    display: grid;
+    place-items: center;
+}
+.table-setting {
+    display: grid;
+    width: min(100%, calc(78vh + 480px), 1240px);
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 33%, 410px);
+    grid-template-rows: auto auto;
+    gap: 16px clamp(28px, 5cqw, 86px);
+    align-content: center;
+    align-items: center;
+}
+.table-setting .staunton-frame {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    width: min(100%, 78vh, 760px);
+}
+.table-setting h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    align-self: end;
+    margin: 0;
+    font: bold clamp(32px, 4cqw, 48px)/1.1 Georgia, serif;
+    color: #ffe3a5;
+    text-shadow: 0 2px 0 #542f11, 0 4px 8px #0009;
+}
+.table-setting h2::before, .table-setting h2::after {
+    content: "";
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e4b776);
+    flex: 1;
+}
+.table-setting h2::after { transform: rotate(180deg); }
+.table-controls {
+    display: grid;
+    gap: clamp(16px, 3vh, 32px);
+    align-self: start;
+    min-width: 0;
+    text-align: center;
+    text-shadow: 0 1px 3px #001911;
+}
+.table-controls p { margin: 0; color: #e3ece1; line-height: 1.45; }
+.table-score {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    border-block: 1px solid #e8c28261;
+    padding-block: 14px;
+    background: linear-gradient(90deg, transparent, #00100c55, transparent);
+}
+.table-score div + div { border-left: 1px solid #e8c28245; }
+.table-score dt, .table-controls legend {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #eac58c;
+}
+.table-score dd {
+    margin: 4px 0 0;
+    font: bold 21px Georgia, serif;
+}
+.table-controls fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+.table-controls legend { margin: 0 auto 12px; }
+.table-buttons { display: flex; gap: 8px; }
+.table-buttons button { flex: 1; }
+.chess-table button {
+    cursor: pointer;
+    min-height: 43px;
+    padding: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff2d6;
+    border-radius: 9px;
+    border: 1px solid #d0b17e96;
+    background: linear-gradient(#16483d, #072822);
+    box-shadow: inset 0 1px #ffffff20, 0 3px 0 #011914, 0 5px 8px #00181270;
+    transition: filter .15s, transform .15s;
+}
+.chess-table :is(button.brass, .chess-level.active) {
+    color: #321e0b;
+    background: linear-gradient(#ffebbe, #deb06a 85%, #cea061);
+    border-color: #ffe4ac;
+    box-shadow: inset 0 1px #fff8, 0 3px 0 #724019, 0 5px 9px #00181280;
+}
+.chess-table button:hover { filter: brightness(1.13); }
+.chess-table button:active { transform: translateY(2px); }
+.chess-table button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+#chess-new { font: bold 20px Georgia, serif; min-height: 50px; }
+#chess-coach .table-controls { gap: 13px; font-size: 14px; }
+#chess-coach .table-score { padding-block: 8px; }
+.table-status, .table-history {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+.table-advice {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+}
+#coach-best-move {
+    font: bold 34px Georgia, serif;
+    min-width: 2em;
+    text-align: center;
+    color: #ffe0a1;
+}
+#coach-best-label, .table-history strong { color: #f4d59f; }
+#coach-lines { display: grid; }
+#coach-lines .coach-line {
+    grid-template-columns: 16px 55px minmax(0, 1fr);
+    text-align: left;
+    background: transparent;
+    padding: 6px 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #e8c28242;
+    font-size: 13px;
+}
+#coach-lines .coach-line strong { color: #fff3d8; }
+#coach-lines .coach-line span { color: #dfb77a; }
+.table-history strong { flex-shrink: 0; }
+#coach-history { max-height: 5.8em; overflow: auto; text-align: right; }
+@container table (max-width: 760px) {
+    .table-setting {
+        width: min(100%, 540px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+    .table-setting .staunton-frame { grid-area: auto; width: 100%; }
+    .table-setting h2 { font-size: 28px; }
+    .table-controls { gap: 14px; }
+    .table-score { padding-block: 8px; }
+    .table-score dd { font-size: 18px; }
+    .chess-table button { font-size: 13px; padding: 6px 3px; }
 }
