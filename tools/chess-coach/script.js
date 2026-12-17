@@ -6,6 +6,8 @@ const coachEval = document.getElementById("coach-eval");
 const coachBestLabel = document.getElementById("coach-best-label");
 const coachBestMove = document.getElementById("coach-best-move");
 const coachBestReason = document.getElementById("coach-best-reason");
+const coachGuide = document.querySelector("#coach-guide path");
+const coachRoute = document.getElementById("coach-route");
 const coachLines = document.getElementById("coach-lines");
 const coachTurn = document.getElementById("coach-turn");
 const coachMoveCount = document.getElementById("coach-move-count");
@@ -43,7 +45,7 @@ function initCoach() {
     coachUndo.addEventListener("click", undoCoachMove);
     coachSuggest.addEventListener("click", analyzeCoachPosition);
     coachPlay.addEventListener("click", playCoachSuggestion);
-    window.addEventListener("resize", () => coachBoard?.resize());
+    window.addEventListener("resize", resizeCoachBoard);
     document.addEventListener("tool-activated", handleCoachPanelActivation);
 
     initCoachEngine();
@@ -51,11 +53,16 @@ function initCoach() {
     analyzeCoachPosition();
 }
 
+function resizeCoachBoard() {
+    coachBoard.resize();
+    if (coachBestUci) highlightCoachMove(coachBestUci);
+}
+
 function handleCoachPanelActivation(event) {
     if (event.detail?.tool !== "chess-coach" || !coachBoard) return;
 
     requestAnimationFrame(() => {
-        coachBoard.resize();
+        resizeCoachBoard();
         coachBoard.position(coachGame.fen(), false);
         if (!coachBestUci && !coachGame.game_over()) {
             analyzeCoachPosition();
@@ -115,10 +122,11 @@ function handleCoachDragStart(source, piece) {
     if (coachGame.game_over()) return false;
     if (coachGame.turn() === "w" && piece.search(/^b/) !== -1) return false;
     if (coachGame.turn() === "b" && piece.search(/^w/) !== -1) return false;
+    coachBoardElement.classList.add("dragging");
 }
 
 function handleCoachDrop(source, target) {
-    removeCoachHighlights();
+    coachBoardElement.classList.remove("dragging");
     const move = coachGame.move({ from: source, to: target, promotion: "q" });
     if (move === null) return "snapback";
     renderCoachShell();
@@ -126,6 +134,7 @@ function handleCoachDrop(source, target) {
 }
 
 function analyzeCoachPosition() {
+    removeCoachHighlights();
     renderCoachShell();
     coachEngineLines = new Map();
     coachBestUci = "";
@@ -165,7 +174,8 @@ function handleCoachEngineLine(event) {
 
     if (line.startsWith("bestmove")) {
         const best = line.split(" ")[1];
-        if (!best || best === "(none)") return;
+        if (!best || best === "(none)" || coachGame.game_over()) return;
+        if (!coachGame.moves({ square: best.slice(0, 2), verbose: true }).some(move => move.to === best.slice(2, 4))) return;
         coachBestUci = best;
         const bestMove = describeCoachUci(best, coachSearchFen);
         coachBestLabel.textContent = "Stockfish önerisi";
@@ -215,6 +225,7 @@ function renderFallbackCoachSuggestion() {
     coachBestLabel.textContent = "Temel öneri";
     coachBestMove.textContent = best.san;
     coachBestReason.textContent = explainCoachMove(best);
+    highlightCoachMove(coachBestUci);
 }
 
 function renderCoachGameOver() {
@@ -266,13 +277,29 @@ function formatCoachScore(info) {
 
 function highlightCoachMove(uci) {
     removeCoachHighlights();
-    const from = uci.slice(0, 2);
-    const to = uci.slice(2, 4);
+    const { from, to } = moveFromUci(uci);
+    const piece = coachGame.get(from);
+    if (!piece) return;
+    const side = piece.color === "w" ? "Beyaz" : "Siyah";
+    const promotion = uci[4] ? " (" + pieceName(uci[4]) + ")" : "";
+    coachRoute.textContent = `${side} ${pieceName(piece.type)} · ${from} → ${to}${promotion}`;
+
+    // Each square spans 100 SVG units. Keep the arrow clear of the source piece.
+    const x = (from.charCodeAt(0) - 97) * 100 + 50;
+    const y = (8 - Number(from[1])) * 100 + 50;
+    const dx = (to.charCodeAt(0) - from.charCodeAt(0)) * 100;
+    const dy = (Number(from[1]) - Number(to[1])) * 100;
+    const length = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    coachGuide.setAttribute("transform", `translate(${x} ${y}) rotate(${angle})`);
+    coachGuide.setAttribute("d", `M32 -7 H${length - 34} V-21 L${length} 0 l-34 21 V7 H32 Z`);
     coachBoardElement.querySelector(`.square-${from}`)?.classList.add("highlight-from");
     coachBoardElement.querySelector(`.square-${to}`)?.classList.add("highlight-to");
 }
 
 function removeCoachHighlights() {
+    coachGuide.removeAttribute("d");
+    coachRoute.textContent = "";
     coachBoardElement.querySelectorAll(".highlight-from, .highlight-to").forEach((square) => {
         square.classList.remove("highlight-from", "highlight-to");
     });

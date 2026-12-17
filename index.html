@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
-    <link rel="stylesheet" href="tools/chess/board.css?v=6">
+    <link rel="stylesheet" href="tools/chess/board.css?v=7">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=3">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=2">
 </head>
@@ -4222,6 +4222,9 @@ Disallow:</code></pre>
                     <h2 id="coach-title">Satranç Koçu</h2>
                     <div class="staunton-frame">
                         <div id="coach-board" class="coach-board" aria-label="Satranç Koçu tahtası"></div>
+                        <svg id="coach-guide" viewBox="0 0 800 800" aria-hidden="true">
+                            <path fill="#55ffcb" stroke="#053f32" stroke-width="3" stroke-linejoin="round"/>
+                        </svg>
                     </div>
                     <div class="table-controls">
                         <div class="table-status" role="status">
@@ -4237,6 +4240,7 @@ Disallow:</code></pre>
                             <strong id="coach-best-move">-</strong>
                             <div>
                                 <strong id="coach-best-label">Hazır</strong>
+                                <span id="coach-route" aria-live="polite"></span>
                                 <p id="coach-best-reason">Tahtadan bir taş seçip hamle yap veya öneriyi oynat.</p>
                             </div>
                         </div>
@@ -6206,7 +6210,7 @@ Disallow:</code></pre>
     <script src="tools/chess-coach/chess.js?v=1"></script>
     <script src="tools/chess-coach/stockfish.js"></script>
     <script src="tools/chess-coach/stockfish.asm.js"></script>
-    <script src="tools/chess-coach/script.js?v=7"></script>
+    <script src="tools/chess-coach/script.js?v=8"></script>
     <script src="tools/yuzbir-okey/integration.js?v=2"></script>
 </body>
 

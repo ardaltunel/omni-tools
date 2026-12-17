@@ -48,11 +48,29 @@
 .staunton-frame .tile:is(.highlight-active,.highlight-move,.highlight-capture)::after {
     box-shadow: 0 0 0 1px #fff6dc92, 0 1px 4px #200f0570;
 }
-.staunton-frame .coach-board .highlight-from {
-    box-shadow: inset 0 0 0 3px #ffdb61, inset 0 0 0 4px #6b3807, inset 0 0 15px #ffc65588;
+#coach-guide {
+    position: absolute;
+    inset: var(--inlay);
+    width: calc(100% - 2 * var(--inlay));
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px #0007);
 }
-.staunton-frame .coach-board .highlight-to {
-    box-shadow: inset 0 0 0 3px #43e1b8, inset 0 0 0 4px #075648, inset 0 0 15px #1cd4b788;
+#coach-board.dragging + #coach-guide { visibility: hidden; }
+#coach-board .highlight-from {
+    background-color: #ffc40052;
+    box-shadow: inset 0 0 0 2px #693808, inset 0 0 0 clamp(4px, .95cqw, 8px) #ffdf53;
+}
+#coach-board .highlight-to {
+    background-color: #00efa055;
+    box-shadow: inset 0 0 0 2px #05473c, inset 0 0 0 clamp(4px, .95cqw, 8px) #55ffcb;
+}
+#coach-route:not(:empty) {
+    display: block;
+    margin: 3px 0;
+    color: #fff5d7;
+    font-size: 17px;
+    font-weight: 750;
 }
 .staunton-frame .coach-board .square-55d63 img {
     display: block;
