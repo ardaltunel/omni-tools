@@ -207,10 +207,10 @@ class Shape {
     static shape(player, piece) {
         const pieces = {king: "K", queen: "Q", rook: "R", bishop: "B", knight: "N", pawn: "P"};
         const color = player === "white" ? "w" : "b";
-        const filename = `${color}${pieces[piece]}.png`;
+        const view = `${color}${pieces[piece]}`;
         return `
             <span class="chess-symbol ${player}" aria-hidden="true">
-                <img src="tools/chess-coach/img/chesspieces/wikipedia/${filename}" alt="">
+                <img src="tools/chess/staunton.svg#${view}" alt="">
             </span>
         `;
     }
