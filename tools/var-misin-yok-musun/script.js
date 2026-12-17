@@ -277,11 +277,10 @@
             return;
         }
 
-        renderCases();
-        renderMoneyBoards();
+        // Keep the grid and prize rails unchanged until the lid has opened.
         showReveal(caseId, value);
         audio.effects.reveal(value >= HIGH_VALUE);
-        await wait(duration(1480, 360));
+        await wait(duration(1820, 360));
         if (token !== animationToken || !state) return;
         hideReveal();
         locked = false;
@@ -355,7 +354,7 @@
         const token = animationToken;
         showReveal(state.ownCaseId, result.ownValue);
         elements.reveal.classList.add("is-final");
-        await wait(duration(1350, 420));
+        await wait(duration(1820, 420));
         if (token !== animationToken) return;
         hideReveal();
         completeGame({
@@ -417,7 +416,7 @@
         showReveal(result.ownCaseId, result.ownValue);
         elements.reveal.classList.add("is-final");
         audio.effects.reveal(result.ownValue >= HIGH_VALUE);
-        await wait(duration(1450, 430));
+        await wait(duration(1820, 430));
         if (token !== animationToken) return;
         hideReveal();
         completeGame({ ...result, accepted: false });
