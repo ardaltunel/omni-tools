@@ -106,49 +106,16 @@
             <g fill="${suit.color}">${corners}<g transform="translate(180 252) rotate(180)">${corners}</g>${center}</g>`;
     }
 
-    // A two-way print: the same engraved quarter is reflected around both axes.
-    function back(prefix) {
-        const ink = "#b2142a";
-        const paper = "#fffdf5";
-        const quarter = prefix + "-scroll";
-        const wheel = prefix + "-rose";
-        return `<defs>
-            <pattern id="${prefix}-lace" width="8" height="8" patternUnits="userSpaceOnUse">
-                <path d="M0 4 4 0 8 4 4 8Z" stroke="${paper}" stroke-width=".65" opacity=".58"/>
-                <circle cx="4" cy="4" r=".85" fill="${paper}"/>
-            </pattern>
-            <g id="${wheel}" stroke="${paper}" fill="${ink}">
-                <circle r="42" stroke-width="2.4"/><circle r="38.5"/>
-                <circle r="35" stroke-width="4" stroke-dasharray="1.3 2.365"/>
-                <circle r="31.5" stroke-width="1.5"/>
-                ${Array.from({length: 16}, (_, i) => `<path transform="rotate(${i * 22.5})" d="M0-30Q11-22 0-8Q-11-22 0-30ZM0-26V-15" stroke-width="1.2"/>`).join("")}
-                <circle r="15" stroke-width="2"/>
-                <path d="M0-14 3-5 10-10 5-3 14 0 5 3 10 10 3 5 0 14-3 5-10 10-5 3-14 0-5-3-10-10-3-5Z" fill="${paper}"/>
-                <circle r="3.5"/>
-            </g>
-            <g id="${quarter}" stroke="${paper}" stroke-linecap="round" stroke-linejoin="round" fill="${ink}">
-                <path d="M15 15H90V27C64 29 46 43 42 66S49 113 77 126H15Z"/>
-                <path d="M18 18H81Q45 25 38 60T68 122H18Z" stroke-width="1.4"/>
-                <path d="M23 44C11 17 48 11 44 32C41 45 24 38 29 29Q35 23 38 31M23 48Q37 48 34 60C32 69 19 65 23 57Q26 53 29 57M19 72C26 62 41 72 35 82S18 83 24 77" stroke-width="2"/>
-                <path d="M21 23Q19 34 26 37Q21 31 28 22ZM45 21Q53 25 47 32L60 21ZM20 41Q28 50 37 42Q34 56 20 41ZM19 88Q35 91 39 82Q38 95 19 88Z" fill="${paper}"/>
-                <path d="M21 118C15 94 43 87 46 105C47 117 28 121 27 109Q28 100 37 105Q41 110 35 110M20 118Q29 115 34 121M45 117Q54 116 50 109" stroke-width="2"/>
-                <path d="M90 15 77 23 90 30M90 112 73 122 90 126" fill="${paper}"/>
-                <path d="M90 19 85 23 90 26M90 117 82 121 90 123" stroke="none"/>
-            </g>
-        </defs>
-        <rect x=".8" y=".8" width="178.4" height="250.4" rx="11" fill="${paper}" stroke="#c2bbaa"/>
-        <rect x="10" y="10" width="160" height="232" rx="3" fill="${ink}"/>
-        <rect x="12.5" y="12.5" width="155" height="227" rx="2" stroke="${paper}" stroke-width="1.4" fill="url(#${prefix}-lace)"/>
-        <use href="#${quarter}"/><use href="#${quarter}" transform="translate(180 0) scale(-1 1)"/>
-        <use href="#${quarter}" transform="translate(0 252) scale(1 -1)"/><use href="#${quarter}" transform="translate(180 252) scale(-1 -1)"/>
-        <use href="#${wheel}" transform="translate(90 72)"/><use href="#${wheel}" transform="translate(90 180)"/>`;
+    function back() {
+        return `<rect x=".8" y=".8" width="178.4" height="250.4" rx="11" fill="#fffefa" stroke="#c9c4b9"/>
+            <image href="tools/pisti/rider-back.svg" x="12" y="13" width="156" height="226" preserveAspectRatio="none"/>`;
     }
 
     function svg(card, options = {}) {
         const hidden = options.faceDown === true || card?.hidden === true || card === null;
         if (!hidden) readCard(card);
         const prefix = `pisti-card-${++sequence}`;
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 252" fill="none" aria-hidden="true" focusable="false">${hidden ? back(prefix) : front(card, prefix)}</svg>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 252" fill="none" aria-hidden="true" focusable="false">${hidden ? back() : front(card, prefix)}</svg>`;
     }
 
     function create(card, options = {}) {
