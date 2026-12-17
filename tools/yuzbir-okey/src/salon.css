@@ -192,3 +192,109 @@
 .rack-origins [data-opponent="1"] { right: 0; }
 .rack-origins [data-opponent="2"] { left: 48%; top: 4%; }
 .rack-origins [data-opponent="3"] { left: 0; }
+
+/* The speaker mutes immediately. The adjacent percentage opens fine adjustment. */
+#app .game-tools { right: 2.4%; gap: .32cqw; }
+#app .game-tools .help-button { width: 6.7cqw; }
+#app .game-tools .volume-button {
+  width: 4.65cqw; font: 700 1.23cqw/1 system-ui; color: #ffe1a1;
+  font-variant-numeric: tabular-nums;
+}
+#app .game-tools .volume-button:hover { color: #2e1b0d; }
+
+/* Match dialogs to the walnut rail and warm light on the felt. */
+#app dialog {
+  --brass: #ebc688;
+  --rim: #cca56a52;
+  --cream: #fff3d7;
+  --soft: #c8cabb;
+  background: radial-gradient(ellipse at 0 0,#20483a,transparent 75%),
+              linear-gradient(145deg,#0e2c23,#091d19);
+  color: var(--cream);
+  border: 1px solid #c09858;
+  border-radius: 16px;
+  padding: 22px 25px;
+  box-shadow: 0 18px 65px #000b,inset 0 0 0 4px #0d201990,inset 0 0 0 5px #e4bd731c;
+  max-width: 95vw; max-height: 94dvh;
+  overflow: auto; overscroll-behavior: contain;
+  scrollbar-color: #ae8c57 #0b211b;
+}
+#app dialog::backdrop { background: #02130fb8; backdrop-filter: blur(3px); }
+#app dialog::before {
+  content: ""; display: block; margin: -22px -25px 14px;
+  height: 12px; background: url("./salon.webp") center 89% / 160% auto;
+  border-bottom: 1px solid #ebc688aa;
+  box-shadow: inset 0 2px 2px #ffc17c80, inset 0 -3px 4px #2c130f99,0 3px 8px #00140b77;
+}
+#app dialog .eyebrow { color: var(--brass); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
+#app dialog h2 { color: var(--cream); font: bold 26px/1.18 Georgia,serif; margin: 4px 0 10px; }
+#app dialog :is(small,.results-labels,.results-place,footer > span,header p) { color: var(--soft); }
+#app dialog :is(.settings-card,.game-results footer) { border-color: var(--rim); }
+#app dialog :is(button,select) {
+  border-radius: 8px; border: 1px solid var(--rim);
+  color: var(--cream); background: #071d18c9; box-shadow: inset 0 1px #fff1;
+}
+#app dialog button:hover { border-color: var(--brass); filter: brightness(1.1); }
+#app dialog option { background: #112d25; color: var(--cream); }
+#app dialog :is(.primary,.settings-new) {
+  padding: 10px 15px; color: #35200f; font-weight: 700;
+  background: linear-gradient(#ffe8b0,#d7a75e); border-color: #ffda95;
+  box-shadow: inset 0 1px #fff7,0 2px 5px #0003;
+}
+#app dialog :focus-visible { outline: 2px solid #ffdd9e; outline-offset: 2px; }
+#app dialog .sound-switch { border-color: #bfa98088; background: #061b15; }
+#app dialog .sound-switch:checked { background: linear-gradient(#ffdf9c,#ce984d); border-color: var(--brass); }
+#app dialog .sound-switch::before { background: #ffefd1; }
+#app dialog .sound-switch:checked::before { background: #17372b; }
+#app dialog #volume-value { font: 700 15px system-ui; color: var(--brass); font-variant-numeric: tabular-nums; }
+#app dialog #volume {
+  appearance: none; cursor: pointer; height: 30px; margin: 0; touch-action: pan-y;
+  background: linear-gradient(to right,#eac17e var(--fill),#061711 var(--fill)) center / 100% 6px no-repeat;
+  accent-color: #ffda91;
+}
+#app #volume::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  border: 1px solid #ffdd9b; background: linear-gradient(#ffefc8,#cd9444); box-shadow: 0 2px 5px #0009;
+}
+#app #volume::-moz-range-thumb { border: 1px solid #ffdd9b; background: #edc47e; border-radius: 50%; }
+#app dialog:has(.quick-volume) { width: min(380px,94vw); }
+.quick-volume .primary { margin-top: 15px; }
+#app .results-list li { background: #061c177d; border-color: #f8dc9824; }
+#app .results-list .is-you { box-shadow: inset 3px 0 var(--brass); }
+#app .results-list .is-winner { border-color: #d8ac64; background: linear-gradient(115deg,#69512880,#244632); }
+#app .results-list :is(.results-points,.results-name) { color: var(--cream); }
+#app .results-list .is-winner :is(.results-place,.results-points,.results-badge) { color: #ffdb8e; }
+#app .results-list .results-place { font-weight: bold; }
+#app .results-list .results-badge { font-weight: 600; text-align: center; }
+@media (max-width: 420px), (max-height: 560px) {
+  #app dialog { padding: 14px 16px; }
+  #app dialog::before { margin: -14px -16px 8px; height: 8px; }
+  #app dialog h2 { font-size: 21px; margin: 0 0 4px; }
+  #app .settings-card { padding: 7px 0; }
+  #app .settings-layout select { width: 55%; }
+  #app .results-list li { min-height: 41px; gap: 5px; padding: 6px 8px; }
+  #app .results-list .results-name { font-size: 12px; }
+  #app .results-list .results-points { font-size: 16px; }
+  #app .results-list .results-badge { font-size: 10px; }
+  #app .game-results footer { margin-top: 10px; padding-top: 10px; }
+}
+@media (max-height: 470px) and (min-width: 500px) {
+  #app dialog:has(.settings-layout:not(.quick-volume)) { width: min(640px,96vw); }
+  #app .settings-layout:not(.quick-volume) {
+    grid-template-columns: 1fr 1fr; column-gap: 18px;
+  }
+  #app .settings-layout:not(.quick-volume) [aria-labelledby="audio-title"] {
+    grid-column: 2; grid-row: 1 / 3;
+  }
+  #app .settings-layout:not(.quick-volume) .settings-card { padding: 5px 0; }
+  #app .settings-layout:not(.quick-volume) .settings-row { min-height: 36px; }
+  #app .settings-layout select { width: 66%; padding: 5px; min-height: 34px; font-size: 12px; }
+  #app .settings-actions { padding-top: 7px; }
+  #app dialog .modal-head { margin-bottom: 0; }
+  #app dialog .modal-head + h2 { margin-top: -25px; margin-bottom: 6px; }
+  #app dialog .modal-head .eyebrow { visibility: hidden; }
+  #app .game-results header p { margin-bottom: 6px; }
+  #app .game-results .results-list { gap: 4px; }
+  #app .game-results .results-list li { min-height: 34px; padding: 3px 8px; }
+  #app .game-results footer { padding-top: 6px; margin-top: 6px; }
+}

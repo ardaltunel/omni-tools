@@ -86,7 +86,28 @@ let turnCheckpoint: Game | null = savedCheckpoint;
 let turnRemaining = savedRemaining;
 let lastTimerTick = Date.now();
 let dragActive = false;
-let volume = Number(preference("okey-volume") ?? 0.65);
+const savedVolume = Number(preference("okey-volume") ?? 0.65);
+let volume = savedVolume > 0 && savedVolume <= 1 ? savedVolume : 0.65;
+if (savedVolume === 0) sound = false;
+
+function setSound(enabled: boolean) {
+  sound = enabled;
+  preference("sedir-sound", sound ? "on" : "off");
+  preference("okey-volume", String(volume));
+  const toggle = app.querySelector<HTMLInputElement>("#sound");
+  const slider = app.querySelector<HTMLInputElement>("#volume");
+  const value = sound ? Math.round(volume * 100) : 0;
+  if (toggle) toggle.checked = sound;
+  if (slider) {
+    slider.value = String(value);
+    slider.style.setProperty("--fill", value + "%");
+    slider.setAttribute("aria-valuetext", "%" + value);
+  }
+  const output = app.querySelector("output#volume-value");
+  if (output) output.textContent = "%" + value;
+  const quick = app.querySelector(".volume-button");
+  if (quick) quick.textContent = "%" + value;
+}
 const motionOrigins = new Map<string, DOMRect>();
 const faceUpOkeys = new Set<number>();
 let suppressClickUntil = 0;
@@ -268,7 +289,7 @@ function render() {
     `<div class="discard-pile ${cls}">${g.discards[k].length ? tile(g.discards[k].at(-1)!, true) : '<span class="empty-slot"></span>'}</div>`;
   app.innerHTML = `<main class="game-stage ${unassisted ? "unassisted" : ""} ${can ? "your-turn" : ""}" aria-label="Okey 101 oyun masası">
     <div class="turn-clock" aria-label="Hamle süresi"><span>◷</span><div><i style="width:${turnRemaining / 300}%"></i></div></div>
-    <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help">KURALLAR</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
+    <nav class="game-tools" aria-label="Masa kontrolleri"><button class="help-button" data-action="help">KURALLAR</button><button class="sound-toggle ${sound ? "is-on" : "is-off"}" data-action="sound" aria-label="${sound ? "Sesi kapat" : "Sesi aç"}" aria-pressed="${sound}" title="${sound ? "Ses açık" : "Ses kapalı"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>${sound ? '<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 5 6m0-6-5 6"/>'}</svg></button><button class="volume-button" data-action="volume" aria-label="Ses düzeyi, %${sound ? Math.round(volume * 100) : 0}" aria-haspopup="dialog" title="Ses düzeyini ayarla">%${sound ? Math.round(volume * 100) : 0}</button><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
     <div class="rack-origins" aria-hidden="true"><i data-opponent="1"></i><i data-opponent="2"></i><i data-opponent="3"></i></div>
     <div class="felt-mark" aria-hidden="true"><strong>101</strong><span>OKEY</span></div>
     <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : ["", "Sıra sağda", "Sıra karşıda", "Sıra solda"][g.turn]}</div>
@@ -318,6 +339,15 @@ function escapeText(s: string) {
       ]!,
   );
 }
+function audioControls() {
+  const percent = sound ? Math.round(volume * 100) : 0;
+  return `<section class="settings-card" aria-labelledby="audio-title"><h3 id="audio-title">Ses</h3>
+            <label class="settings-row" for="sound"><span>Oyun sesleri<small>Taş ve sıra bildirimleri</small></span><input id="sound" class="sound-switch" role="switch" type="checkbox" ${sound ? "checked" : ""}/></label>
+            <div class="volume-heading"><label for="volume">Ses düzeyi</label><output id="volume-value" for="volume">%${percent}</output></div>
+            <input id="volume" type="range" aria-label="Ses düzeyi" min="0" max="100" step="1" value="${percent}" aria-valuetext="%${percent}" style="--fill:${percent}%"/>
+          </section>`;
+}
+
 function modalContent() {
   if (g.over) {
     const standings = g.players.map((p, k) => ({ ...p, k })).sort((a, b) => a.score - b.score);
@@ -328,7 +358,7 @@ function modalContent() {
     }).join("")}</ol><footer><span>${g.round} / ${g.rounds} el tamamlandı</span><button class="primary" data-action="next">${g.round < g.rounds ? "Sonraki el" : "Yeni oyun başlat"}</button></footer></div>`;
   }
   const title =
-    modal === "help"
+    modal === "volume" ? "Ses ayarları" : modal === "help"
       ? "Masaya hoş geldiniz"
       : modal === "settings"
         ? "Oyun ayarları"
@@ -340,15 +370,13 @@ function modalContent() {
               ? "El tamamlandı"
               : "";
   return `<div class="modal-head"><span class="eyebrow">OKEY 101</span>${!g.over ? '<button data-action="close" class="icon-btn" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' : ""}</div><h2 id="dialog-title">${title}</h2>${
-    modal === "help"
+    modal === "volume"
+      ? `<div class="settings-layout quick-volume">${audioControls()}<button class="primary" data-action="close">Tamam</button></div>`
+      : modal === "help"
       ? `<div class="rules"><p><b>1. Taş çek, taş at.</b> Başlayan oyuncu 22, diğerleri 21 taş alır. İlk oyuncu çekmeden atar. Sonraki turlarda ortadan ya da soldan bir taş çekilir, bir taş atılır.</p><p><b>2. En az 101 ile aç.</b> Aynı renkte en az üç ardışık sayı veya aynı sayının farklı renklerinden üç/dört taş bir perdir. 12–13–1 geçersizdir. Beş aynı renk ve sayılı çiftle de açabilirsiniz. Seri ve çift açma aynı elde karıştırılmaz.</p><p><b>3. Perlerini hazırla.</b> “Seri diz” ile taşlarınızı düzenleyin ve seçim yapmadan “Seri aç”a basın. Açılabilir perler birlikte değerlendirilir. Tek bir per açmak için taşlarını seçip “Seri aç”ı kullanın. “Çift aç” otomatik çiftleri değerlendirir.</p><p><b>4. Okey ve işleme.</b> Göstergenin bir üstü okeydir; her taş yerine geçer. Sahte okey o sayının kendi taşıdır. Açtıktan sonra bir taş seçip masadaki pere dokunun; aynı pere tur başına en fazla iki taş eklenir. Okeyin temsil ettiği gerçek taşı seçip pere dokunarak okeyi geri alabilirsiniz. İki farklı renk ve okeyden oluşan üçlü sette eksik iki rengi birlikte vermelisiniz. Açık çiftlere iki aynı taşı seçerek yeni çift işleyebilirsiniz. Son taşı atmak için saklayın. Perin altındaki noktadan veya sağ tuşla sürükleyerek grubu birlikte taşıyın. Dolu yuvaya bırakılan taş komşularını kaydırır. Geri toplanan taşlar aynı turda yeniden açılırsa ceza verilmez. Bu taşlar yeniden açılmadan sıra bitirilirse +101 ceza uygulanır.</p><p><b>5. Soldan alma.</b> Kapalıysanız aldığınız taşı aynı tur açılışınızda kullanmalısınız. Açıkken aldığınız taşı geri atamazsınız. Kapalıyken açamıyorsanız “Soldan almayı geri al” ile taşı iade edebilirsiniz.</p><p><b>6. Puanlama.</b> Açmayan 202; açan elinde kalan sayıların toplamı kadar ceza alır. Elde okey 101, çift açanın kalan toplamı iki kattır. Biten −101 alır; okeyle veya elden bitiş puanları ikiye katlar. İşler taş/okey atmanın cezası +101’dir. Oyun ayarlarda seçilen el sayısı kadar sürer; puanlar birikir. El sonunda en düşük puan kazanır. Yeni oyun sıfır puanla başlar.</p><p>Katlamalı modda seri puanı veya çift sayısı önceki açılıştan yüksek olmalıdır. Yardımsız modda otomatik dizme ve işleme yardımları kapalıdır. Mod ve el sayısı yeni oyunda uygulanır. Geçersiz açma engellenir; hatalı denemeden ceza verilmez. İnternet oyuncuları yerine üç yerel botla oynarsınız.</p></div>`
       : modal === "settings"
         ? `<div class="settings-layout"><section class="settings-card"><h3>Oyun yardımı</h3><label class="settings-row" for="unassisted"><span>Yardımsız oyun<small>Otomatik yardımlar kapalı.</small></span><input id="unassisted" class="sound-switch" role="switch" type="checkbox" ${nextUnassisted ? "checked" : ""}/></label></section>
-          <section class="settings-card" aria-labelledby="audio-title"><h3 id="audio-title">Ses</h3>
-            <label class="settings-row" for="sound"><span>Oyun sesleri<small>Taş ve sıra bildirimleri</small></span><input id="sound" class="sound-switch" role="switch" type="checkbox" ${sound ? "checked" : ""}/></label>
-            <div class="volume-heading"><label for="volume">Ses düzeyi</label><output id="volume-value" for="volume">%${Math.round(volume * 100)}</output></div>
-            <input id="volume" type="range" aria-label="Ses düzeyi" min="0" max="1" step="0.05" value="${volume}" ${sound ? "" : "disabled"}/>
-          </section>
+          ${audioControls()}
           <section class="settings-card"><h3>Açma kuralı</h3><label class="settings-row" for="escalating"><span>Katlamalı oyun<small>Önceki açılışı geçmek gerekir.</small></span><input id="escalating" class="sound-switch" role="switch" type="checkbox" ${nextEscalating ? "checked" : ""}/></label></section><section class="settings-card" aria-labelledby="tempo-title"><h3 id="tempo-title">Oyun hızı</h3><label for="speed">Bot hızı</label><select id="speed"><option value="700" ${speed === 700 ? "selected" : ""}>Hızlı · 0,7 saniye</option><option value="1400" ${speed === 1400 ? "selected" : ""}>Normal · 1,4 saniye</option><option value="3700" ${speed === 3700 ? "selected" : ""}>Yavaş · 3,7 saniye</option></select></section>
           <section class="settings-card"><h3>El sayısı</h3><label for="rounds">El sayısı</label><select id="rounds">${roundOptions.map(count => `<option value="${count}" ${nextRounds === count ? "selected" : ""}>${count} el</option>`).join("")}</select></section><section class="settings-actions" aria-label="Oyun işlemleri"><div><small>Mod ve el sayısı yeni oyunda uygulanır.</small></div><button data-action="new" class="settings-new">Yeni oyun başlat</button></section>
         </div>`
@@ -434,22 +462,21 @@ function bind() {
   if (escalating) escalating.onchange = () => { nextEscalating = escalating.checked; preference("okey-escalating", nextEscalating ? "on" : "off"); render(); };
   const assistance = app.querySelector<HTMLInputElement>("#unassisted");
   if (assistance) assistance.onchange = () => { save(); nextUnassisted = assistance.checked; preference("okey-unassisted", nextUnassisted ? "on" : "off"); render(); };
-  const e = app.querySelector<HTMLInputElement>("#sound");
-  e &&
-    (e.onchange = () => {
-      ((sound = e.checked), preference("sedir-sound", sound ? "on" : "off"));
-      const a = app.querySelector<HTMLInputElement>("#volume");
-      a && (a.disabled = !sound);
-    });
-  const t = app.querySelector<HTMLInputElement>("#volume");
-  t &&
-    (t.oninput = () => {
-      volume = Number(t.value);
-      const a = app.querySelector<HTMLElement>("#volume-value");
-      (a && (a.textContent = `%${Math.round(volume * 100)}`),
-        preference("okey-volume", String(volume)),
-        beep("drop"));
-    });
+  const toggle = app.querySelector<HTMLInputElement>("#sound");
+  if (toggle) toggle.onchange = () => {
+    setSound(toggle.checked);
+    if (sound) beep("drop");
+  };
+  const slider = app.querySelector<HTMLInputElement>("#volume");
+  if (slider) {
+    slider.oninput = () => {
+      const value = slider.valueAsNumber;
+      // Muting at zero keeps the last audible level for the speaker button.
+      if (value > 0) volume = value / 100;
+      setSound(value > 0);
+    };
+    slider.onchange = () => beep("drop");
+  }
   const r = app.querySelector<HTMLSelectElement>("#speed");
   r &&
     (r.onchange = () => {
@@ -458,7 +485,7 @@ function bind() {
 }
 function action(e: string) {
   if (unassisted && ["sort", "pairsort", "process-all"].includes(e)) return;
-  if (["help", "settings", "chat"].includes(e)) {
+  if (["help", "settings", "chat", "volume"].includes(e)) {
     ((modal = e), clearTimeout(timer), render());
     return;
   }
@@ -467,9 +494,9 @@ function action(e: string) {
     return;
   }
   if (e === "sound") {
-    ((sound = !sound), preference("sedir-sound", sound ? "on" : "off"));
-    const t = app.querySelector<HTMLInputElement>("#volume");
-    (t && (t.disabled = !sound), render());
+    setSound(!sound);
+    render();
+    if (sound) beep("drop");
     return;
   }
   if (e === "new" || e === "confirm-new" || e === "next") {
