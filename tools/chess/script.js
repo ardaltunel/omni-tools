@@ -1225,10 +1225,10 @@ class View {
 }
 
 class ChessController {
-    constructor(game, view) {
+    constructor(game, view, level = "normal") {
         this.game = game;
         this.view = view;
-        this.level = "normal";
+        this.botTimer = null;
         this.moveCount = 0;
         this.status = document.getElementById("chess-status");
         this.turn = document.getElementById("chess-turn");
@@ -1236,21 +1236,19 @@ class ChessController {
         this.levelText = document.getElementById("chess-level-text");
         this.botText = document.getElementById("chess-bot-text");
         this.levelButtons = Array.from(document.querySelectorAll(".chess-level"));
-        this.newButton = document.getElementById("chess-new");
-
         this.view.onMove = this.afterMove.bind(this);
-        this.levelButtons.forEach((button) => {
-            button.addEventListener("click", () => this.setLevel(button.dataset.level || "normal"));
-        });
-        this.newButton === null || this.newButton === void 0 ? void 0 : this.newButton.addEventListener("click", () => window.initChessTool());
-        this.setLevel(this.level);
+        this.setLevel(level);
         this.updateStatus();
     }
 
     setLevel(level) {
         this.level = level;
         const labels = {easy: "Kolay", normal: "Normal", hard: "Zor"};
-        this.levelButtons.forEach((button) => button.classList.toggle("active", button.dataset.level === level));
+        this.levelButtons.forEach((button) => {
+            const selected = button.dataset.level === level;
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-pressed", String(selected));
+        });
         if (this.levelText) {
             this.levelText.textContent = labels[level] || "Normal";
         }
@@ -1282,7 +1280,7 @@ class ChessController {
     scheduleBotMove() {
         this.view.locked = true;
         this.updateStatus("Bot hamle düşünüyor.");
-        window.setTimeout(() => {
+        this.botTimer = window.setTimeout(() => {
             const action = this.game.pickAiAction(this.level);
             this.view.playAiAction(action);
             this.view.locked = false;
@@ -1296,10 +1294,18 @@ window.initChessTool = function initChessTool() {
     if (!boardElement) {
         return;
     }
+    const previous = window.chessTool;
+    if (previous) window.clearTimeout(previous.botTimer);
     boardElement.innerHTML = "";
     const game = new Game(Utils.getInitialPieces(), Utils.getInitialPiecePositions(), "WHITE");
     const view = new View(boardElement, game, "WHITE");
-    window.chessTool = new ChessController(game, view);
+    window.chessTool = new ChessController(game, view, previous?.level);
 };
 
-window.addEventListener("DOMContentLoaded", window.initChessTool);
+window.addEventListener("DOMContentLoaded", () => {
+    window.initChessTool();
+    document.querySelectorAll(".chess-level").forEach((button) => {
+        button.addEventListener("click", () => window.chessTool.setLevel(button.dataset.level));
+    });
+    document.getElementById("chess-new")?.addEventListener("click", window.initChessTool);
+});

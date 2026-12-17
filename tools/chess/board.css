@@ -159,6 +159,8 @@
     box-shadow: inset 0 1px #ffffff20, 0 3px 0 #011914, 0 5px 8px #00181270;
     transition: filter .15s, transform .15s;
 }
+#chess-level-text { color: #fff4d6; }
+.chess-level[aria-pressed="true"]::before { content: "✓"; margin-right: .35em; }
 .table-controls :is(button.brass, .chess-level.active) {
     color: #321e0b;
     background: linear-gradient(#ffebbe, #deb06a 85%, #cea061);
