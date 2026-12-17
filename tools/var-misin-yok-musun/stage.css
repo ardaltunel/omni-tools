@@ -97,7 +97,12 @@
     margin:0;
     transform:none;
     animation:none;
-    perspective:1100px;
+    /* The stage shadow must never enter the case's 3D rendering context. */
+    transform-style:flat;
+    isolation:isolate;
+    perspective:none;
+    --turn-time:5.8s;
+    --glide:cubic-bezier(.42,0,.58,1);
 }
 .deal-landing-logo,.deal-case,.deal-owned-case,.vault-final,#deal-reveal {container-type:inline-size;}
 /* Case coordinates use the front rim as z=0. Chrome panels extend back to the rear shell. */
@@ -186,17 +191,67 @@
 :is(.deal-landing-logo,.deal-owned-case,.is-owned) .vault-lid::before {
     background:linear-gradient(128deg,#fff6,transparent 35%,#4e240055 75%,#ffe8aa66),repeating-linear-gradient(90deg,#9b5c16,#ecc06f 1.4cqw,#db9d45 3cqw,#ffedb7 4cqw);
 }
-.deal-landing-logo .vault-body {animation:vault-turn 8s ease-in-out infinite alternate;}
-.deal-landing-logo .vault-lid::after {animation:vault-shine 6s ease-in-out infinite;}
+/* Only the metal assembly rotates. Keep its feet on the podium. */
 .deal-landing-logo::before {
-    position:absolute;content:"";inset:91% -13% -11%;
-    background:radial-gradient(ellipse,#000 20%,transparent 70%);filter:blur(3px);
+    content:"";
+    position:absolute;
+    inset:94% -12% -9%;
+    background:radial-gradient(ellipse,#000e 12%,#0008 44%,transparent 72%);
+    animation:vault-contact var(--turn-time) var(--glide) infinite alternate;
+}
+.deal-landing-logo .vault-body {
+    transform-origin:50% 100% -7cqw;
+    transform:perspective(460cqw) rotateX(-5deg) rotateY(-9deg);
+    animation:vault-turn var(--turn-time) var(--glide) infinite alternate;
+}
+.deal-landing-logo .vault-rear {box-shadow:none;}
+.deal-landing-logo :is(.vault-left,.vault-right) {
+    background:linear-gradient(90deg,#7c4714,#ffdda1 24%,#ad7133 43%,#3b1c08 47% 52%,#f7c474 56%,#734016 80%,#ffe6aa);
+}
+.deal-landing-logo .vault-top {
+    background:linear-gradient(#fff6d4,#b07128 40%,#381e09 48%,#ffdf97 58%,#a36b23);
+}
+.deal-landing-logo .vault-grip {
+    border-color:#151825;
+    box-shadow:inset 0 1px 2px #000,inset 0 3px 3px #667086,0 -1px #ffe6b0,0 2px 3px #0009;
+}
+.deal-landing-logo .vault-lid {
+    transform-style:flat;
+    box-shadow:inset 0 1px 1px #fff9d4,inset 0 -2px 2px #643404,inset 0 0 0 1px #ffeabd;
+}
+.deal-landing-logo .vault-number {
+    border: .55cqw solid #d4a564;
+    color:#fff5db;
+    text-shadow:0 1px #fff,0 2px #c99450,0 4px 6px #000;
+    box-shadow:0 1px 1px #fff4c9,0 -1px 2px #451d07,inset 0 2px 6px #0009;
+}
+.deal-landing-logo .vault-lock::before {
+    content:"";
+    position:absolute;
+    inset:18% 12% 28%;
+    border-radius:12%;
+    background:linear-gradient(#414757,#e5e6e9 12%,#8c96a8 65%,#eef3ff);
+    box-shadow:0 1px 2px #03061c;
+}
+.deal-landing-logo .vault-lid::after {
+    background:linear-gradient(113deg,transparent 33%,#fff5ca0a 41%,#fff6d140 48%,#fff9e610 52%,transparent 63%) 87% 0/320% 100%;
+    animation:vault-shine var(--turn-time) var(--glide) infinite alternate;
 }
 @keyframes vault-turn {
-    from {transform:rotateX(-7deg) rotateY(-18deg);}
-    to {transform:rotateX(-7deg) rotateY(18deg);}
+    from {transform:perspective(460cqw) rotateX(-5deg) rotateY(-12deg);}
+    to {transform:perspective(460cqw) rotateX(-5deg) rotateY(12deg);}
 }
-@keyframes vault-shine {0%,42% {background-position:120% 0;} 85%,100% {background-position:-20% 0;}}
+@keyframes vault-contact {
+    from {transform:translateX(-1.5%) rotate(-1deg);}
+    to {transform:translateX(1.5%) rotate(1deg);}
+}
+@keyframes vault-shine {
+    from {background-position:87% 0;}
+    to {background-position:13% 0;}
+}
+@media(prefers-reduced-motion:reduce) {
+    #deal-home-screen .deal-landing-logo::before {animation:none;}
+}
 
 /* Prize rails and case platform */
 #deal-game-screen {
