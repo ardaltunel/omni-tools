@@ -78,7 +78,7 @@
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
     <link rel="stylesheet" href="tools/nebuu/style.css?v=14">
     <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=10">
-    <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=59">
+    <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=60">
     <link rel="stylesheet" href="tools/shared/game-wallet.css?v=1">
     <link rel="stylesheet" href="tools/block-blast/style.css?v=1">
     <link rel="stylesheet" href="tools/roulette/style.css?v=7">
@@ -1154,9 +1154,27 @@
                     <header class="blackjack-header">
                         <div class="blackjack-heading">
                             <h2 id="blackjack-title">Blackjack</h2>
-                            <p>Altı destelik shoe ile klasik 21 masası.</p>
+                            <p>6 DESTE · 3:2</p>
                         </div>
-                        <div class="blackjack-header-actions">
+                        <div class="blackjack-bankroll" aria-label="Sanal kredi bilgisi">
+                            <div class="blackjack-bankroll-item">
+                                <span>ORTAK BAKİYE</span>
+                                <strong id="blackjack-balance">10.000</strong>
+                            </div>
+                            <div class="blackjack-bankroll-divider" aria-hidden="true"></div>
+                            <div class="blackjack-bankroll-item">
+                                <span>YER BAHİSİ</span>
+                                <strong id="blackjack-current-bet">0</strong>
+                            </div>
+                            <div class="blackjack-bankroll-divider" aria-hidden="true"></div>
+                            <div class="blackjack-bankroll-item">
+                                <span>TOPLAM BAHİS</span>
+                                <strong id="blackjack-total-bet">0</strong>
+                            </div>
+                            <span id="blackjack-balance-delta" class="blackjack-balance-delta" aria-live="polite" aria-atomic="true" hidden></span>
+                        </div>
+                    <div class="blackjack-header-actions">
+                        <button class="blackjack-icon-button" id="blackjack-focus" type="button" aria-label="Masayı büyüt" title="Masayı büyüt" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
                             <div class="blackjack-volume-control">
                             <button id="blackjack-sound" class="blackjack-icon-button" type="button"
                                 aria-label="Oyun seslerini kapat" aria-pressed="true" title="Ses">
@@ -1171,29 +1189,9 @@
                         <div class="blackjack-table-rim">
                             <div class="blackjack-table" aria-label="Blackjack masası">
                                 <div class="blackjack-felt">
-                                    <div class="blackjack-table-grain" aria-hidden="true"></div>
-                                    <div class="blackjack-table-top">
-                                        <div class="blackjack-bankroll" aria-label="Sanal kredi bilgisi">
-                                            <div class="blackjack-bankroll-item">
-                                                <span>ORTAK BAKİYE</span>
-                                                <strong id="blackjack-balance">10.000</strong>
-                                            </div>
-                                            <div class="blackjack-bankroll-divider" aria-hidden="true"></div>
-                                            <div class="blackjack-bankroll-item">
-                                                <span>YER BAHİSİ</span>
-                                                <strong id="blackjack-current-bet">0</strong>
-                                            </div>
-                                            <div class="blackjack-bankroll-divider" aria-hidden="true"></div>
-                                            <div class="blackjack-bankroll-item">
-                                                <span>TOPLAM BAHİS</span>
-                                                <strong id="blackjack-total-bet">0</strong>
-                                            </div>
-                                            <span id="blackjack-balance-delta" class="blackjack-balance-delta" aria-live="polite" aria-atomic="true" hidden></span>
-                                        </div>
-                                        <div id="blackjack-shoe" class="blackjack-shoe" aria-label="Altı destelik kart shoe'u" title="6 deste shoe">
-                                            <img class="blackjack-shoe-machine" src="tools/blackjack/shoe.svg?v=2" alt="" draggable="false">
-                                        </div>
-                                    </div>
+                                    <div class="blackjack-discard" aria-hidden="true"></div>
+                                    <div class="blackjack-rack" aria-hidden="true"></div>
+                                    <div id="blackjack-shoe" class="blackjack-shoe" aria-label="Altı destelik kart dağıtıcı"></div>
 
                                     <section class="blackjack-hand-area blackjack-dealer-area" aria-labelledby="blackjack-dealer-title">
                                         <div class="blackjack-hand-heading">
@@ -1203,21 +1201,25 @@
                                         <div id="blackjack-dealer-cards" class="blackjack-card-row blackjack-dealer-cards" aria-live="polite"></div>
                                     </section>
 
-                                    <p class="blackjack-table-rules">
-                                        <span>Blackjack 3:2 öder</span>
-                                        <span>Krupiye 17 ve üstünde durur</span>
-                                    </p>
+                                    <svg class="blackjack-print" viewBox="0 0 1000 500" preserveAspectRatio="none" role="img" aria-label="Blackjack 3:2 öder. Krupiye 17 ve üstünde durur. Sigorta 2:1 öder.">
+                            <defs>
+                                <path id="bj-title-curve" d="M150 124 Q500 270 850 124"/>
+                                <path id="bj-rule-curve" d="M150 151 Q500 297 850 151"/>
+                                <path id="bj-insurance-curve" d="M90 185 Q500 352 910 185"/>
+                            </defs>
+                            <g fill="none" stroke="currentColor">
+                                <path d="M72 151 Q500 331 928 151 M72 189 Q500 369 928 189" stroke-width="2"/>
+                                <path d="M72 157 Q500 337 928 157 M72 183 Q500 363 928 183"/>
+                            </g>
+                            <g text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-weight="bold">
+                                <text font-size="38" letter-spacing="3"><textPath href="#bj-title-curve" startOffset="50%">BLACKJACK</textPath></text>
+                                <text font-size="15" letter-spacing="2"><textPath href="#bj-rule-curve" startOffset="50%">♦  3:2 ÖDER  ♦</textPath></text>
+                                <text font-size="17" letter-spacing="4"><textPath href="#bj-insurance-curve" startOffset="50%">♠   SİGORTA  2:1  ÖDER   ♠</textPath></text>
+                                <text x="500" y="307" font-size="11" letter-spacing="1.5">KRUPİYE 17 VE ÜSTÜNDE DURUR</text>
+                            </g>
+                        </svg>
 
-                                    <div id="blackjack-insurance" class="blackjack-insurance" aria-live="polite" hidden>
-                                        <div>
-                                            <strong>Sigorta</strong>
-                                            <span id="blackjack-insurance-note">Krupiyenin açık kartı as. Sigorta bahsi 2:1 öder.</span>
-                                        </div>
-                                        <div class="blackjack-insurance-actions">
-                                            <button id="blackjack-insurance-take" type="button">Sigorta Al</button>
-                                            <button id="blackjack-insurance-decline" type="button">Devam Et</button>
-                                        </div>
-                                    </div>
+
 
                                     <section class="blackjack-hand-area blackjack-player-area" aria-labelledby="blackjack-player-title">
                                         <div class="blackjack-seat-picker">
@@ -1229,14 +1231,15 @@
                                             <strong id="blackjack-player-total">Toplam: —</strong>
                                         </div>
                                         <div id="blackjack-player-hands" class="blackjack-player-hands" aria-live="polite"></div>
-                                        <div id="blackjack-status" class="blackjack-status" role="status" aria-live="polite">
-                                            <strong>Hazır</strong>
-                                            <span>Bahsini yerleştir ve dağıt.</span>
-                                        </div>
+
                                     </section>
                                 </div>
 
                                 <div class="blackjack-bottom-grid" aria-label="Masa kontrolleri">
+                        <div id="blackjack-status" class="blackjack-status" role="status" aria-live="polite">
+                            <strong>Hazır</strong>
+                            <span>Bahsini yerleştir ve dağıt.</span>
+                        </div>
                         <section class="blackjack-betting-panel" aria-labelledby="blackjack-betting-title">
                             <div class="blackjack-control-heading">
                                 <div>
@@ -1261,6 +1264,16 @@
                             </div>
                         </section>
 
+                        <div id="blackjack-insurance" class="blackjack-insurance" aria-live="polite" hidden>
+                            <div>
+                                <strong>Sigorta</strong>
+                                <span id="blackjack-insurance-note">Krupiyenin açık kartı as. Sigorta bahsi 2:1 öder.</span>
+                            </div>
+                            <div class="blackjack-insurance-actions">
+                                <button id="blackjack-insurance-take" type="button">Sigorta Al</button>
+                                <button id="blackjack-insurance-decline" type="button">Devam Et</button>
+                            </div>
+                        </div>
                         <section class="blackjack-actions-panel" aria-label="Oyun hamleleri">
                             <div class="blackjack-control-heading">
                                 <div>
@@ -6101,10 +6114,10 @@ Disallow:</code></pre>
     <script src="tools/shared/game-wallet.js?v=1"></script>
     <script src="tools/shared/game-wallet-controls.js?v=1"></script>
     <script src="tools/blackjack/engine.js?v=8"></script>
-    <script src="tools/blackjack/cards.js?v=1"></script>
-    <script src="tools/blackjack/effects.js?v=1"></script>
+    <script src="tools/blackjack/cards.js?v=2"></script>
+    <script src="tools/blackjack/effects.js?v=2"></script>
     <script src="tools/blackjack/audio.js?v=1"></script>
-    <script src="tools/blackjack/app.js?v=30"></script>
+    <script src="tools/blackjack/app.js?v=31"></script>
     <script src="tools/block-blast/core.js?v=1"></script>
     <script src="tools/block-blast/app.js?v=1"></script>
     <script src="tools/roulette/core.js?v=1"></script>

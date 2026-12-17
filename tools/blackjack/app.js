@@ -88,6 +88,7 @@
     const MINIMUM_BET = 10 * engine.MONEY_SCALE;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const elements = {
+        rack: app.querySelector(".blackjack-rack"),
         balance: document.getElementById("blackjack-balance"),
         balanceDelta: document.getElementById("blackjack-balance-delta"),
         currentBet: document.getElementById("blackjack-current-bet"),
@@ -136,7 +137,8 @@
     volumeControl.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && volumeControl.contains(document.activeElement)) document.activeElement.blur(); });
     let busy = false;
     let actionGeneration = 0;
-    let selectedSpot = Math.max(0, game.spotBets.findIndex(Boolean));
+    const firstBet = game.spotBets.findIndex(Boolean);
+    let selectedSpot = firstBet < 0 ? Math.floor(engine.MAX_SPOTS / 2) : firstBet;
     let view = createViewState();
     let balanceDeltaTimer = 0;
     let resumeTimer = 0;
@@ -306,7 +308,7 @@
         playSound("deal");
         elements.shoe.classList.add("is-dealing");
         try {
-            await effects.flyCard(node, shoeOrigin(), target, { flip: !hidden, duration: 300 });
+            await effects.flyCard(node, shoeOrigin(), target, { flip: !hidden, duration: 370 });
         } catch {
             // Card outcomes are already saved. Fall back to the settled card
             // when animation support fails, without replaying a game action.
@@ -518,6 +520,17 @@
             row.scrollLeft = newCard || previous?.revealNewest ? row.scrollWidth : (previous?.left || 0);
         });
 
+        // On narrow tables keep the current hand in sight without scrolling the page.
+        const strip = elements.playerHands;
+        const current = strip.querySelector(".blackjack-player-hand.is-active");
+        if (current && strip.scrollWidth > strip.clientWidth) {
+            const hand = current.getBoundingClientRect();
+            const bounds = strip.getBoundingClientRect();
+            if (hand.left < bounds.left || hand.right > bounds.right) {
+                strip.scrollLeft += hand.left - bounds.left - (bounds.width - hand.width) / 2;
+            }
+        }
+
         const handCount = game.playerHands.length;
         if (activeHand) elements.playerTotal.textContent = `Sıra: ${activeHand.spotIndex + 1}. yer`;
         else elements.playerTotal.textContent = handCount ? `${handCount} el` : "—";
@@ -700,7 +713,8 @@
     async function animateStake(units, spot, token = actionGeneration) {
         const node = visualChip(units / engine.MONEY_SCALE);
         const source = elements.chips.find((chip) => chip.dataset.blackjackChip === node.dataset.blackjackChip) || elements.chips[0];
-        await effects.flyChip(node, source.getBoundingClientRect(), chipRect(seats[spot].bet.getBoundingClientRect()), { hide: false, duration: 240 });
+        const origin = source.getBoundingClientRect();
+        await effects.flyChip(node, origin.width ? origin : chipRect(elements.balance.getBoundingClientRect()), chipRect(seats[spot].bet.getBoundingClientRect()), { hide: false, duration: 240 });
         if (token === actionGeneration) playSound("chip");
         return token === actionGeneration;
     }
@@ -711,16 +725,18 @@
             const node = visualChip((result.payout || result.handBet || 10 * engine.MONEY_SCALE) / engine.MONEY_SCALE);
             const spot = chipRect(seats[result.spotIndex].bet.getBoundingClientRect());
             const tray = elements.chips.find((chip) => chip.dataset.blackjackChip === node.dataset.blackjackChip) || elements.chips[0];
+            const rack = chipRect((elements.rack || elements.shoe).getBoundingClientRect());
             if (!result.payout) {
                 playSound("collect");
-                await effects.flyChip(node, spot, chipRect(elements.shoe.getBoundingClientRect()), { hide: false, fade: true, duration: 290 });
+                await effects.flyChip(node, spot, rack, { hide: false, fade: true, duration: 290 });
             } else {
                 if (result.outcome !== "push") {
                     playSound("pay");
-                    await effects.flyChip(node, chipRect(elements.shoe.getBoundingClientRect()), spot, { hide: false, duration: 220 });
+                    await effects.flyChip(node, rack, spot, { hide: false, duration: 220 });
                 } else playSound("push");
                 if (token !== actionGeneration) return;
-                await effects.flyChip(node, spot, chipRect(tray.getBoundingClientRect(), 40), { hide: false, duration: 280 });
+                const destination = tray.getBoundingClientRect();
+                await effects.flyChip(node, spot, chipRect(destination.width ? destination : elements.balance.getBoundingClientRect(), 40), { hide: false, duration: 280 });
             }
             if (token !== actionGeneration) return;
             if (!results.slice(results.indexOf(result) + 1).some((next) => next.spotIndex === result.spotIndex)) {
@@ -878,12 +894,14 @@
         render();
         if (accept) {
             const chip = visualChip(amount / engine.MONEY_SCALE);
+            const rack = chipRect(elements.rack.getBoundingClientRect());
+            const balance = chipRect(elements.balance.getBoundingClientRect());
             playSound('chip');
-            await effects.flyChip(chip, elements.chips[0].getBoundingClientRect(), chipRect(elements.shoe.getBoundingClientRect()), { hide: false, duration: 220 });
+            await effects.flyChip(chip, balance, rack, { hide: false, duration: 220 });
             if (token !== actionGeneration) return;
             if (decision.insuranceWon) {
                 playSound('pay');
-                await effects.flyChip(chip, chipRect(elements.shoe.getBoundingClientRect()), chipRect(elements.chips[0].getBoundingClientRect()), { hide: false, duration: 240 });
+                await effects.flyChip(chip, rack, balance, { hide: false, duration: 240 });
             }
         }
         if (token !== actionGeneration) return;
@@ -988,9 +1006,12 @@
         busy = true;
         renderControls();
         playSound('collect');
-        const destination = chipRect(elements.dealerCards.getBoundingClientRect(), 38);
-        await Promise.all([...app.querySelectorAll('.blackjack-card')].map((node, index) => effects.flyCard(node, node.getBoundingClientRect(), destination,
-            { duration: 180, delay: Math.min(index, 10) * 12, fade: true })));
+        const destination = app.querySelector(".blackjack-discard").getBoundingClientRect();
+        await Promise.all([...app.querySelectorAll(".blackjack-card")].map(async (node, index) => {
+            const result = await effects.flyCard(node, node.getBoundingClientRect(), destination,
+                { duration: 340, delay: Math.min(index, 10) * 23, discard: true, fade: true });
+            if (!result.cancelled) node.style.visibility = "hidden";
+        }));
         if (token !== actionGeneration) return;
         if (!await commitAction((state) => engine.prepareNextRound(state))) return;
         busy = false;
@@ -1162,6 +1183,17 @@
     }
 
     function bindEvents() {
+        const focusButton = document.getElementById("blackjack-focus");
+        function setFocusMode(enabled) {
+            app.classList.toggle("is-expanded", enabled);
+            focusButton.setAttribute("aria-pressed", String(enabled));
+            focusButton.title = enabled ? "Masayı küçült (Esc)" : "Masayı büyüt";
+            focusButton.setAttribute("aria-label", focusButton.title);
+        }
+        focusButton?.addEventListener("click", () => setFocusMode(!app.classList.contains("is-expanded")));
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && app.classList.contains("is-expanded")) setFocusMode(false);
+        });
         elements.chips.forEach((chip) => {
             chip.addEventListener("click", handleChipClick);
             chip.style.touchAction = "pan-x";

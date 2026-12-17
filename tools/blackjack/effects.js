@@ -108,12 +108,12 @@
             if (typeof portal.animate !== "function") { portal.remove(); return Promise.resolve({ cancelled: false }); }
             const visibility = node.style.visibility;
             if (settings.hide !== false) node.style.visibility = "hidden";
-            const dx = from.left - to.left;
-            const dy = from.top - to.top;
+            const dx = from.left - to.left + (from.width - to.width) / 2;
+            const dy = from.top - to.top + (from.height - to.height) / 2;
             const startScale = `${from.width / to.width},${from.height / to.height}`;
-            const lift = kind === "chip" ? 18 : 26;
+            const lift = kind === "chip" ? 18 : Math.min(42, Math.hypot(dx, dy) * 0.1);
             const frames = [
-                { transform: `translate3d(${dx}px,${dy}px,0) scale(${startScale}) rotate(${kind === "chip" ? -22 : -9}deg)`, opacity: 1, filter: "drop-shadow(0 2px 2px #0003)" },
+                { transform: `translate3d(${dx}px,${dy}px,0) scale(${startScale}) rotate(${kind === "chip" ? -22 : settings.discard ? 0 : 23}deg)`, opacity: 1, filter: "drop-shadow(0 2px 2px #0003)" },
                 { offset: 0.58, transform: `translate3d(${dx * 0.3}px,${dy * 0.3 - lift}px,0) scale(1.04,1.04) rotate(3deg)`, opacity: 1, filter: "drop-shadow(0 13px 9px #0004)" },
                 { offset: 0.9, transform: "translate3d(0,2px,0) scale(1.015,.97) rotate(-1deg)", opacity: settings.fade ? 0.2 : 1, filter: "drop-shadow(0 3px 2px #0003)" },
                 { transform: "translate3d(0,0,0) scale(1,1) rotate(0deg)", opacity: settings.fade ? 0 : 1, filter: "drop-shadow(0 2px 2px #0003)" },
@@ -123,10 +123,10 @@
                 animations.push(portal.animate(frames, { duration, delay, easing: "cubic-bezier(.2,.72,.26,1)", fill: "both" }));
                 const hidden = clone.classList.contains("is-hidden") && !clone.classList.contains("is-revealed");
                 const inner = clone.querySelector(".blackjack-card-inner");
-                if (kind === "card" && settings.flip && !hidden && inner?.animate) {
+                if (kind === "card" && (settings.flip || settings.discard) && !hidden && inner?.animate) {
                     animations.push(inner.animate([
                         { transform: "rotateY(180deg)" }, { transform: "rotateY(0deg)" },
-                    ], { duration: duration * 0.72, delay: delay + duration * 0.12, easing: "ease-in-out", fill: "both" }));
+                    ], { direction: settings.discard ? "reverse" : "normal", duration: duration * 0.72, delay: delay + duration * 0.12, easing: "ease-in-out", fill: "both" }));
                 }
             } catch {
                 animations.forEach((animation) => animation.cancel());

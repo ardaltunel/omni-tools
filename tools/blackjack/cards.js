@@ -98,13 +98,13 @@
 
     function back(prefix) {
         const petals = Array.from({ length: 12 }, (_, index) => `<ellipse cx="90" cy="104" rx="9" ry="29" transform="rotate(${index * 30} 90 126)"/>`).join("");
-        return `<defs><linearGradient id="${prefix}-navy" x2="1" y2="1"><stop stop-color="#2b4058"/><stop offset="1" stop-color="#101e31"/></linearGradient><pattern id="${prefix}-weave" width="16" height="16" patternUnits="userSpaceOnUse"><path d="m8 0 8 8-8 8L0 8Z" fill="none" stroke="#b69e6a" stroke-width=".5" opacity=".33"/><circle cx="8" cy="8" r="1" fill="#b69e6a" opacity=".5"/></pattern></defs>
+        return `<defs><linearGradient id="${prefix}-navy" x2="1" y2="1"><stop stop-color="#c83f32"/><stop offset="1" stop-color="#861916"/></linearGradient><pattern id="${prefix}-weave" width="16" height="16" patternUnits="userSpaceOnUse"><path d="m8 0 8 8-8 8L0 8Z" fill="none" stroke="#ffe1ba" stroke-width=".5" opacity=".33"/><circle cx="8" cy="8" r="1" fill="#ffe1ba" opacity=".5"/></pattern></defs>
             <rect x=".8" y=".8" width="178.4" height="250.4" rx="11" fill="#f3ede0" stroke="#bdb6a6" stroke-width="1.2"/>
             <rect x="7" y="7" width="166" height="238" rx="6" fill="url(#${prefix}-navy)"/>
             <rect x="12" y="12" width="156" height="228" rx="3" fill="url(#${prefix}-weave)" stroke="#d2b77e" stroke-width="1"/>
             <rect x="17" y="17" width="146" height="218" rx="2" fill="none" stroke="#9e895d" stroke-width=".6"/>
             <g fill="none" stroke="#c6aa71" stroke-width=".7" opacity=".8">${petals}<circle cx="90" cy="126" r="47"/><circle cx="90" cy="126" r="42"/></g>
-            <path d="M43 126q47-40 94 0-47 40-94 0" fill="#442a37" stroke="#d2b77e" stroke-width="1"/>
+            <path d="M43 126q47-40 94 0-47 40-94 0" fill="#931e18" stroke="#d2b77e" stroke-width="1"/>
             <text x="90" y="132" text-anchor="middle" fill="#e4c98f" font-family="Georgia,serif" font-weight="700" font-size="27" letter-spacing="1">21</text><text x="90" y="155" text-anchor="middle" fill="#dec895" font-family="Georgia,serif" font-size="6.5" letter-spacing="1.3">BLACKJACK</text>
             <g fill="#d4b67b"><path d="m90 39 5 8-5 8-5-8Zm0 158 5 8-5 8-5-8Z"/><circle cx="90" cy="66" r="2"/><circle cx="90" cy="186" r="2"/><path d="m29 26 5 7-5 7-5-7Zm122 0 5 7-5 7-5-7ZM29 212l5 7-5 7-5-7Zm122 0 5 7-5 7-5-7Z"/></g>`;
     }
