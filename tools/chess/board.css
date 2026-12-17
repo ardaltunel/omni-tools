@@ -54,6 +54,11 @@
 .staunton-frame .coach-board .highlight-to {
     box-shadow: inset 0 0 0 3px #43e1b8, inset 0 0 0 4px #075648, inset 0 0 15px #1cd4b788;
 }
+.staunton-frame .coach-board .square-55d63 img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
 .staunton-frame .chess-symbol img,
 .staunton-frame .coach-board img {
     filter: drop-shadow(0 2px 2px #1d0c0666);
