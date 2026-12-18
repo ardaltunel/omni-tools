@@ -1,5 +1,9 @@
 /* The table artwork and interaction plane share a single coordinate system. */
 #app { background: #0d110f; }
+@media (orientation: landscape) {
+  #app .game-stage { width: min(100vw,200dvh); height: min(100dvh,75vw); }
+}
+#app .fullscreen-toggle svg { display: block; width: 1.65cqw; height: 1.65cqw; }
 #app .game-stage {
   background: #0c4827 url("./salon.webp") center / 100% 100% no-repeat;
   color: #fff5dc;

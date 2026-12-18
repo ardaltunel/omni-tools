@@ -299,7 +299,10 @@ function render() {
         ${volumeSlider("table-volume")}
         <output for="table-volume">%${sound ? Math.round(volume * 100) : 0}</output>
       </div>
-    </div><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button></nav>
+    </div><button class="settings-toggle" data-action="settings" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2.2-1.6.9-2.2-.6-3 5.2 1.7 1.5v1.8l-1.7 1.5 3 5.2 2.2-.6 1.6.9L9 23h6l.5-2.2 1.6-.9 2.2.6 3-5.2-1.7-1.5V12l1.7-1.5-3-5.2-2.2.6-1.6-.9L15 3Z" transform="translate(1.2 0) scale(.9)"/><circle cx="12" cy="11.7" r="3"/></svg></button>
+    <button class="fullscreen-toggle" data-action="fullscreen" aria-label="Tam ekran" title="Tam ekran">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>
+    </button></nav>
     <div class="rack-origins" aria-hidden="true"><i data-opponent="1"></i><i data-opponent="2"></i><i data-opponent="3"></i></div>
     <div class="turn-cue" role="status">${g.over ? "El bitti" : can ? g.drawn ? "Taş at" : "Taş çek" : ["", "Sıra sağda", "Sıra karşıda", "Sıra solda"][g.turn]}</div>
     <section class="series-board grid-board" aria-label="Açık seri ve perler"><div class="board-center-line"></div><div class="meld-area">${meldMarkup(false)}</div></section>
@@ -415,6 +418,7 @@ function modalContent() {
   }`;
 }
 function bind() {
+  syncFullscreen();
   (app.querySelectorAll<HTMLElement>("[data-action]").forEach(
     (a) =>
       (a.onclick = () => {
@@ -509,7 +513,48 @@ function bind() {
       ((speed = Number(r.value)), preference("sedir-speed", String(speed)));
     });
 }
+function syncFullscreen() {
+  const button = app.querySelector<HTMLButtonElement>(".fullscreen-toggle");
+  if (!button) return;
+  const expanded = Boolean(document.fullscreenElement || window.frameElement?.classList.contains("okey-expanded"));
+  const title = expanded ? "Tam ekrandan çık" : "Tam ekran";
+  const path = expanded
+    ? "M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"
+    : "M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5";
+  button.title = title;
+  button.setAttribute("aria-label", title);
+  button.setAttribute("aria-pressed", String(expanded));
+  button.querySelector("path")?.setAttribute("d", path);
+}
+
+async function toggleFullscreen() {
+  const frame = window.frameElement;
+  if (frame?.classList.contains("okey-expanded")) {
+    frame.classList.remove("okey-expanded");
+    syncFullscreen();
+    return;
+  }
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+    return;
+  }
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+  } catch {
+    frame?.classList.add("okey-expanded");
+    syncFullscreen();
+  }
+}
+document.addEventListener("fullscreenchange", syncFullscreen);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && window.frameElement?.classList.contains("okey-expanded")) toggleFullscreen();
+});
+
 function action(e: string) {
+  if (e === "fullscreen") {
+    toggleFullscreen();
+    return;
+  }
   if (unassisted && ["sort", "pairsort", "process-all"].includes(e)) return;
   if (["help", "settings", "chat"].includes(e)) {
     ((modal = e), clearTimeout(timer), render());

@@ -1,83 +1,51 @@
-/* Size the embedded table from the space left by navigation and the heading. */
-body:has(#yuzbir-okey.active) { min-height: 100dvh; }
+/* Keep navigation independent of the table's available playing area. */
 .app-shell:has(#yuzbir-okey.active) {
     height: 100dvh;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
 }
-.app-shell:has(#yuzbir-okey.active) > .sidebar { overflow-y: auto; }
-.workspace:has(#yuzbir-okey.active) { min-height: 0; padding: clamp(6px, 1.6dvh, 20px); }
+.app-shell:has(#yuzbir-okey.active) > .sidebar { overflow-y: auto; scrollbar-width: none; }
+.app-shell:has(#yuzbir-okey.active) > .sidebar::-webkit-scrollbar { display: none; }
+.workspace:has(#yuzbir-okey.active) { min-height: 0; padding: clamp(8px, 2.8dvh, 28px); }
 #yuzbir-okey.active {
-    display: flex;
-    flex-direction: column;
     height: 100%;
     min-height: 0;
-    padding: clamp(6px, 1.4dvh, 16px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    animation: none;
 }
-#yuzbir-okey > .panel-heading {
-    flex: none;
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: clamp(6px, 1.4dvh, 16px);
-}
-#okey-fullscreen { flex: none; }
 .okey-frame-shell {
     container-type: size;
+    height: 100%;
     display: grid;
     place-items: center;
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
 }
 .okey-frame-shell iframe {
     display: block;
-    width: min(100cqw, 160cqh);
-    height: min(100cqh, 62.5cqw);
+    width: min(100cqw, 200cqh);
+    height: min(100cqh, 75cqw);
     border: 0;
+    border-radius: 16px;
 }
-.okey-frame-shell:fullscreen {
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    background: #0d110f;
-}
-/* Preserve an exit control when the browser declines native fullscreen. */
-#yuzbir-okey.active:has(.okey-expanded) {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    padding: 6px;
-}
-#yuzbir-okey:has(.okey-expanded) .panel-heading p { display: none; }
-.okey-hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
 @media (max-width: 900px) {
     .app-shell:has(#yuzbir-okey.active) {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
     }
     .app-shell:has(#yuzbir-okey.active) > .sidebar { padding: 6px 12px; }
-}
-@media (max-width: 620px), (max-height: 680px) {
-    #yuzbir-okey .panel-heading p { display: none; }
-    #yuzbir-okey-title { font-size: 20px; }
-    #okey-fullscreen { min-height: 36px; padding: 6px 12px; }
+    .workspace:has(#yuzbir-okey.active) { padding: 6px; }
 }
 @media (orientation: portrait) {
     .okey-frame-shell iframe { width: 100%; height: 100%; }
 }
-@media (max-width: 900px) and (max-height: 540px) {
-    .app-shell:has(#yuzbir-okey.active) > .sidebar {
-        position: absolute;
-        inset: 0 auto auto 0;
-        z-index: 1;
-        padding: 3px 8px;
-        background: transparent;
-        border: 0;
-    }
-    .workspace:has(#yuzbir-okey.active) { grid-row: 1 / -1; padding: 0; }
-    #yuzbir-okey > .panel-heading { justify-content: flex-end; min-height: 38px; }
-    #yuzbir-okey-title { display: none; }
+.okey-frame-shell iframe.okey-expanded {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    z-index: 1000;
 }
 :root {
     color-scheme: dark;
