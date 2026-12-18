@@ -32,69 +32,120 @@ float noise(vec2 p) {
     vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.0-15.0)+10.0);
     return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);
 }
-float fbm(vec2 p) { float n=0.;float a=.5;for(int i=0;i<3;i++){n+=a*noise(p);p=mat2(1.6,-1.2,1.2,1.6)*p+3.7;a*=.5;}return n; }
 float flowNoise(vec2 p) { return noise(p)*.5+noise(mat2(1.6,-1.2,1.2,1.6)*p+3.7)*.25; }
+
+// One sample per stellar cell. Keep the sky fixed as the aurora moves.
+float stars(vec2 p, float t) {
+    vec2 cell=floor(p);
+    float seed=hash(cell);
+    vec2 d=fract(p)-.15-.7*vec2(hash(cell+7.),hash(cell-11.));
+    float point=1.-smoothstep(.0,.045+.07*seed,length(d));
+    return point*smoothstep(.82,1.,seed)*(.72+.22*sin(seed*170.+t*.55));
+}
+
+float ridge(float x) {
+    float h=0.;
+    float weight=.52;
+    for(int i=0;i<5;i++){
+        float k=floor(x);
+        h+=weight*mix(hash(vec2(k,3.)),hash(vec2(k+1.,3.)),fract(x));
+        x=x*2.24+3.7;
+        weight*=.53;
+    }
+    return h;
+}
+
+vec3 lake(vec2 uv, float aspect, float t) {
+    float x=(uv.x-.5)*aspect+pointer.x*.024;
+    float depth=max(0.,.195-uv.y);
+    float y=uv.y+depth*2.;
+    float ripple=0.;
+    if(depth>0.){
+        vec2 water=vec2(x*13.,22.)/(.13+depth);
+        ripple=flowNoise(water+vec2(.16,-.85)*t)-.375;
+        y+=ripple*(.023+.5*depth);
+        x+=ripple*.012;
+    }
+    vec3 sky=mix(vec3(.12,.39,.49),vec3(.012,.027,.097),smoothstep(.18,.86,y));
+    float edge=smoothstep(.0,.65,abs(uv.x-.48));
+    sky+=vec3(.3,.12,.21)*exp(-abs(y-.26)*8.);
+    sky+=vec3(.68,.86,1.)*stars(vec2(x,y)*54.,t)*smoothstep(.4,.83,y);
+    if(detail>.5) sky+=vec3(.38,.45,.6)*stars(vec2(x,y)*110.,t);
+    // Folded luminous curtains, with a sharp underside and diffuse upper edge.
+    float w=x+.22*sin(3.*x+.18*t)+.06*sin(6.*x-.12*t);
+    float base=.68+.14*sin(3.7*w+t*.12)+.06*sin(7.*x-.19*t)+pointer.y*.045;
+    float h=y-base;
+    float strand=noise(vec2(84.*w+6.*y-t*.72,t*.12));
+    float veil=exp(-abs(h)*mix(24.,6.,smoothstep(-.03,.04,h)));
+    vec3 hue=mix(vec3(.04,.95,.65),vec3(.46,.26,.95),smoothstep(-.3,.6,x+.16*sin(t*.16)));
+    sky+=hue*(veil*(.37+strand*.37)+.29*exp(-abs(h)*54.));
+    sky+=vec3(.18,.4,.8)*exp(-abs(y-.85+.09*sin(x*5.+t*.11))*12.)*.47;
+    if(detail>.5) sky+=hue*veil*.38*noise(vec2(w*290.+y*23.,t*.29));
+    // Atmospheric perspective separates the two ridgelines.
+    float farY=.17+.21*ridge(x*5.+6.)+.17*edge;
+    float nearY=.13+.16*ridge(x*6.+23.+pointer.x*.05)+.25*edge;
+    if(y<farY){
+        float snow=smoothstep(.0,.03,y-farY+.023*noise(vec2(x*95.,y*90.)));
+        sky=vec3(.055,.11,.2)+vec3(.26,.34,.39)*(snow+.22*exp(-abs(y-.2)*14.));
+    }
+    if(y<nearY) sky=vec3(.009,.025,.062)+vec3(.045,.066,.1)*max(0.,.32-y)*4.;
+    if(depth>0.) {
+        float reflection=exp(-abs(y+depth*1.32-base+ripple*.31)*10.);
+        sky=sky*(.72-depth*1.9)+vec3(.018,.045,.084)+ripple*.065;
+        sky+=hue*reflection*.32*smoothstep(.02,.16,depth);
+    }
+    return sky;
+}
+
+// Intersect the camera ray with a sphere and a tilted ring plane.
+vec3 orbit(vec2 uv, float aspect, float t) {
+    vec2 p=vec2((uv.x-.785)*aspect,uv.y-.776)+pointer*vec2(.034,-.025);
+    vec3 col=mix(vec3(.43,.17,.45),vec3(.012,.018,.067),smoothstep(.15,.74,uv.y));
+    col+=vec3(.04,.29,.54)*exp(-abs(uv.y-.22)*7.)*(1.-uv.x);
+    col+=stars(p*48.,t)*vec3(.55,.76,.99);
+    float radius=min(.158,aspect*.235);
+    vec2 q=p/radius;
+    float d=length(q);
+    col+=vec3(.29,.15,.54)*exp(-abs(d-1.)*2.9);
+    float z=sqrt(max(0.,1.-dot(q,q)));
+    vec3 normal=vec3(q,z);
+    vec3 light=normalize(vec3(-.84,.64,-.25));
+    float diffuse=max(0.,dot(normal,light));
+    float bands=flowNoise(vec2(q.y*22.-q.x*6.+z*2.,t*.04));
+    vec3 planet=vec3(.042,.046,.15)+mix(vec3(.22,.31,.76),vec3(.93,.52,.74),bands)*diffuse;
+    planet+=vec3(.23,.51,.96)*pow(1.-z,3.)*(.27+diffuse);
+    col=mix(col,planet,1.-smoothstep(.993,1.005,d));
+    vec2 plane=mat2(.96,-.28,.28,.96)*q;
+    float r=length(plane*vec2(1.,5.));
+    float rings=smoothstep(1.23,1.34,r)*(1.-smoothstep(2.08,2.27,r));
+    rings*=.48+.24*sin(41.*r)+.19*sin(95.*r);
+    if(plane.y<0. || d>1.) col+=vec3(.52,.61,1.)*rings;
+    // Layered skyline with individually lit windows.
+    for(int i=0;i<2;i++){
+        float layer=float(i);
+        vec2 city=vec2((uv.x-.5)*aspect+pointer.x*.016*layer,uv.y)*(26.-layer*10.);
+        float k=floor(city.x);
+        float roof=.105-.065*layer+hash(vec2(k,layer+4.))*(.16+.14*abs(uv.x-.5));
+        if(uv.y<roof && fract(city.x)<.94){
+            col=vec3(.026,.051,.13)*(1.-layer*.62);
+            float lit=hash(floor(city*vec2(6.,9.)));
+            vec2 pane=fract(city*vec2(6.,9.));
+            if(lit>.79 && pane.x<.51 && pane.y<.39) col+=mix(vec3(.16,.65,.95),vec3(.95,.29,.58),uv.x)*lit;
+            if(fract(city.x)<.035) col+=vec3(.22,.14,.53);
+        }
+    }
+    return col;
+}
 void main() {
     vec2 uv=gl_FragCoord.xy/resolution;
     float aspect=resolution.x/resolution.y;
-    vec2 cursor=vec2(.5+pointer.x*.34,.5-pointer.y*.29);
-    vec2 p=vec2((uv.x-pointer.x*.045)*min(aspect,2.5),uv.y+pointer.y*.04);
-    float t=time;
-    vec3 color=vec3(.009,.014,.034);
-    if(scene<.5) {
-        float mist;
-        float warp;
-        if(detail>.5) {
-            mist=fbm(p*2.2+vec2(t*.033,-t*.025));
-            warp=fbm(vec2(p.x*1.35-t*.045,p.y*.8+t*.032));
-        } else {
-            // A single broad two-octave warp plus analytic light keeps gradients
-            // continuous without paying for the high profile's fine mist and rays.
-            warp=flowNoise(vec2(p.x*1.35-t*.045,p.y*.8+t*.032));
-            mist=.5+.16*sin(p.x*1.5+t*.12)*sin(p.y*1.8-t*.15);
-        }
-        float bend=(-pointer.y*.12+pointer.x*.055)*exp(-pow((uv.x-cursor.x)*2.4,2.));
-        // Different 26 to 43 second phases keep the folds evolving without flashing.
-        float curve=.47+.14*sin(p.x*2.35+t*.20)+.065*sin(p.x*4.1-t*.15)+.10*(warp-.5)+bend;
-        float fold=uv.y-curve;
-        float core=exp(-abs(fold)*23.0);
-        float veil=exp(-abs(fold+.055)*6.0);
-        float threads=.76+.24*sin(p.x*9.+warp*5.-t*.24);
-        float upperFold=uv.y-(.78-.17*uv.x+.075*sin(p.x*2.1-t*.145+1.8)+bend*.55);
-        float upper=exp(-abs(upperFold)*9.);
-        float upperCore=exp(-abs(upperFold)*27.);
-        float lowerFold=uv.y-(.20+.09*sin(p.x*2.8-t*.17+1.2)+.035*sin(p.x*6.+t*.13)+bend*.35);
-        float lower=exp(-abs(lowerFold)*12.);
-        vec3 teal=vec3(.085,.47,.44);
-        vec3 blue=vec3(.18,.22,.55);
-        vec3 violet=vec3(.39,.18,.59);
-        vec3 ribbon=mix(teal,blue,smoothstep(.1,.65,uv.x+.055*sin(t*.16)));
-        ribbon=mix(ribbon,violet,smoothstep(.45,.95,uv.x));
-        float breath=.88+.12*sin(t*.18);
-        color+=ribbon*(core*.42+veil*.44)*(mist*.6+.5)*threads*breath;
-        color+=violet*(upper*.23+upperCore*.12)*(.55+mist);
-        color+=mix(teal,blue,uv.x)*lower*.17*(.8+.2*sin(t*.21+1.));
-        color+=vec3(.06,.08,.23)*mist*.36;
-        if(detail>.5) {
-            float ray=fbm(vec2(p.x*5.+warp*3.-t*.055,uv.y*.6+t*.018));
-            color+=ribbon*pow(ray,3.)*veil*.24;
-        }
-        // A broad light pool follows the same inertial pointer as the ribbon bend.
-        vec2 poolDistance=(uv-cursor)*vec2(min(aspect,2.5),1.45);
-        float pool=exp(-dot(poolDistance,poolDistance)*3.2);
-        color+=mix(vec3(.055,.24,.29),vec3(.22,.12,.4),uv.x)*pool*.28;
-    } else {
-        vec2 fieldCenter=vec2(.5+.10*sin(t*.16)+pointer.x*.19,.29+.025*sin(t*.21)-pointer.y*.11);
-        float glow=exp(-length((uv-fieldCenter)*vec2(2.2,4.))*2.);
-        float wave=exp(-abs(uv.y-(.27+.045*sin(p.x*2.1+t*.19)-pointer.y*.07))*10.);
-        float secondWave=exp(-abs(uv.y-(.45+.055*sin(p.x*2.6-t*.15+1.4)-pointer.y*.035))*12.);
-        float sweep=.72+.28*sin(p.x*2.1-uv.y*3.+t*.20);
-        color+=mix(vec3(.04,.16,.34),vec3(.25,.07,.38),uv.x)*glow*(.78+.14*sin(t*.17));
-        color+=mix(vec3(.035,.18,.31),vec3(.20,.065,.34),uv.x)*(wave*.22+secondWave*.13)*sweep;
-    }
-    color=vec3(.004,.006,.014)+(color-vec3(.004,.006,.014))*(.18+intensity*1.35);
-    float vignette=1.0-smoothstep(.18,.92,length((uv-.5)*vec2(.9,1.)));
-    color*=.55+.45*vignette;
+    vec3 color;
+    if(scene<.5) color=lake(uv,aspect,time);
+    else color=orbit(uv,aspect,time);
+    float shade=length((uv-.5)*vec2(1.6,2.6));
+    color*=mix(.49,1.,smoothstep(.06,.8,shade));
+    color*=.20+intensity*1.22;
+    color+=(hash(gl_FragCoord.xy)-.5)/255.;
     gl_FragColor=vec4(color,1.);
 }`;
 

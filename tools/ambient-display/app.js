@@ -96,7 +96,7 @@
                     <div class="ambient-product" aria-hidden="true">${icons.orb}<span><span data-ambient-copy="productName"></span> <span class="ambient-product-light" data-ambient-copy="productType"></span></span></div>
                 </div>
                 <div class="ambient-bottom-bar">
-                    <div class="ambient-scene-caption"><span class="ambient-scene-number">01 / 03</span><span class="ambient-scene-name">Aurora Flow</span></div>
+                    <button type="button" id="ambient-next" class="ambient-scene-caption"><span class="ambient-scene-number">01 / 03</span><span class="ambient-scene-name">Aurora Flow</span></button>
                     <div class="ambient-toolbar">
                         <button id="ambient-fullscreen" class="ambient-icon-button" type="button" aria-pressed="false">${icons.expand}</button>
                         <button id="ambient-settings-toggle" class="ambient-icon-button" type="button" aria-expanded="false" aria-controls="ambient-settings">${icons.settings}</button>
@@ -151,8 +151,7 @@
     const settingsPanel = get("ambient-settings");
     const settingsButton = get("ambient-settings-toggle");
     const fullscreenButton = get("ambient-fullscreen");
-    const fullscreenOpenButton = document.getElementById("ambient-fullscreen-open");
-    const fullscreenButtons = [fullscreenButton, fullscreenOpenButton].filter(Boolean);
+    const fullscreenButtons = [fullscreenButton];
     const time = get("ambient-time");
     const fields = {
         language: get("ambient-language"), hourFormat: get("ambient-hour-format"), size: get("ambient-size"),
@@ -215,6 +214,7 @@
     }
 
     function translate() {
+        get("ambient-next").title = settings.language === "tr" ? "Sonraki sahne" : "Next scene";
         panel.lang = settings.language;
         root.lang = settings.language;
         stage.setAttribute("aria-label", t("experience"));
@@ -417,7 +417,6 @@
             button.setAttribute("aria-label", button.title);
             button.setAttribute("aria-pressed", String(expanded));
         });
-        if (fullscreenOpenButton) fullscreenOpenButton.textContent = t(expanded ? "exitFullscreen" : "fullscreenLabel");
         fullscreenButton.innerHTML = expanded ? icons.collapse : icons.expand;
         stage.classList.toggle("is-fullscreen", expanded);
     }
@@ -534,6 +533,10 @@
     });
     settingsButton.addEventListener("click", () => toggleSettings(!settingsOpen));
     get("ambient-settings-close").addEventListener("click", () => toggleSettings(false));
+    get("ambient-next").addEventListener("click", () => {
+        const scenes = Object.keys(sceneNames);
+        changeSetting("design", scenes[(scenes.indexOf(settings.design) + 1) % scenes.length]);
+    });
     fullscreenButtons.forEach((button) => button.addEventListener("click", toggleFullscreen));
     get("ambient-back").addEventListener("click", () => document.querySelector(".brand")?.click());
 

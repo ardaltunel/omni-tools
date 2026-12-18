@@ -1,9 +1,7 @@
 /* Open in the shared tool shell; only an explicit fullscreen action owns the viewport. */
-#ambient-display { min-height: 0; padding: 18px; animation: none; }
-#ambient-display > .ambient-panel-heading { margin-bottom: 16px; }
-.ambient-panel-heading > button { flex-shrink: 0; }
+#ambient-display { min-height:0; padding:0; border:0; background:transparent; animation:none }
 #ambient-display-root { width: 100%; }
-.ambient-stage { --ambient-size: 1; --ambient-intensity: .65; --ambient-pointer-x: 0; --ambient-pointer-y: 0; --ambient-pointer-active: 0; --ambient-ink: #f0f0fc; --ambient-soft: #b7b7cc; position: relative; isolation: isolate; container-type: size; width: 100%; height: clamp(360px, calc(100dvh - 170px), 1000px); overflow: hidden; border: 1px solid #ffffff0e; border-radius: 10px; background: #03050d; color: var(--ambient-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color-scheme: dark; transition: background-color 1.2s ease, color 1s ease; }
+.ambient-stage { --ambient-size: 1; --ambient-intensity: .65; --ambient-pointer-x: 0; --ambient-pointer-y: 0; --ambient-pointer-active: 0; --ambient-ink: #f0f0fc; --ambient-soft: #b7b7cc; position: relative; isolation: isolate; container-type: size; width: 100%; height: max(360px, calc(100dvh - 56px)); overflow: hidden; border: 1px solid #ffffff0e; border-radius: 18px; background: #03050d; color: var(--ambient-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color-scheme: dark; transition: background-color 1.2s ease, color 1s ease; }
 .ambient-stage:fullscreen { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
 .ambient-stage:not(:fullscreen) .ambient-topbar { display: none; }
 .ambient-stage *, .ambient-stage *::before, .ambient-stage *::after { box-sizing: border-box; }
@@ -33,19 +31,19 @@
 .ambient-stage[data-animations="true"][data-paused="false"]:not([data-design="studio"]):not([data-quality="low"]) #ambient-canvas:not(.is-ready) + .ambient-fallback { animation: ambient-fallback-flow 22s ease-in-out infinite alternate; }
 @keyframes ambient-fallback-flow { from { transform: scale(1.04) translate3d(-2%, 1%, 0) rotate(-3deg); } to { transform: scale(1.18) translate3d(3%, -2%, 0) rotate(3deg); } }
 .ambient-studio-light, .ambient-cyber-grid, .ambient-cyber-orbit { opacity: 0; transition: opacity 1.2s ease; }
-.ambient-vignette { background: radial-gradient(ellipse at 50% 44%, transparent 15%, #02030940 65%, #020309a8 100%); }
+.ambient-vignette { background: radial-gradient(ellipse at 50% 44%, transparent 34%, #02030920 72%, #02030984 100%); }
 .ambient-composition { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; padding: 90px 7.5cqw; text-align: center; pointer-events: none; }
 .ambient-clock-wrap { position: relative; width: max-content; max-width: 100%; transform: translateY(-1.5cqh); transition: color 1s, text-shadow 1s; }
 .ambient-clock-heading { display: none; }
 .ambient-time-line { display: flex; justify-content: center; align-items: center; }
-.ambient-time { display: flex; align-items: baseline; font-size: calc(clamp(72px, 15cqw, 29cqh) * var(--ambient-size)); font-weight: 200; letter-spacing: -.075em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.08; white-space: nowrap; text-shadow: 0 0 60px #c9c9ff10; }
+.ambient-time { display: flex; align-items: baseline; font-size: calc(clamp(72px, 15cqw, 29cqh) * var(--ambient-size)); font-weight: 200; letter-spacing: -.075em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.08; white-space: nowrap; text-shadow: 0 3px 18px #05112788,0 0 60px #c9c9ff30; }
 .ambient-colon { position: relative; top: -.04em; padding-inline: .06em .10em; font-size: .78em; font-weight: 200; }
 .ambient-clock-detail { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .5em; padding-left: 1.2em; min-width: 0; }
 .ambient-seconds { font-size: calc(clamp(18px, 3cqw, 5cqh) * var(--ambient-size)); font-weight: 300; font-variant-numeric: tabular-nums; color: var(--ambient-soft); letter-spacing: -.045em; }
 .ambient-period { font-size: 11px; letter-spacing: .17em; color: var(--ambient-soft); }
 .ambient-clock-detail:has(> [hidden]):not(:has(> :not([hidden]))) { display: none; }
 .ambient-date { margin: 22px 0 0; color: #dedfeecc; font-size: clamp(12px, 1.1cqw, 19px); font-weight: 400; letter-spacing: .19em; line-height: 1.8; }
-.ambient-message { margin: 24px 0 0; color: #bbc6df70; font-size: 11px; letter-spacing: .06em; font-weight: 400; }
+.ambient-message { margin: 24px 0 0; color: #e1eaffbb; font-size: 11px; letter-spacing: .06em; font-weight: 400; }
 .ambient-chrome { position: absolute; inset: 0; z-index: 3; color: var(--ambient-soft); pointer-events: none; transition: opacity .7s ease, visibility .7s; }
 .ambient-chrome button { pointer-events: auto; }
 .ambient-topbar { position: absolute; top: max(32px, env(safe-area-inset-top)); left: max(40px, env(safe-area-inset-left)); right: max(40px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center; }
@@ -102,8 +100,8 @@
 .ambient-stage[data-design="cyber"] .ambient-clock-heading::before { content: ""; position: absolute; width: 4px; height: 4px; left: 0; top: 5px; background: #72b9dd; border-radius: 50%; box-shadow: 0 0 12px #72b9dd; }
 .ambient-stage[data-design="cyber"] .ambient-time { font-family: "SFMono-Regular", "Cascadia Code", Consolas, monospace; font-size: calc(clamp(64px, 14cqw, 26cqh) * var(--ambient-size)); font-weight: 400; letter-spacing: -.08em; text-shadow: 0 0 40px #7b93ff25; }
 .ambient-stage[data-design="cyber"] .ambient-colon { padding-inline: 0 .04em; }
-.ambient-stage[data-design="cyber"] .ambient-date { font-family: "SFMono-Regular", Consolas, monospace; color: #8094b3; font-size: 11px; letter-spacing: .17em; }
-.ambient-stage[data-design="cyber"] .ambient-message { color: #647b9e; font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; letter-spacing: .14em; }
+.ambient-stage[data-design="cyber"] .ambient-date { font-family: "SFMono-Regular", Consolas, monospace; color: #deebff; font-size: 11px; letter-spacing: .17em; }
+.ambient-stage[data-design="cyber"] .ambient-message { color: #c8dcfc; font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; letter-spacing: .14em; }
 .ambient-stage[data-design="cyber"][data-position="left"] .ambient-clock-heading { margin-left: 0; }
 .ambient-stage[data-design="cyber"][data-position="right"] .ambient-clock-heading { margin-right: 0; }
 .ambient-stage[data-drift="true"][data-animations="true"][data-paused="false"] .ambient-clock-wrap { animation: ambient-pixel-drift 480s ease-in-out infinite; }
@@ -177,3 +175,44 @@
 }
 @container (max-height: 500px) { .ambient-topbar { top: 12px; } .ambient-bottom-bar { bottom: 12px; } .ambient-composition { padding-block: 55px; } .ambient-date { margin-top: 10px; font-size: 10px; } .ambient-message { margin-top: 12px; } .ambient-clock-heading { margin-bottom: 12px !important; } .ambient-settings { top: 10px; bottom: 65px; } .ambient-idle-hint { bottom: 26px; } }
 @media (prefers-reduced-motion: reduce) { .ambient-stage *, .ambient-stage *::before, .ambient-stage *::after { animation: none !important; transition: none !important; } }
+
+/* Terrain remains visible with WebGL switched off. */
+.ambient-stage[data-design="aurora"] .ambient-fallback {
+    background:
+        radial-gradient(ellipse at 78% 23%,#846cd5,transparent 42%),
+        radial-gradient(ellipse at 15% 31%,#149f93,transparent 39%),
+        linear-gradient(#060d2c,#132448 60%,#517098 80%,#172d4b 81%,#070f24);
+}
+.ambient-stage[data-design="aurora"] .ambient-fallback::after,.ambient-preview-aurora::before {
+    content:""; position:absolute; inset:55% 0 18%; background:linear-gradient(#29345c,#080f20);
+    clip-path:polygon(0 13%,8% 39%,15% 24%,28% 72%,35% 58%,45% 81%,52% 69%,58% 82%,67% 56%,75% 65%,87% 17%,95% 43%,100% 30%,100% 100%,0 100%);
+}
+.ambient-stage[data-design="cyber"] #ambient-canvas.is-ready ~ :is(.ambient-cyber-grid,.ambient-cyber-orbit) { display:none }
+.ambient-stage[data-design="studio"] .ambient-studio-light {
+    opacity:calc(.34 + var(--ambient-intensity) * .66);
+    background:linear-gradient(124deg,#fff2,transparent 40%,#0001),radial-gradient(ellipse at 70% 100%,#efd7a81c,transparent 60%);
+}
+.ambient-studio-light::before,.ambient-studio-light::after {
+    content:""; position:absolute; border-radius:50%; width:92cqh; aspect-ratio:1;
+    background:linear-gradient(155deg,#fff2,transparent 40%,#0003);
+    box-shadow:inset 1px 2px 2px #ffffff38,0 16px 55px #0004,0 2px 4px #0002;
+}
+.ambient-studio-light::before { top:-36cqh; left:-50cqh }
+.ambient-studio-light::after { bottom:-52cqh; right:-34cqh }
+.ambient-stage[data-design="studio"] .ambient-time { text-shadow:0 2px 1px #7775,0 10px 20px #0002 }
+.ambient-preview-studio { background:radial-gradient(circle at 100% 105%,#aba598,#e9e7df 39%,#c2bdad 40%,#efeee9 48%) }
+.ambient-preview-cyber { background:radial-gradient(circle at 73% 25%,#302355 10%,#b2baff 11%,transparent 13%),linear-gradient(#060b26,#52316b 80%,#0d1536 81%) }
+.ambient-stage .ambient-scene-caption {
+    font:500 12px system-ui; padding:0; min-height:44px; color:inherit; border:0; background:none; gap:10px;
+}
+.ambient-stage .ambient-scene-caption::after { content:""; width:6px; height:6px; transform:rotate(-45deg); border:solid currentColor; border-width:0 1px 1px 0 }
+.ambient-scene-caption:hover .ambient-scene-name { color:var(--ambient-ink) }
+.ambient-toolbar button { background:#0d142952; border-color:#e2e4ff38 }
+.ambient-stage:not([data-design="studio"]) .ambient-bottom-bar { --ambient-soft:#e6edff; text-shadow:0 1px 5px #000 }
+.ambient-stage:not([data-design="studio"]) :is(.ambient-date,.ambient-message) { text-shadow:0 1px 6px #040719,0 0 16px #070920 }
+@media (max-width:760px) { .ambient-stage { height:max(340px,calc(100dvh - 100px)) } }
+@container (max-width:380px) {
+    .ambient-stage .ambient-scene-caption { gap:6px; font-size:11px }
+    .ambient-scene-number { display:none }
+    .ambient-bottom-bar { left:12px; right:12px }
+}
