@@ -1,260 +1,285 @@
-.password-game-panel {
-    --pg-surface: var(--surface, #11141a);
-    --pg-raised: var(--surface-raised, #20232a);
-    --pg-line: var(--line, #303542);
-    --pg-muted: var(--muted, #aab0bf);
-    --pg-success: var(--success, #4ade80);
-    --pg-danger: var(--danger, #ff5f6d);
+#password-game {
+    --gold: #ffe1a2;
+    --line-gold: #f0cb824d;
+    --metal: conic-gradient(from -40deg,#95622e,#ffe9ae 9%,#bc8e51 18%,#fff2be 24%,#8e5d2e 34%,#dbac6b 46%,#fff3cc 52%,#976431 65%,#fce1a0 75%,#b98950 87%,#95622e);
+    container: vault / inline-size;
+    position: relative;
+    padding: 0;
+    border: 1px solid #a5814d;
+    border-radius: 19px;
+    color: #fff4d9;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.69' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.045' d='M0 0h170v170H0z'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 29% 36%,#294858,#142c3c 46%,#081422 95%);
+    box-shadow: inset 0 0 65px #0009, inset 0 1px #ffe8a250;
+    text-shadow: 0 2px 3px #0008;
 }
-
-.password-game-panel [hidden] { display: none !important; }
-.password-game-heading { align-items: flex-start; }
-
-.password-game-eyebrow {
-    display: block;
-    margin-bottom: 6px;
-    color: var(--accent);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-}
-
-.password-game-start,
-.password-game-play,
-.password-game-result {
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius-lg, 10px);
-    background: var(--pg-surface);
-    padding: 18px;
-}
-
-.password-game-intro {
-    display: flex;
+#password-game [hidden] { display:none; }
+#password-game-play, #password-game-result {
+    display: grid;
     align-items: center;
-    gap: 13px;
-    margin-bottom: 16px;
+    place-content: center;
+    min-height: calc(100dvh - 58px);
+    padding: 32px 0;
+    text-align: center;
 }
-
-.password-game-intro > span {
+#password-game-play {
+    grid-template-columns: min(44cqw,580px) min(37cqw,480px);
+    gap: min(9cqw,136px);
+}
+.pg-editor, .pg-ledger {
     display: grid;
-    width: 46px;
-    height: 46px;
-    flex: 0 0 46px;
-    place-items: center;
-    border: 1px solid rgba(24, 169, 153, .34);
-    border-radius: 12px;
-    background: rgba(24, 169, 153, .08);
-    font-size: 21px;
-}
-
-.password-game-intro h3,
-.password-game-mode-card h3,
-.password-game-editor h3,
-.password-game-rules-panel h3,
-.password-game-result h3 { margin: 0; color: var(--text); }
-.password-game-intro h3 { font-size: 18px; }
-.password-game-intro p { margin: 4px 0 0; color: var(--pg-muted); font-size: 11px; line-height: 1.5; }
-
-.password-game-mode-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-
-.password-game-mode-card {
-    display: flex;
     min-width: 0;
-    flex-direction: column;
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius-lg, 10px);
-    background: var(--pg-raised);
-    padding: 16px;
+    gap: clamp(15px,3.2dvh,34px);
 }
-
-.password-game-mode-card > span,
-.password-game-editor-heading span,
-.password-game-rules-heading span,
-.password-game-result > span {
-    color: var(--accent);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .07em;
-    text-transform: uppercase;
+#password-game :is(h2,h3,p) { margin: 0; }
+#password-game-title,#password-game-result-title,#password-game-rules-title {
+    font: bold clamp(35px,4.4cqw,64px)/1.1 Georgia,serif;
+    letter-spacing: -.035em;
+    color: var(--gold);
+    text-shadow: 0 2px #79431b,0 4px #39200d,0 7px 11px #0009;
 }
-
-.password-game-mode-card h3 { margin-top: 4px; font-size: 16px; }
-.password-game-mode-card ul { display: grid; gap: 7px; margin: 14px 0 17px; padding-left: 18px; color: var(--pg-muted); font-size: 10px; }
-.password-game-mode-card button { margin-top: auto; }
-
-.password-game-result-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 12px;
+#password-game :is(h2,#password-game-rules-title) {
+    display:flex;
+    align-items:center;
+    gap:16px;
 }
-
-.password-game-result-stats > div {
-    display: grid;
-    gap: 3px;
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius, 8px);
-    background: var(--pg-raised);
-    padding: 10px;
+#password-game :is(h2,#password-game-rules-title)::before,
+#password-game :is(h2,#password-game-rules-title)::after {
+    content:"";
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#e9c581);
 }
-
-.password-game-result-stats span,
-.password-game-topbar span { color: var(--pg-muted); font-size: 9px; font-weight: 700; }
-.password-game-result-stats strong { color: var(--text); font-size: 14px; }
-
-.password-game-topbar {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(85px, 1fr)) auto;
-    gap: 8px;
-    margin-bottom: 12px;
+#password-game :is(h2,#password-game-rules-title)::after { transform:rotate(180deg); }
+.pg-instruments {
+    display:grid;
+    grid-template-columns: 1fr min(51%,32dvh,296px) 1fr;
+    align-items:center;
+    gap:4%;
 }
-
-.password-game-topbar > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius, 8px);
-    background: var(--pg-raised);
-    padding: 8px 10px;
+.pg-readout {
+    display:grid;
+    gap:6px;
+    border-block:1px solid var(--line-gold);
+    padding:13px 0;
 }
-
-.password-game-topbar strong { color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
-
-.password-game-layout { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); align-items: start; gap: 12px; }
-
-.password-game-editor,
-.password-game-rules-panel {
-    min-width: 0;
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius-lg, 10px);
-    background: var(--pg-raised);
-    padding: 14px;
+.pg-readout span,.password-game-result-stats span,#password-game-result-kicker {
+    color:var(--gold);
+    text-transform:uppercase;
+    font-weight:750;
+    font-size:clamp(11px,1.1cqw,14px);
+    letter-spacing:.1em;
 }
-
-.password-game-editor { position: sticky; top: 0; }
-.password-game-editor-heading,
-.password-game-rules-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
-.password-game-editor-heading > div,
-.password-game-rules-heading > div { display: grid; gap: 2px; }
-.password-game-editor h3,
-.password-game-rules-panel h3 { font-size: 15px; }
-.password-game-editor-heading small,
-.password-game-rules-heading small { color: var(--pg-muted); font-size: 9px; }
-
-.password-game-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.password-game-input-row input {
-    min-width: 0;
-    min-height: 46px;
-    border: 1px solid var(--pg-line);
-    border-radius: var(--radius, 8px);
-    outline: none;
-    background: var(--pg-surface);
-    color: var(--text);
-    padding: 11px 12px;
-    font-size: 13px;
+.pg-readout strong,.password-game-result-stats strong {
+    font:bold clamp(19px,2.25cqw,32px)/1.2 Georgia,serif;
+    font-variant-numeric:tabular-nums;
 }
-.password-game-input-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(24, 169, 153, .12); }
-
-.password-game-progress-track {
-    height: 7px;
-    margin-top: 11px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--pg-surface);
+.pg-dial {
+    position:relative;
+    aspect-ratio:1;
+    border-radius:50%;
+    container-type:inline-size;
+    background:var(--metal);
+    box-shadow: inset 0 2px 2px #fffa, inset 0 -3px 3px #532d14a8,
+        0 2px #865028,0 5px #38220e,0 7px #100d0b,0 14px 20px #0009;
 }
-.password-game-progress-track span { display: block; width: 3.333%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2, #f4d35e)); transition: width .24s ease; }
-.password-game-editor-note { margin: 10px 0 14px; color: var(--pg-muted); font-size: 9px; line-height: 1.5; }
-.password-game-finish { width: 100%; }
-
-.password-game-rules { display: grid; max-height: 570px; gap: 8px; overflow: auto; overscroll-behavior: contain; padding-right: 3px; }
-
+.pg-dial::before,.pg-dial::after,.pg-ring,.pg-ring::before,.pg-knob {
+    content:"";
+    position:absolute;
+    border-radius:50%;
+}
+.pg-dial::before {
+    inset:4%;
+    background:radial-gradient(#152532 45%,#09101b);
+    box-shadow: inset 0 3px 5px #000,0 1px #fff8;
+}
+.pg-dial::after {
+    inset:6%;
+    background:conic-gradient(#78f0c6 var(--turn),#53606a var(--turn));
+    mask:repeating-conic-gradient(transparent 0deg 1.5deg,black 1.5deg 10.5deg,transparent 10.5deg 12deg),
+        radial-gradient(transparent 64%,black 65%);
+    mask-composite:intersect;
+}
+.pg-ring {
+    inset:13%;
+    background:repeating-conic-gradient(#0006 0deg 1deg,#fff5 1deg 2deg,transparent 2deg 4deg),var(--metal);
+    transform: rotate(var(--turn));
+    transition:transform .48s cubic-bezier(.2,.8,.25,1);
+    box-shadow:0 5px 8px #000d, inset 0 0 3px #502e12;
+}
+.pg-ring::before {
+    width:6%;
+    height:10%;
+    left:47%;
+    top:-1%;
+    background:#ffedbd;
+    box-shadow:0 0 5px #fff1b4;
+}
+.pg-knob {
+    inset:17%;
+    display:grid;
+    align-content:center;
+    justify-items:center;
+    gap:5cqw;
+    background:radial-gradient(ellipse at 36% 12%,#384c5a,#121f2c 62%,#060c14);
+    border:1.5cqw solid #d9ad6c;
+    color:var(--gold);
+    box-shadow: inset 0 2px #fff5,inset 0 -5px 6px #0008,0 2px 3px #06080a;
+}
+.pg-knob svg { width:21cqw; overflow:visible; filter:drop-shadow(0 3px 1px #0009); }
+.pg-knob strong { font: bold 10cqw/1 Georgia,serif; color:#fff4d9; }
+.pg-shackle { transition:transform .35s; }
+.pg-dial.is-open .pg-shackle { transform:translate(-8px,-6px) rotate(-16deg); }
+.pg-dial.is-open .pg-knob { color:#7cf4c8; }
+.pg-label,.pg-input-row,.pg-audio,.pg-audio > div {
+    display:flex;
+    align-items:center;
+}
+.pg-label { justify-content:space-between; color:var(--gold); font-weight:700; margin-bottom:9px; }
+.pg-label small { color:#cfdeeb; font-weight:500; }
+.pg-input-row {
+    padding:6px;
+    background:#071523;
+    border:1px solid #846f54;
+    border-radius:12px;
+    box-shadow:inset 0 4px 10px #000a,0 1px #fff3;
+}
+.pg-input-row:focus-within { border-color:#ffdb8e; box-shadow:inset 0 3px 8px #0008,0 0 0 3px #ecc27e18; }
+#password-game-input {
+    min-width:0;
+    flex:1;
+    padding:8px;
+    background:transparent;
+    color:#fff7e8;
+    font: 600 clamp(17px,1.7cqw,23px)/1.4 Consolas,monospace;
+    border:none;
+    box-shadow:none;
+    outline:none;
+    caret-color:var(--gold);
+}
+#password-game-input::placeholder { color:#899cad; font-weight:400; }
+#password-game #pg-note { text-align:left; margin-top:9px; font-size:13px; color:#bfd0df; }
+#password-game button {
+    cursor:pointer;
+    padding:11px 16px;
+    border:1px solid #d3b58173;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:700;
+    color:#fff0d1;
+    background:linear-gradient(#284352,#122535);
+    box-shadow:inset 0 1px #fff2,0 3px #06111c,0 6px 9px #0004;
+}
+#password-game button.pg-gold {
+    background:linear-gradient(#fff0c1,#e8b96c 83%,#cd944c);
+    box-shadow:inset 0 1px 2px #fff9,0 3px #78411b,0 7px 12px #0005;
+    color:#36210b;
+    font:bold 20px Georgia,serif;
+}
+#password-game button:disabled { cursor:default; filter:saturate(.45); opacity:.58; }
+#password-game button:enabled:hover { filter:brightness(1.15); }
+#password-game button:enabled:active { transform:translateY(2px); }
+#password-game :focus-visible:not(#password-game-input) { outline:2px solid #ffdf9e; outline-offset:2px; }
+#password-game #password-game-toggle { padding:8px 12px; min-height:0; }
+.pg-ledger { gap:15px; align-content:center; }
+#password-game #password-game-rules-title { font-size:clamp(28px,3cqw,40px); }
+.pg-ledger > p,#password-game-result-copy { font-size:clamp(14px,1.25cqw,17px); line-height:1.55; color:#dae6ed; }
+#password-game-rules {
+    max-height:calc(100dvh - 300px);
+    min-height:145px;
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#c29a62 #0002;
+    padding:5px 7px 9px;
+    text-align:left;
+    overflow-wrap:anywhere;
+}
 .password-game-rule {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 10px;
-    border: 1px solid rgba(255, 95, 109, .28);
-    border-radius: var(--radius, 8px);
-    background: rgba(255, 95, 109, .045);
-    padding: 11px;
-    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:clamp(12px,1.45cqw,23px);
+    background:linear-gradient(115deg,#3d3440,#1a2231);
+    border:1px solid #e5987980;
+    border-radius:13px;
+    box-shadow:inset 0 1px #fff1,0 3px #100e15,0 5px 8px #0004;
+    --signal:#ffae8a;
 }
-
-.password-game-rule.is-passed { border-color: rgba(74, 222, 128, .3); background: rgba(74, 222, 128, .05); }
-.password-game-rule.is-latest { box-shadow: inset 3px 0 var(--accent); }
-.password-game-rule.is-new { animation: password-game-rule-in .28s ease both; }
-.password-game-rule.is-broken { animation: password-game-rule-shake .24s ease; }
-
+.password-game-rule + .password-game-rule { margin-top:12px; }
+.password-game-rule.is-passed {
+    --signal:#73eabc;
+    border-color:#7de6cd42;
+    background:linear-gradient(115deg,#153e41,#102631);
+}
 .password-game-rule-icon {
-    display: grid;
-    width: 28px;
-    height: 28px;
-    place-items: center;
-    border-radius: 8px;
-    background: rgba(255, 95, 109, .12);
-    color: var(--pg-danger);
-    font-size: 11px;
-    font-weight: 900;
+    display:grid;
+    place-items:center;
+    flex:none;
+    width:34px;
+    height:34px;
+    font-size:22px;
+    font-weight:700;
+    border-radius:50%;
+    color:var(--signal);
+    background:#050b16a6;
+    box-shadow:inset 0 3px 5px #000b,0 1px #fff3;
+    text-shadow:0 0 9px currentColor;
 }
-.password-game-rule.is-passed .password-game-rule-icon { background: rgba(74, 222, 128, .12); color: var(--pg-success); }
-.password-game-rule-copy { min-width: 0; }
-.password-game-rule-copy > span { color: var(--pg-muted); font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.password-game-rule-copy h4 { margin: 2px 0 4px; color: var(--text); font-size: 12px; }
-.password-game-rule-copy p { margin: 0; color: var(--pg-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
-.password-game-rule.is-passed .password-game-rule-copy p { color: var(--text); }
-
-.password-game-color-puzzle { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
-.password-game-color-swatch { width: 28px; height: 28px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 7px; }
-.password-game-color-option { border: 1px solid var(--pg-line); border-radius: 6px; background: var(--pg-surface); color: var(--pg-muted); padding: 5px 7px; font: 9px ui-monospace, monospace; }
-
-.password-game-result { display: grid; justify-items: center; padding: clamp(28px, 5vw, 50px); text-align: center; }
-.password-game-result-mark { display: grid; width: 76px; height: 76px; place-items: center; margin-bottom: 12px; border: 1px solid rgba(244, 211, 94, .36); border-radius: 24px; background: rgba(244, 211, 94, .08); font-size: 34px; }
-.password-game-result h3 { margin-top: 5px; font-size: clamp(24px, 4vw, 34px); }
-.password-game-result > p { max-width: 48ch; margin: 8px 0 0; color: var(--pg-muted); font-size: 11px; line-height: 1.6; }
-.password-game-result-stats { width: min(100%, 650px); margin-top: 18px; text-align: left; }
-.password-game-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
-.password-game-share-status { min-height: 18px; color: var(--pg-success) !important; }
-
-@keyframes password-game-rule-in {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
+.password-game-rule-copy > span { color:var(--signal); font-size:12px; font-weight:750; }
+.password-game-rule-copy h4 { margin:3px 0 5px; font-size:17px; color:#ffefd3; }
+.password-game-rule-copy p { font-size:14px; line-height:1.5; color:#e3e9f0; }
+.password-game-color-puzzle { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px; }
+.password-game-color-swatch { width:38px; height:38px; border:2px solid white; border-radius:6px; }
+.password-game-color-option { padding:5px; background:#091524; font:14px monospace; border-radius:5px; }
+.password-game-rule.is-new { animation:pg-reveal .31s ease-out; }
+.password-game-rule.is-broken { animation:pg-alert .26s ease-out; }
+@keyframes pg-reveal { from {opacity:0;transform:translateY(-8px) rotateX(15deg);} }
+@keyframes pg-alert { 35% { transform:translateX(4px); } 70% { transform:translateX(-3px); } }
+.pg-audio {
+    position:absolute;
+    right:clamp(22px,3cqw,36px);
+    top:clamp(22px,3cqw,36px);
+    z-index:3;
+    flex-direction:row-reverse;
 }
-
-@keyframes password-game-rule-shake {
-    0%, 100% { transform: translateX(0); }
-    35% { transform: translateX(-3px); }
-    70% { transform: translateX(3px); }
+#password-game-sound { display:grid; place-items:center; }
+#password-game #password-game-sound { padding:8px; border-radius:50%; min-height:0; }
+#password-game-sound[aria-pressed=true] path:last-child,
+#password-game-sound[aria-pressed=false] path:nth-child(2) { display:none; }
+.pg-audio > div {
+    visibility:hidden;
+    opacity:0;
+    transition:opacity .12s,visibility 0s .12s;
+    gap:8px;
+    background:#0c1e2e;
+    padding:8px 12px;
+    border-radius:20px;
 }
-
-@media (max-width: 980px) {
-    .password-game-layout { grid-template-columns: 1fr; }
-    .password-game-editor { position: static; }
-    .password-game-rules { max-height: 52vh; }
-    .password-game-topbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .password-game-topbar button { grid-column: 1 / -1; }
+.pg-audio:is(:hover,:has(:focus-visible),:has(input:active)) > div { opacity:1; visibility:visible; transition-delay:0s; }
+#pg-volume { width:100px; height:20px; padding:0; accent-color:var(--gold); }
+.pg-audio output { min-width:40px; font-size:13px; }
+#password-game-result { justify-items:center; gap:24px; padding:32px 5%; }
+.pg-award { color:var(--gold); font-size:66px; line-height:1; text-shadow:0 0 22px #e9bd6e80; }
+.password-game-result-stats { display:grid; grid-template-columns:repeat(4,1fr); width:min(100%,760px); border-block:1px solid var(--line-gold); padding:17px 0; }
+.password-game-result-stats div { display:grid; gap:7px; padding:0 12px; }
+.password-game-result-stats div+div { border-left:1px solid var(--line-gold); }
+.password-game-result-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+@container vault (max-width:740px) {
+    #password-game-play { grid-template-columns:min(90cqw,520px); gap:26px; padding:25px 0; }
+    .pg-editor { gap:16px; }
+    #password-game-title { font-size:clamp(22px,6.8cqw,34px); margin-inline:38px; }
+    .pg-instruments { grid-template-columns:1fr min(42%,19dvh) 1fr; }
+    .pg-audio { top:18px; right:16px; }
+    .pg-readout strong { font-size:18px; }
+    #password-game-rules { max-height:clamp(145px,100dvh - 615px,36dvh); }
+    .password-game-result-stats { grid-template-columns:1fr 1fr; row-gap:18px; }
+    .password-game-result-stats div:nth-child(3) { border:0; }
 }
-
-@media (max-width: 650px) {
-    .password-game-start,
-    .password-game-play,
-    .password-game-result { padding: 13px; }
-    .password-game-mode-grid { grid-template-columns: 1fr; }
-    .password-game-result-stats { grid-template-columns: 1fr 1fr; }
-    .password-game-topbar { grid-template-columns: 1fr 1fr; }
-    .password-game-input-row { grid-template-columns: 1fr; }
-    .password-game-input-row button { width: 100%; }
-    .password-game-result-actions { display: grid; width: 100%; grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+    #password-game, #password-game-play, #password-game-result { min-height:calc(100dvh - 116px); }
 }
-
-@media (max-width: 420px) {
-    .password-game-result-stats { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .password-game-rule,
-    .password-game-progress-track span { transition: none; }
-    .password-game-rule.is-new,
-    .password-game-rule.is-broken { animation: none; }
+@media(prefers-reduced-motion:reduce) {
+    #password-game * { animation:none; transition:none; }
 }

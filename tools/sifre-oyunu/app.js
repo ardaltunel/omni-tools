@@ -19,11 +19,10 @@
         input: get("password-game-input"),
         toggle: get("password-game-toggle"),
         length: get("password-game-length"),
-        progressTrack: panel.querySelector(".password-game-progress-track"),
-        progressBar: get("password-game-progress-bar"),
+        dial: panel.querySelector(".pg-dial"),
+        volume: get("pg-volume"),
         finish: get("password-game-finish"),
         rules: get("password-game-rules"),
-        resultMark: panel.querySelector(".password-game-result-mark"),
         resultKicker: get("password-game-result-kicker"),
         resultTitle: get("password-game-result-title"),
         resultCopy: get("password-game-result-copy"),
@@ -41,6 +40,13 @@
     const defaultStats = Object.freeze({ totalGames: 0, completedGames: 0, bestRule: 0, fastestSeconds: 0, dailyStreak: 0, lastPlayedDate: "" });
     let stats = loadStats();
     let audioContext = null;
+    let volume = 50;
+    let muted = false;
+    try {
+        const saved = JSON.parse(localStorage.getItem("omni.vault.audio"));
+        if (Number.isInteger(saved?.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
+        muted = saved?.muted === true;
+    } catch { /* Optional preference. */ }
     let game = createEmptyGame();
 
     function createEmptyGame() {
@@ -52,7 +58,6 @@
             startedAt: 0,
             elapsedSeconds: 0,
             timer: null,
-            soundEnabled: true,
             previousStatuses: new Map(),
             revealToken: 0,
             newRuleId: 1,
@@ -136,11 +141,10 @@
         elements.result.hidden = true;
         elements.play.hidden = false;
         elements.shareStatus.textContent = "";
-        elements.sound.textContent = "🔊 Ses Açık";
-        elements.sound.setAttribute("aria-pressed", "true");
+        updateSound();
         renderGame();
         game.timer = window.setInterval(updateTimer, 250);
-        elements.input.focus();
+        if (window.matchMedia("(pointer: fine)").matches) elements.input.focus({ preventScroll: true });
         playTone("new");
     }
 
@@ -163,11 +167,11 @@
                 if (game.previousStatuses.get(result.id) === true && !result.passed) {
                     game.errors += 1;
                     broken.add(result.id);
-                    playTone("error");
                 }
             });
         }
         results.forEach((result) => game.previousStatuses.set(result.id, result.passed));
+        if (broken.size) playTone("error");
         game.brokenRuleIds = broken;
         return results;
     }
@@ -175,10 +179,12 @@
     function renderGame(results = evaluateCurrent(false)) {
         const length = utils.characters(elements.input.value).length;
         elements.length.textContent = `${length} karakter`;
-        elements.progress.textContent = `${game.unlocked} / 30`;
+        const passed = results.filter(result => result.passed).length;
+        elements.progress.textContent = `${passed} / ${rules.length}`;
         elements.errors.textContent = String(game.errors);
-        elements.progressTrack.setAttribute("aria-valuenow", String(game.unlocked));
-        elements.progressBar.style.width = `${(game.unlocked / 30) * 100}%`;
+        elements.dial.setAttribute("aria-valuenow", String(passed));
+        elements.dial.style.setProperty("--turn", `${passed * 360 / rules.length}deg`);
+        elements.dial.classList.toggle("is-open", passed === rules.length);
         elements.time.textContent = utils.formatTime(game.elapsedSeconds);
         renderRules(results);
         const allActivePass = results.length === game.unlocked && results.every((result) => result.passed);
@@ -220,8 +226,7 @@
             fragment.append(card);
         });
         elements.rules.replaceChildren(fragment);
-        const newCard = elements.rules.querySelector(`[data-rule-id="${game.newRuleId}"]`);
-        if (newCard) window.requestAnimationFrame(() => newCard.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+        if (game.newRuleId || game.brokenRuleIds.size) elements.rules.scrollTop = 0;
         game.newRuleId = 0;
         game.brokenRuleIds = new Set();
     }
@@ -289,7 +294,6 @@
 
         elements.play.hidden = true;
         elements.result.hidden = false;
-        elements.resultMark.textContent = "🏆";
         elements.resultKicker.textContent = "Oyun Tamamlandı";
         elements.resultTitle.textContent = "ŞİFRE USTASI!";
         elements.resultCopy.textContent = "Tüm kuralları aynı anda yerine getirmeyi başardın.";
@@ -345,16 +349,16 @@
     }
 
     function playTone(type) {
-        if (!game.soundEnabled) return;
+        if (muted) return;
         try {
             audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
             const oscillator = audioContext.createOscillator();
             const gain = audioContext.createGain();
             const frequencies = { new: 620, error: 180, complete: 840 };
             oscillator.frequency.value = frequencies[type] || 440;
-            oscillator.type = type === "error" ? "sawtooth" : "sine";
+            oscillator.type = type === "error" ? "triangle" : "sine";
             gain.gain.setValueAtTime(.0001, audioContext.currentTime);
-            gain.gain.exponentialRampToValueAtTime(.06, audioContext.currentTime + .01);
+            gain.gain.exponentialRampToValueAtTime(.035 * volume / 100, audioContext.currentTime + .01);
             gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + (type === "complete" ? .34 : .14));
             oscillator.connect(gain).connect(audioContext.destination);
             oscillator.start();
@@ -381,12 +385,25 @@
         elements.toggle.setAttribute("aria-pressed", String(show));
         elements.input.focus({ preventScroll: true });
     });
+    function updateSound() {
+        elements.sound.setAttribute("aria-pressed", String(!muted));
+        elements.sound.setAttribute("aria-label", muted ? "Sesi aç" : "Sesi kapat");
+        elements.volume.value = muted ? 0 : volume;
+        elements.volume.nextElementSibling.textContent = "%" + elements.volume.value;
+        try { localStorage.setItem("omni.vault.audio", JSON.stringify({ volume, muted })); } catch {}
+    }
+
     elements.sound.addEventListener("click", () => {
-        game.soundEnabled = !game.soundEnabled;
-        elements.sound.textContent = game.soundEnabled ? "🔊 Ses Açık" : "🔇 Sessiz";
-        elements.sound.setAttribute("aria-pressed", String(game.soundEnabled));
-        if (game.soundEnabled) playTone("new");
+        muted = !muted;
+        updateSound();
+        playTone("new");
     });
+    elements.volume.addEventListener("input", () => {
+        muted = elements.volume.valueAsNumber === 0;
+        if (!muted) volume = elements.volume.valueAsNumber;
+        updateSound();
+    });
+    elements.volume.addEventListener("change", () => playTone("new"));
     elements.finish.addEventListener("click", finishGame);
     elements.replay.addEventListener("click", startGame);
     elements.share.addEventListener("click", shareResult);

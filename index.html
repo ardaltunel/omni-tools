@@ -102,7 +102,7 @@
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=4">
     <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
-    <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=2">
+    <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=3">
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=1">
     <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
@@ -3341,37 +3341,52 @@ Disallow:</code></pre>
             </section>
 
             <section id="password-game" class="tool-panel password-game-panel" aria-labelledby="password-game-title">
-                <div class="panel-heading password-game-heading">
-                    <div>
-                        <span class="password-game-eyebrow">Kümülatif Bulmaca</span>
+                <section id="password-game-play" class="password-game-play" aria-labelledby="password-game-title" hidden>
+                    <div class="pg-audio">
+                        <button id="password-game-sound" type="button" aria-label="Sesi kapat" aria-pressed="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8q3 4 0 8m3-11q5 7 0 14"/><path d="m16 9 6 6m0-6-6 6"/>
+                            </svg>
+                        </button>
+                        <div><input id="pg-volume" aria-label="Ses seviyesi" type="range" min="0" max="100" value="50"><output for="pg-volume">%50</output></div>
+                    </div>
+                    <section class="pg-editor">
                         <h2 id="password-game-title">Şifre Oyunu</h2>
-                        <p>Kurallar gittikçe zorlaşıyor. Tek bir şifreyle hepsini geçebilir misin?</p>
-                    </div>
-                </div>
-
-                <section id="password-game-play" class="password-game-play" aria-labelledby="password-game-play-title" hidden>
-                    <div class="password-game-topbar">
-                        <div><span>Mod</span><strong id="password-game-mode-label">Normal</strong></div><div><span>Süre</span><strong id="password-game-time">00:00</strong></div><div><span>Kural</span><strong id="password-game-progress">1 / 30</strong></div><div><span>Hata</span><strong id="password-game-errors">0</strong></div><button id="password-game-sound" class="ghost-button" type="button" aria-pressed="true">🔊 Ses Açık</button>
-                    </div>
-                    <div class="password-game-layout">
-                        <section class="password-game-editor" aria-labelledby="password-game-play-title">
-                            <div class="password-game-editor-heading"><div><span>Tek şifre, tüm kurallar</span><h3 id="password-game-play-title">Şifreni oluştur</h3></div><small id="password-game-length">0 karakter</small></div>
-                            <div class="password-game-input-row"><input id="password-game-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buraya yaz..."><button id="password-game-toggle" class="secondary-button" type="button" aria-pressed="true">Gizle</button></div>
-                            <div class="password-game-progress-track" role="progressbar" aria-label="Açılan kural ilerlemesi" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1"><span id="password-game-progress-bar"></span></div>
-                            <p class="password-game-editor-note">Yeni bir kural açıldığında eski kurallar da geçerli kalır.</p>
-                            <button id="password-game-finish" class="primary-button password-game-finish" type="button" disabled>Şifrem Hazır</button>
-                        </section>
-                        <section class="password-game-rules-panel" aria-labelledby="password-game-rules-title">
-                            <div class="password-game-rules-heading"><div><span>Canlı Kontrol</span><h3 id="password-game-rules-title">Aktif Kurallar</h3></div><small>En yeni kural üstte</small></div>
-                            <div id="password-game-rules" class="password-game-rules"></div>
-                        </section>
-                    </div>
+                        <div class="pg-instruments">
+                            <div class="pg-readout"><span>Süre</span><strong id="password-game-time">00:00</strong></div>
+                            <div class="pg-dial" role="progressbar" aria-label="Geçerli kurallar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+                                <div class="pg-ring"></div>
+                                <div class="pg-knob">
+                                    <svg viewBox="0 0 48 52" aria-hidden="true">
+                                        <path class="pg-shackle" d="M11 24V15a13 13 0 0 1 26 0v9" stroke="currentColor" stroke-width="5" fill="none"/>
+                                        <path fill="currentColor" fill-rule="evenodd" d="M8 20h32q4 0 4 4v22q0 4-4 4H8q-4 0-4-4V24q0-4 4-4M22 36l-1 6h6l-1-6a4 4 0 1 0-4 0"/>
+                                    </svg>
+                                    <strong id="password-game-progress">0 / 30</strong>
+                                </div>
+                            </div>
+                            <div class="pg-readout"><span>Hata</span><strong id="password-game-errors">0</strong></div>
+                        </div>
+                        <div class="pg-entry">
+                            <div class="pg-label"><label for="password-game-input">Oyun şifren</label><small id="password-game-length">0 karakter</small></div>
+                            <div class="pg-input-row">
+                                <input id="password-game-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Şifreni yaz…" aria-describedby="pg-note">
+                                <button id="password-game-toggle" type="button" aria-pressed="true">Gizle</button>
+                            </div>
+                            <p id="pg-note">Yalnızca bu oyun için bir şifre uydur.</p>
+                        </div>
+                        <button id="password-game-finish" class="pg-gold" type="button" disabled>Kasayı Aç</button>
+                    </section>
+                    <section class="pg-ledger" aria-labelledby="password-game-rules-title">
+                        <h3 id="password-game-rules-title">Kurallar</h3>
+                        <p>Yeni kural açıldığında önceki kurallar da geçerli kalır.</p>
+                        <div id="password-game-rules" tabindex="0" aria-label="Açılan kurallar"></div>
+                    </section>
                 </section>
 
                 <section id="password-game-result" class="password-game-result" aria-labelledby="password-game-result-title" hidden>
-                    <div class="password-game-result-mark" aria-hidden="true">🏆</div><span id="password-game-result-kicker">Oyun Tamamlandı</span><h3 id="password-game-result-title">ŞİFRE USTASI!</h3><p id="password-game-result-copy">Tüm kuralları aynı anda yerine getirmeyi başardın.</p>
+                    <div class="pg-award" aria-hidden="true">✦</div><span id="password-game-result-kicker">Oyun Tamamlandı</span><h3 id="password-game-result-title">ŞİFRE USTASI!</h3><p id="password-game-result-copy">Tüm kuralları aynı anda yerine getirmeyi başardın.</p>
                     <div class="password-game-result-stats"><div><span>Kural</span><strong id="password-game-result-rules">30 / 30</strong></div><div><span>Süre</span><strong id="password-game-result-time">00:00</strong></div><div><span>Şifre Uzunluğu</span><strong id="password-game-result-length">0</strong></div><div><span>Hata Sayısı</span><strong id="password-game-result-errors">0</strong></div></div>
-                    <div class="password-game-result-actions"><button id="password-game-replay" class="primary-button" type="button">Tekrar Oyna</button><button id="password-game-share" class="secondary-button" type="button">Sonucu Paylaş</button><button id="password-game-home" class="ghost-button" type="button">Ana Sayfaya Dön</button></div>
+                    <div class="password-game-result-actions"><button id="password-game-replay" class="pg-gold" type="button">Tekrar Oyna</button><button id="password-game-share" class="secondary-button" type="button">Sonucu Paylaş</button><button id="password-game-home" class="ghost-button" type="button">Ana Sayfaya Dön</button></div>
                     <p id="password-game-share-status" class="password-game-share-status" aria-live="polite"></p>
                 </section>
                 <p id="password-game-live" class="sr-only" aria-live="polite"></p>
@@ -6134,7 +6149,7 @@ Disallow:</code></pre>
     <script src="tools/sifre-oyunu/utils.js?v=1"></script>
     <script src="tools/sifre-oyunu/rules.js?v=1"></script>
     <script src="tools/sifre-oyunu/engine.js?v=1"></script>
-    <script src="tools/sifre-oyunu/app.js?v=3"></script>
+    <script src="tools/sifre-oyunu/app.js?v=4"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
     <script src="tools/pdf-toolbox/app.js?v=3"></script>
