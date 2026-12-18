@@ -328,3 +328,24 @@
 @media (prefers-reduced-motion: reduce) {
     .roulette-app *, .roulette-app *::after { transition: none; animation: none; }
 }
+/* Keep the controls above the rail on short laptop screens. */
+@media (min-width: 1200px) {
+    #roulette .roulette-app { padding-block: 16px clamp(70px, 10dvh, 130px); }
+}
+@container roulette-app (min-width: 871px) {
+    .roulette-header { padding-bottom: 9px; margin-bottom: 14px; }
+    .roulette-header > div:first-child { display: flex; align-items: baseline; gap: 16px; }
+    .roulette-header p { margin: 0; }
+    .roulette-wheel-stage { max-width: clamp(320px, 57dvh, 730px); }
+    .roulette-history-section { margin-top: 15px; padding-block: 10px 2px; }
+    .roulette-status { min-height: 2.6em; margin-bottom: 6px; }
+    .roulette-section-heading { margin-bottom: 5px; }
+    .roulette-bet-preview { height: 1.5em; min-height: 1.5em; margin-bottom: 10px; }
+    .roulette-table { aspect-ratio: 2.62; }
+    .roulette-bankroll-tray { margin-top: 14px; }
+    .roulette-wallet { padding-bottom: 6px; }
+    .roulette-chips { padding-top: 11px; }
+    .roulette-wagers-section:has(.roulette-wagers:empty) { display: none; }
+}
+@container roulette-app (max-width: 870px) {
+    .roulette-wagers-section { background: #061d16df; border-radius: 12px; padding: 12px; }
