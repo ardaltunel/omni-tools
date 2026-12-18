@@ -1,11 +1,9 @@
 const parollaRoot = document.getElementById("parolla");
 const parollaStartButton = document.getElementById("parolla-start");
 const parollaEndButton = document.getElementById("parolla-end");
-const parollaRestartButton = document.getElementById("parolla-restart");
 const parollaPassButton = document.getElementById("parolla-pass");
 const parollaForm = document.getElementById("parolla-form");
 const parollaAnswer = document.getElementById("parolla-answer");
-const parollaIntro = document.getElementById("parolla-intro");
 const parollaPlay = document.getElementById("parolla-play");
 const parollaFinal = document.getElementById("parolla-final");
 const parollaTime = document.getElementById("parolla-time");
@@ -18,10 +16,11 @@ const parollaCorrect = document.getElementById("parolla-correct");
 const parollaWrong = document.getElementById("parolla-wrong");
 const parollaPassed = document.getElementById("parolla-passed");
 const parollaLetterList = document.getElementById("parolla-letter-list");
-const parollaFinalCorrect = document.getElementById("parolla-final-correct");
-const parollaFinalWrong = document.getElementById("parolla-final-wrong");
-const parollaFinalPassed = document.getElementById("parolla-final-passed");
-const parollaFinalScore = document.getElementById("parolla-final-score");
+const parollaCategory = document.getElementById("parolla-category");
+const parollaOutcome = document.getElementById("parolla-outcome");
+const parollaVolume = document.getElementById("parolla-volume");
+const parollaMute = document.getElementById("parolla-mute");
+const parollaPercent = document.getElementById("parolla-percent");
 const parollaFinalAnswered = document.getElementById("parolla-final-answered");
 const parollaFinalWrongAnswers = document.getElementById("parolla-final-wrong-answers");
 const parollaFinalPassedLetters = document.getElementById("parolla-final-passed-letters");
@@ -50,14 +49,26 @@ const parollaState = {
 function initParolla() {
     if (!parollaRoot) return;
     parollaStartButton.addEventListener("click", startParollaGame);
-    parollaRestartButton?.addEventListener("click", startParollaGame);
     parollaEndButton.addEventListener("click", () => finishParollaGame("early"));
     parollaPassButton.addEventListener("click", passParollaQuestion);
     parollaForm.addEventListener("submit", submitParollaAnswer);
     parollaAnswer.addEventListener("input", startParollaTimer);
     document.addEventListener("tool-activated", handleParollaActivation);
     window.addEventListener("beforeunload", clearParollaTimer);
-    renderParollaLetterList();
+    initParollaVolume();
+    parollaAlphabet.forEach((letter, index) => {
+        const tile = document.createElement("span");
+        const angle = (index / parollaAlphabet.length) * 2 * Math.PI;
+        tile.style.left = `${50 + 44.8 * Math.sin(angle)}%`;
+        tile.style.top = `${50 - 44.8 * Math.cos(angle)}%`;
+        tile.setAttribute("role", "listitem");
+        tile.textContent = letter;
+        parollaLetterList.append(tile);
+    });
+    if (parollaRoot.classList.contains("active")) {
+        parollaAutoStarted = true;
+        startParollaGame();
+    }
 }
 
 function handleParollaActivation(event) {
@@ -80,17 +91,14 @@ function startParollaGame() {
     parollaState.playing = true;
     parollaState.timerStarted = false;
 
-    parollaIntro.hidden = true;
     parollaFinal.hidden = true;
     parollaPlay.hidden = false;
-    parollaStartButton.disabled = true;
-    parollaEndButton.hidden = false;
-    parollaEndButton.disabled = false;
-    parollaFeedback.textContent = "";
+    showParollaFeedback("İlk harfi yazdığında veya pas geçtiğinde süre başlar.", "muted");
 
     renderParollaHud();
+    renderParollaLetterList();
     renderParollaQuestion();
-    parollaAnswer.focus();
+    if (window.matchMedia("(pointer:fine)").matches) parollaAnswer.focus({ preventScroll: true });
 }
 
 function buildParollaRound() {
@@ -220,14 +228,25 @@ function renderParollaQuestion() {
     const question = getCurrentParollaQuestion();
     if (!question) return;
     parollaLetter.textContent = question.letter;
+    parollaCategory.textContent = `${question.letter} harfi · ${question.category} · ${question.points} puan`;
     parollaQuestion.textContent = question.question;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        parollaLetter.animate([
+            { transform: "perspective(450px) rotateX(-65deg)", opacity: 0 },
+            { transform: "perspective(450px) rotateX(0)", opacity: 1 },
+        ], { duration: 320, easing: "ease-out" });
+    }
     parollaAnswer.value = "";
 }
 
 function renderParollaHud() {
     parollaTime.textContent = formatParollaTime(parollaState.secondsLeft);
+    parollaRoot.style.setProperty("--remaining", `${100 * parollaState.secondsLeft / parollaDurationSeconds}%`);
+    parollaTime.classList.toggle("urgent", parollaState.secondsLeft <= 30);
     parollaScore.textContent = parollaState.score;
-    parollaProgress.textContent = `${Math.min(parollaState.currentIndex + 1, parollaState.questions.length)}/${parollaState.questions.length || parollaAlphabet.length}`;
+    const total = parollaState.questions.length;
+    const progress = parollaState.playing ? Math.min(parollaState.currentIndex + 1, total) : parollaState.answers.length;
+    parollaProgress.textContent = `${progress}/${total}`;
     parollaCorrect.textContent = parollaState.correct;
     parollaWrong.textContent = parollaState.wrong;
     parollaPassed.textContent = parollaState.passed;
@@ -235,11 +254,14 @@ function renderParollaHud() {
 
 function renderParollaLetterList() {
     const activeLetter = getCurrentParollaQuestion()?.letter;
-    parollaLetterList.innerHTML = parollaAlphabet.map((letter) => {
+    const labels = { correct: "doğru", wrong: "yanlış", passed: "pas" };
+    parollaAlphabet.forEach((letter, index) => {
         const status = parollaState.statusByLetter[letter] || "";
-        const active = parollaState.playing && letter === activeLetter ? "active" : "";
-        return `<span class="${status} ${active}">${letter}</span>`;
-    }).join("");
+        const tile = parollaLetterList.children[index];
+        const active = parollaState.playing && letter === activeLetter;
+        tile.className = active ? "current" : status;
+        tile.setAttribute("aria-label", `${letter}, ${active ? "sıradaki" : labels[status] || "bekliyor"}`);
+    });
 }
 
 function finishParollaGame(reason) {
@@ -247,11 +269,10 @@ function finishParollaGame(reason) {
     clearParollaTimer();
     parollaState.playing = false;
     parollaPlay.hidden = true;
-    parollaIntro.hidden = true;
     parollaFinal.hidden = false;
-    parollaStartButton.disabled = false;
-    parollaEndButton.hidden = true;
-    parollaEndButton.disabled = true;
+    parollaFinal.querySelectorAll("details").forEach(item => item.open = false);
+    parollaOutcome.textContent = reason === "time" ? "Süre doldu" : reason === "complete" ? "Tur tamamlandı" : "Tur bitti";
+    parollaLetter.textContent = "✓";
     parollaFeedback.textContent = "";
 
     const answeredLetters = parollaState.answers
@@ -261,10 +282,6 @@ function finishParollaGame(reason) {
     const passedLetters = parollaState.answers
         .filter((answer) => answer.status === "passed");
 
-    parollaFinalCorrect.textContent = parollaState.correct;
-    parollaFinalWrong.textContent = parollaState.wrong;
-    parollaFinalPassed.textContent = parollaState.passed;
-    parollaFinalScore.textContent = parollaState.score;
     renderParollaFinalAnswered(answeredLetters);
     renderParollaFinalWrongAnswers(wrongAnswers);
     renderParollaFinalPassedLetters(passedLetters);
@@ -387,10 +404,33 @@ function recordParollaAnswer(answer) {
 function startParollaTimer() {
     if (!parollaState.playing || parollaState.timerStarted) return;
     parollaState.timerStarted = true;
+    parollaFeedback.textContent = "";
     parollaState.timerId = setInterval(tickParollaTimer, 1000);
 }
 
+function initParollaVolume() {
+    let lastVolume = 100;
+    function apply(level) {
+        if (level > 0) lastVolume = level;
+        parollaVolume.value = level;
+        parollaPercent.value = `%${level}`;
+        parollaMute.setAttribute("aria-pressed", String(level > 0));
+        parollaMute.setAttribute("aria-label", level ? "Sesi kapat" : "Sesi aç");
+        try {
+            localStorage.setItem("parolla-volume", JSON.stringify({ level, lastVolume }));
+        } catch { /* Ses ayarı bu oturumda geçerli kalır. */ }
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem("parolla-volume"));
+        if (saved?.lastVolume > 0 && saved.lastVolume <= 100) lastVolume = Number(saved.lastVolume);
+        if (Number.isInteger(saved?.level) && saved.level >= 0 && saved.level <= 100) apply(saved.level);
+    } catch { /* Varsayılan ses düzeyini koru. */ }
+    parollaMute.addEventListener("click", () => apply(parollaVolume.valueAsNumber ? 0 : lastVolume));
+    parollaVolume.addEventListener("input", () => apply(parollaVolume.valueAsNumber));
+}
+
 function playParollaSound(type) {
+    if (!parollaVolume.valueAsNumber) return;
     const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextConstructor) return;
 
@@ -409,7 +449,7 @@ function playParollaSound(type) {
     oscillator.frequency.setValueAtTime(isCorrect ? 640 : 180, now);
     oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 880 : 120, now + 0.14);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.12 * parollaVolume.valueAsNumber / 100, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
 
     oscillator.connect(gain);
