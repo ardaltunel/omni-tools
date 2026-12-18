@@ -210,7 +210,7 @@ class Shape {
         const view = `${color}${pieces[piece]}`;
         return `
             <span class="chess-symbol ${player}" aria-hidden="true">
-                <img src="tools/chess/classic.svg?v=1#${view}" alt="">
+                <img src="tools/chess/classic/${view}.png" alt="">
             </span>
         `;
     }

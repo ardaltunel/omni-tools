@@ -45,7 +45,7 @@
                 if (piece) {
                     const img = new Image();
                     img.alt = "";
-                    img.src = "tools/chess/classic.svg?v=1#" + symbol;
+                    img.src = "tools/chess/classic/" + symbol + ".png";
                     cell.append(img);
                 }
                 cell.setAttribute("aria-label", sq + (piece ? " " + color(piece.color) + " " + names[piece.type] : ""));

@@ -35,7 +35,7 @@ function initCoach() {
         draggable: true,
         showNotation: false,
         position: "start",
-        pieceTheme: "tools/chess/classic.svg?v=1#{piece}",
+        pieceTheme: "tools/chess/classic/{piece}.png",
         onDragStart: handleCoachDragStart,
         onDrop: handleCoachDrop,
         onSnapEnd: () => coachBoard.position(coachGame.fen()),
