@@ -113,7 +113,6 @@ function playCoachSuggestion() {
     if (!move) return;
     const played = coachGame.move(move);
     if (!played) return;
-    window.chessSound.play("chess-coach", Boolean(played.captured));
     coachBoard.position(coachGame.fen(), false);
     removeCoachHighlights();
     renderCoachShell();
@@ -131,7 +130,6 @@ function handleCoachDrop(source, target) {
     coachBoardElement.classList.remove("dragging");
     const move = coachGame.move({ from: source, to: target, promotion: "q" });
     if (move === null) return "snapback";
-    window.chessSound.play("chess-coach", Boolean(move.captured));
     renderCoachShell();
     analyzeCoachPosition();
 }

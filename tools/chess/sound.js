@@ -58,7 +58,7 @@
     }
 
     function play(panel, capture) {
-        if (muted || document.hidden || !document.getElementById(panel).classList.contains("active")) return;
+        if (panel !== "chess" || muted || document.hidden || !document.getElementById(panel).classList.contains("active")) return;
         unlock();
         if (!tap) return;
         const now = context.currentTime;
@@ -88,7 +88,8 @@
         try { localStorage.setItem(key, JSON.stringify({version: 2, volume, muted})); } catch {}
     }
 
-    for (const panel of document.querySelectorAll(".chess-table")) {
+    const panel = document.getElementById("chess");
+    if (panel) {
         const control = document.createElement("div");
         control.className = "chess-volume";
         control.innerHTML = `
