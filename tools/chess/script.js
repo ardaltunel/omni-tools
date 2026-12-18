@@ -1376,13 +1376,21 @@ class ChessController {
         this.view.locked = true;
         this.updateStatus("Bot hamle düşünüyor.");
         const level = this.level;
-        const play = action => {
-            this.view.locked = false;
-            if (action) this.view.playAiAction(action);
-            else this.updateStatus("Botun hamlesi kalmadı.");
+        const earliestMove = performance.now() + 1000;
+        const play = (action, fallbackUsed = false) => {
+            // Count engine search time toward the visible thinking pause.
+            this.botTimer = setTimeout(() => {
+                if (window.chessTool !== this || this.game.turn !== "BLACK") return;
+                this.view.locked = false;
+                if (!action) return this.updateStatus("Botun hamlesi kalmadı.");
+                this.view.playAiAction(action);
+                if (fallbackUsed && !this.view.locked) {
+                    this.updateStatus("Motor kullanılamadı. Basit bot oynadı. Sıra sende.");
+                }
+            }, Math.max(0, earliestMove - performance.now()));
         };
         if (level === "easy") {
-            this.botTimer = setTimeout(() => play(this.game.pickAiAction("easy")), 360);
+            play(this.game.pickAiAction("easy"));
             return;
         }
 
@@ -1400,8 +1408,7 @@ class ChessController {
         }
         const fallback = () => {
             this.stopBot();
-            play(this.game.pickAiAction(level));
-            if (!this.view.locked) this.updateStatus("Motor kullanılamadı. Basit bot oynadı. Sıra sende.");
+            play(this.game.pickAiAction(level), true);
         };
         try {
             const engine = this.engine ??= new Worker("tools/chess-coach/stockfish.asm.js");
@@ -1410,7 +1417,7 @@ class ChessController {
             };
             engine.onmessage = ({data}) => {
                 if (this.engine !== engine || !data.startsWith("bestmove ")) return;
-                engine.onmessage = null;
+                engine.onmessage = engine.onerror = null;
                 clearTimeout(this.botTimer);
                 const action = choices.get(data.split(" ")[1]);
                 if (!action) return fallback();
