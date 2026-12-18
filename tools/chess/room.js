@@ -55,9 +55,14 @@
             cell.classList.toggle("last",last?.from === sq || last?.to === sq);
             cell.classList.toggle("check",check && piece?.type === "k" && piece.color === game.turn());
         }
-        if (game.game_over()) ui("note").textContent = "Yeni bir maç için odadan ayrılıp tekrar oda kurabilirsin.";
-        if (game.in_checkmate()) status(game.turn() === side ? "Şah mat. Kaybettin." : "Şah mat. Kazandın!");
-        else if (game.in_draw()) status(game.in_stalemate() ? "Pat. Oyun berabere." : "Oyun berabere.");
+        if (game.game_over()) {
+            ui("note").textContent = "Yeni bir maç için odadan ayrılıp tekrar oda kurabilirsin.";
+            const winner = game.in_checkmate() ? (game.turn() === "w" ? "b" : "w") : null;
+            const reason = winner ? "Şah mat" : game.in_stalemate() ? "Pat" :
+                game.insufficient_material() ? "Yetersiz taş" :
+                game.in_threefold_repetition() ? "Üç konum tekrarı" : "50 hamle kuralı";
+            showChessResult(winner,side,reason,moves.length,true);
+        }
         else if (ready) status((check ? "Şah! " : "") + (game.turn() === side ? "Sıra sende." : "Arkadaşının hamlesi bekleniyor."));
     }
 

@@ -1,3 +1,40 @@
+.chess-result {
+    margin:auto; width:min(390px,92vw); padding:28px 24px 24px; box-sizing:border-box;
+    text-align:center; color:#fff5dc; border:1px solid #d8b474; border-radius:20px;
+    background:radial-gradient(ellipse at 50% 0,#235e4d,#0a382e 60%,#06271f);
+    box-shadow:inset 0 0 0 5px #08291f,inset 0 0 0 6px #f7d99b40,0 22px 70px #00130ec9;
+}
+.chess-result::backdrop { background:#00181199; backdrop-filter:blur(3px) }
+.chess-result .result-emblem {
+    display:flex; justify-content:center; align-items:center; gap:16px;
+    color:#ffe1a0; filter:drop-shadow(0 3px 3px #001d15);
+}
+.result-emblem::before,.result-emblem::after {
+    content:""; width:23%; height:1px; background:linear-gradient(90deg,transparent,#dcb976);
+}
+.result-emblem::after { transform:rotate(180deg) }
+.chess-result h3 { font:bold clamp(30px,7vw,40px)/1.15 Georgia,serif; margin:12px 0 4px; color:#ffe4ad; text-shadow:0 2px 2px #001710 }
+.chess-result p { margin:0; color:#d7e7df; font-size:15px }
+.result-score {
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; margin:22px 0;
+    border-block:1px solid #edce924f; padding:14px 0; background:linear-gradient(90deg,transparent,#00171059,transparent);
+}
+.result-score strong { font:bold 28px Georgia,serif }
+.result-score span { display:flex; align-items:center; justify-content:center; gap:7px; font-size:14px }
+.result-score i { width:13px; height:13px; background:#fff9ed; border-radius:50%; border:1px solid #ffffff66 }
+.result-score span:last-child i { background:#161b19 }
+.chess-result form { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.chess-result button {
+    min-height:44px; border-radius:9px; border:1px solid #d0b17e96; background:linear-gradient(#16483d,#072822);
+    color:#fff2d6; font-size:14px; font-weight:700; cursor:pointer;
+}
+.chess-result button.brass { background:linear-gradient(#ffebbe,#deb06a); color:#321e0b; border-color:#ffe4ac }
+.chess-result button:hover { filter:brightness(1.12) }
+.chess-result button:focus-visible { outline:2px solid #fff; outline-offset:3px }
+@media (prefers-reduced-motion:no-preference) {
+    .chess-result[open] { animation:chess-finish .24s ease-out }
+    @keyframes chess-finish { from { opacity:0; transform:translateY(8px) scale(.97) } }
+}
 #chess [hidden] { display:none !important }
 #match-controls { display:grid; gap:12px; min-width:0 }
 #match-link { width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }

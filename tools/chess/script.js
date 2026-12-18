@@ -912,12 +912,6 @@ class Game {
         this.board.pieceMove(piece, location);
         this.turn = this.turn === "WHITE" ? "BLACK" : "WHITE";
         this.board.piecesUpdate(this.moveIndex);
-        const state = this.moveResultState();
-        if (!state.moves && !state.captures) {
-            alert(state.stalemate
-                ? "Stalemate!"
-                : `${this.turn === "WHITE" ? "Black" : "White"} Wins!`);
-        }
         return castledId;
     }
 
@@ -1259,6 +1253,43 @@ class View {
     }
 }
 
+function showChessResult(winner, side, reason, plies, online = false) {
+    const panel = document.getElementById("chess");
+    const title = !winner ? "Berabere" : winner === side ? "Kazandın!" : "Kaybettin";
+    const score = !winner ? "½ – ½" : winner === "w" ? "1 – 0" : "0 – 1";
+    const status = document.getElementById("chess-status");
+    status.textContent = reason + " · " + title;
+    document.getElementById("chess-turn").textContent = "Bitti";
+    if (!panel.classList.contains("active") || panel.querySelector(".chess-result")) return;
+
+    const dialog = document.createElement("dialog");
+    dialog.className = "chess-result";
+    dialog.setAttribute("aria-labelledby","chess-result-title");
+    dialog.innerHTML = `
+        <div class="result-emblem" aria-hidden="true">
+            ${winner === side ? `<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+                <path d="M12 10H4q0 15 13 15m19-15h8q0 15-13 15M24 30v9M15 42h18M20 39h8"/>
+                <path fill="currentColor" d="M12 6h24c0 17-5 24-12 24S12 23 12 6Z"/>
+                <path fill="#715221" stroke="none" d="m24 10 2 5 5 .4-4 3.3 1.3 5-4.3-2.8-4.3 2.8 1.3-5-4-3.3 5-.4Z"/>
+            </svg>` : `<img width="54" height="54" src="tools/chess/classic/${side}K.png" alt="">`}
+        </div>
+        <h3 id="chess-result-title">${title}</h3>
+        <p>${reason} · ${Math.ceil(plies/2)} hamle</p>
+        <div class="result-score">
+            <span><i></i>Beyaz</span><strong>${score}</strong><span><i></i>Siyah</span>
+        </div>
+        <form method="dialog">
+            <button value="view">Tahtayı incele</button>
+            <button value="next" class="brass">${online ? "Odadan ayrıl" : "Yeni oyun"}</button>
+        </form>`;
+    dialog.onclose = () => {
+        dialog.remove();
+        if (dialog.returnValue === "next") document.getElementById(online ? "match-exit" : "chess-new").click();
+    };
+    panel.append(dialog);
+    dialog.showModal();
+}
+
 class ChessController {
     constructor(game, view, level = "normal") {
         this.game = game;
@@ -1293,6 +1324,13 @@ class ChessController {
         window.chessSound.play("chess", type === "CAPTURE");
         this.moveCount++;
         this.updateStatus();
+        const state = this.game.moveResultState();
+        if (!state.moves && !state.captures) {
+            this.view.locked = true;
+            const winner = state.checked ? (this.game.turn === "BLACK" ? "w" : "b") : null;
+            showChessResult(winner,"w",winner ? "Şah mat" : "Pat",this.moveCount);
+            return;
+        }
         if (this.game.turn === "BLACK") {
             this.scheduleBotMove();
         }
@@ -1318,9 +1356,9 @@ class ChessController {
         this.updateStatus("Bot hamle düşünüyor.");
         this.botTimer = window.setTimeout(() => {
             const action = this.game.pickAiAction(this.level);
-            this.view.playAiAction(action);
             this.view.locked = false;
-            this.updateStatus(action ? "Sıra sende. Beyaz taşları oynat." : "Botun hamlesi kalmadı.");
+            if (action) this.view.playAiAction(action);
+            else this.updateStatus("Botun hamlesi kalmadı.");
         }, this.level === "easy" ? 360 : this.level === "hard" ? 620 : 480);
     }
 }
