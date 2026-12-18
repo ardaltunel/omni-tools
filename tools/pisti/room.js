@@ -184,8 +184,9 @@ window.OmniPistiRoom = function setupRoom({
         ui("join").textContent = id ? "Odaya katıl" : "Oda kur";
         ui("exit").textContent = "Vazgeç";
         ui("link").hidden = ui("copy").hidden = true;
-        status(id ? "İki kişilik Pişti daveti aldın. Yalnızca güvendiğin kişilerle bağlan." :
-            "Hedef puanı seç ve oda bağlantısını arkadaşına gönder. Maç boyunca bu sekmeyi açık tut.");
+        ui("title").textContent = id ? "Pişti daveti" : "Arkadaşla oyna";
+        status(id ? "İki kişilik bir masaya davet edildin. Yalnızca güvendiğin kişilerle bağlan." :
+            "Bir oda kur ve davet bağlantısını arkadaşına gönder.");
         dialog.showModal();
         syncActivity();
     }
@@ -206,6 +207,7 @@ window.OmniPistiRoom = function setupRoom({
         if (room !== r) return;
         dispose(r);
         waiting();
+        ui("title").textContent = "Bağlanılamadı";
         status(message);
         ui("link").hidden = ui("copy").hidden = true;
         ui("join").hidden = false;
@@ -223,6 +225,7 @@ window.OmniPistiRoom = function setupRoom({
             r.ready = false;
             waiting();
             ui("link").hidden = ui("copy").hidden = false;
+            ui("title").textContent = "Bağlantı kesildi";
             status("Arkadaşının yeniden bağlanması bekleniyor.");
         };
         conn.on("error",lost);
@@ -296,7 +299,8 @@ window.OmniPistiRoom = function setupRoom({
                     ui("link").value = url.href;
                     ui("link").hidden = ui("copy").hidden = false;
                     ui("copy").textContent = "Bağlantıyı kopyala";
-                    status("Oda hazır. Arkadaşın bekleniyor.");
+                    ui("title").textContent = "Odan hazır";
+                    status("Bağlantıyı paylaş ve maç boyunca bu sekmeyi açık tut.");
                 } else {
                     const storage = "pisti-" + r.id;
                     r.key ||= random();
@@ -315,7 +319,7 @@ window.OmniPistiRoom = function setupRoom({
     dialog.oncancel = event => { event.preventDefault(); leave(); };
     ui("join").onclick = () => {
         if (!room) enter(location.hash.startsWith("#oda=pisti-") ? invite : null);
-        room.target = Number(ui("target").value);
+        room.target = Number(ui("settings").querySelector("input:checked").value);
         ui("exit").textContent = "Odadan ayrıl";
         ui("settings").hidden = true;
         connect(room);

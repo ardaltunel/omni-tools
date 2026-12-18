@@ -222,11 +222,15 @@
                 <div class="pisti-action-row"><p id="pisti-status" role="status" aria-live="polite"></p><span class="pisti-key-hint">1–4 ile kart oyna</span><button id="pisti-next-round" type="button" class="pisti-primary-button" hidden>Sonraki El</button></div>
             </div>
             <dialog id="pisti-room" class="pisti-dialog" aria-labelledby="pisti-room-title">
+                <div class="pisti-room-fan" aria-hidden="true">${cards.svg(null)}${cards.svg({suit:"spades",rank:"A"})}${cards.svg({suit:"hearts",rank:"A"})}</div>
                 <h3 id="pisti-room-title">Arkadaşla oyna</h3>
                 <p id="pisti-room-status" role="status"></p>
-                <label id="pisti-room-settings">Hedef puan
-                    <select id="pisti-room-target"><option>51</option><option>101</option><option>151</option></select>
-                </label>
+                <fieldset id="pisti-room-settings">
+                    <legend>Hedef puan</legend>
+                    <div class="pisti-room-points">
+                        ${[51,101,151].map(n => `<label><input type="radio" name="pisti-room-target" value="${n}" ${n===51?"checked":""}><span>${n}</span></label>`).join("")}
+                    </div>
+                </fieldset>
                 <input id="pisti-room-link" readonly aria-label="Davet bağlantısı" hidden>
                 <div class="pisti-dialog-actions">
                     <button id="pisti-room-exit">Vazgeç</button>
