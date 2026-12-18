@@ -18,7 +18,7 @@
     --deal-primary:#ffcf78;
     --deal-highlight:#ffda86;
     min-height:var(--stage);
-    background:linear-gradient(180deg,#03061630,transparent 55%,#0005197a),url(theatre.svg) center/100% 100% no-repeat;
+    background:linear-gradient(180deg,#03061630,transparent 55%,#0005197a),url(theatre.svg?v=2) center/100% 100% no-repeat;
 }
 .deal-panel [hidden] {display:none !important;}
 .deal-panel .deal-panel-heading {
