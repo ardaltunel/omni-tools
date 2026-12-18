@@ -7,6 +7,7 @@
     padding:0; color:#fff9ee; background:var(--felt);
     border:1px solid #bd975d; border-radius:18px;
     box-shadow:inset 0 0 44px #06092570;
+    position:relative;
     container:neb / inline-size;
 }
 #nebuu [hidden],#nebuu .forehead-game-panel-heading,#nebuu .forehead-game-message:empty { display:none !important }
@@ -102,10 +103,9 @@
     .forehead-game-category-mark { font-size:30px }
     .forehead-game-category small { display:block; font-size:11px; opacity:.8 }
     #nebuu .forehead-game-duration-grid button { padding:5px }
-    .forehead-game-menu { position:relative }
     .forehead-game-hero { position:static }
-    .neb-audio { top:10px; right:12px }
-    .forehead-game-menu { padding-top:58px }
+    .neb-audio { top:18px; right:18px }
+    .forehead-game-menu { padding-top:68px }
 }
 .forehead-game-debug {
     position: fixed;
