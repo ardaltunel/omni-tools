@@ -1,46 +1,31 @@
-/* The veneer has 40 units of trim on each side of an 800-unit board.
-   Keep both engines' hit areas entirely inside the trim. */
 .staunton-frame {
     min-width: 0;
     justify-self: center;
-    align-self: start;
-    --inlay: 4.54545455%;
     position: relative;
-    width: min(100%, 616px, 71vh);
     aspect-ratio: 1;
-    border-radius: 1.45%;
-    background: #422311;
-    box-shadow:
-        0 1px 0 #a66537, 0 3px 0 #603018, 0 5px 0 #2c1308,
-        0 6px 0 #140803, 0 10px 15px #0007, 0 20px 32px #0003;
-    margin-bottom: 7px;
+    overflow: hidden;
+    border-radius: 5px;
+    --ivory: #eeeed2;
+    --green: #769656;
+    background: var(--ivory);
+    box-shadow: 0 6px 18px #00120d55;
 }
-.staunton-frame::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background:
-        var(--board-face, url(veneers.svg?v=3)) center / 100% 100% no-repeat,
-        repeating-conic-gradient(#834c2e 0 25%, #f0d1a2 0 50%) center / 22.72727273% 22.72727273%;
-}
-.staunton-frame.black-view { --board-face: url(veneers.svg?v=3#black-view); }
 .staunton-frame > :is(.chess-board-shell, .coach-board) {
     position: absolute;
-    inset: var(--inlay);
+    inset: 0;
     width: auto;
     height: auto;
     aspect-ratio: auto;
     border: 0;
     border-radius: 0;
     background: transparent;
-    box-shadow: inset 0 0 5px #210d0773;
+    box-shadow: none;
 }
-.staunton-frame #chess-board .row .tile,
-.staunton-frame .coach-board .square-55d63 {
-    background-color: transparent;
-}
+.staunton-frame .coach-board .white-1e1d7 { background: var(--ivory); }
+.staunton-frame .coach-board .black-3c85d { background: var(--green); }
+.staunton-frame #chess-board .row .tile { background: var(--ivory); }
+.staunton-frame #chess-board .row:nth-child(odd) .tile:nth-child(odd),
+.staunton-frame #chess-board .row:nth-child(even) .tile:nth-child(even) { background: var(--green); }
 .staunton-frame .chess-board-shell {
     --color-highlight-active: #ffde72;
     --color-highlight-move: #075648b3;
@@ -51,8 +36,8 @@
 }
 #coach-guide {
     position: absolute;
-    inset: var(--inlay);
-    width: calc(100% - 2 * var(--inlay));
+    inset: 0;
+    width: 100%;
     height: auto;
     pointer-events: none;
     filter: drop-shadow(0 1px 2px #0007);
@@ -80,11 +65,14 @@
 }
 .staunton-frame .chess-symbol img,
 .staunton-frame .coach-board img {
-    filter: drop-shadow(0 2px 2px #1d0c0666);
+    width: 100%;
+    height: 100%;
+    filter: none;
 }
 
 /* One felt surface shared by play and analysis. */
 .tool-panel.chess-table {
+    position: relative;
     container: table / inline-size;
     color: #fff5dc;
     background:
@@ -225,6 +213,47 @@
 #coach-lines .coach-line span { color: #dfb77a; }
 .table-history strong { flex-shrink: 0; }
 #coach-history { max-height: 5.8em; overflow: auto; text-align: right; }
+.chess-volume {
+    position: absolute;
+    top: 14px;
+    right: 15px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+}
+.chess-volume button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #ffe2a345;
+    background: #082922;
+    color: #ffedc5;
+    cursor: pointer;
+}
+.chess-volume [aria-pressed="true"] .silent,
+.chess-volume [aria-pressed="false"] .waves { display: none; }
+.chess-volume > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #082922;
+    border-radius: 20px;
+    padding: 8px 12px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .12s, visibility 0s .12s;
+}
+.chess-volume:is(:hover, :has(:focus-visible), :has(input:active)) > div {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+.chess-volume input { width: 110px; height: 20px; padding: 0; margin: 0; accent-color: #ffda92; cursor: pointer; }
+.chess-volume span { min-width: 40px; font-size: 13px; text-align: right; }
 @container table (max-width: 760px) {
     .table-setting {
         width: min(100%, 540px);
@@ -232,7 +261,7 @@
         gap: 18px;
     }
     .table-setting .staunton-frame { grid-area: auto; width: 100%; }
-    .table-setting h2 { font-size: 28px; }
+    .table-setting h2 { font-size: 28px; margin-inline: 34px; }
     .table-controls { gap: 14px; }
     .table-score { padding-block: 8px; }
     .table-score dd { font-size: 18px; }

@@ -35,7 +35,7 @@ function initCoach() {
         draggable: true,
         showNotation: false,
         position: "start",
-        pieceTheme: "tools/chess/staunton.svg?v=3#{piece}",
+        pieceTheme: "tools/chess/classic.svg?v=1#{piece}",
         onDragStart: handleCoachDragStart,
         onDrop: handleCoachDrop,
         onSnapEnd: () => coachBoard.position(coachGame.fen()),
@@ -102,7 +102,6 @@ function resetCoach() {
 function flipCoachBoard() {
     coachBoard.flip();
     const black = coachBoard.orientation() === "black";
-    coachBoardElement.closest(".staunton-frame").classList.toggle("black-view", black);
     coachFlip.setAttribute("aria-pressed", String(black));
     coachFlip.title = black ? "Beyaz taşları alta al" : "Siyah taşları alta al";
     if (coachBestUci) highlightCoachMove(coachBestUci);
@@ -112,7 +111,9 @@ function playCoachSuggestion() {
     if (!coachBestUci) return;
     const move = moveFromUci(coachBestUci);
     if (!move) return;
-    coachGame.move(move);
+    const played = coachGame.move(move);
+    if (!played) return;
+    window.chessSound.play("chess-coach", Boolean(played.captured));
     coachBoard.position(coachGame.fen(), false);
     removeCoachHighlights();
     renderCoachShell();
@@ -130,6 +131,7 @@ function handleCoachDrop(source, target) {
     coachBoardElement.classList.remove("dragging");
     const move = coachGame.move({ from: source, to: target, promotion: "q" });
     if (move === null) return "snapback";
+    window.chessSound.play("chess-coach", Boolean(move.captured));
     renderCoachShell();
     analyzeCoachPosition();
 }

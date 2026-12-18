@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+  <style>
+    svg > use { display:none; stroke:#292825; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round }
+    svg > use:target { display:inline }
+    .light { fill:#fcfbfa; color:#363430; stroke:#403e39 }
+    .dark { fill:#565350; color:#1b1a19; stroke:#201f1d }
+    .shade { fill:currentColor; opacity:.16; stroke:none }
+    .gleam { fill:white; opacity:.12; stroke:none }
+  </style>
+  <defs>
+    <g id="pawn">
+      <path d="M24 89Q24 77 33 72Q42 67 43 56H36Q34 56 34 50L42 46A13 13 0 1 1 58 46L66 50Q66 56 64 56H57Q58 67 67 72Q76 77 76 89Z"/>
+      <path class="shade" d="M51 23Q66 35 52 46L59 51L54 55Q55 70 68 75Q60 69 57 55H65V51L57 46Q71 30 51 23M25 86H75V88H25Z"/>
+      <path class="gleam" d="M38 36Q39 25 49 24Q43 29 38 36"/>
+    </g>
+    <g id="foot">
+      <path d="M22 90V85Q22 74 32 74Q50 72 68 74Q78 74 78 85V90Z"/>
+      <path class="shade" d="M64 75Q73 77 73 86H23V89H77Q78 75 64 75"/>
+      <path class="gleam" d="M25 82Q27 72 60 76Q31 76 25 82"/>
+    </g>
+    <g id="rook">
+      <path d="M30 76L33 41Q26 40 26 35L25 21Q29 19 35 19L37 29H42L43 18H57L58 29H63L65 19Q71 19 75 21L74 35Q74 40 67 41L70 76Z"/>
+      <path class="shade" d="M34 41Q61 42 62 75H69L66 40L72 38L74 21L70 21L68 35Z"/>
+      <path d="M33 41Q50 38 67 41" fill="none"/>
+      <use xlink:href="#foot"/>
+    </g>
+    <g id="bishop">
+      <path d="M35 76Q13 53 44 22A7.5 7.5 0 1 1 56 22Q47 35 47 52H54Q54 36 60 27Q85 55 65 76Z"/>
+      <path class="shade" d="M61 30Q77 61 49 74L65 75Q83 53 61 30"/>
+      <path class="gleam" d="M32 58Q30 41 45 27Q35 41 32 58"/>
+      <use xlink:href="#foot"/>
+    </g>
+    <g id="knight">
+      <path d="M30 77Q33 66 43 60Q52 54 49 46Q44 54 36 54L30 60Q27 62 18 57Q12 54 17 48L26 34Q29 24 34 23L38 13Q39 8 43 13L49 19Q90 29 73 77Z"/>
+      <path class="shade" d="M47 20Q78 37 55 61L48 74L72 76Q89 30 47 20M28 59L35 52Q44 51 50 41Q47 53 36 54L30 60Z"/>
+      <path d="M36 34Q38 27 44 29Q44 34 36 34" fill="currentColor" stroke="none"/>
+      <use xlink:href="#foot"/>
+    </g>
+    <g id="queen">
+      <path d="M30 76L18 43A7.5 7.5 0 1 1 26 39L39 53L34 27A7.5 7.5 0 1 1 42 26L50 47L58 26A7.5 7.5 0 1 1 66 27L61 53L74 39A7.5 7.5 0 1 1 82 43L70 76Z"/>
+      <path class="shade" d="M81 29Q85 36 78 40L55 74H70L81 42Q92 36 81 29"/>
+      <use xlink:href="#foot"/>
+    </g>
+    <g id="king">
+      <path fill-rule="evenodd" d="M31 76Q9 60 12 46Q15 23 46 32L45 25H38V15H46V8H54V15H62V25H55L54 32Q85 23 88 46Q91 60 69 76ZM42 62L41 46Q20 39 30 53ZM58 62L70 53Q80 39 59 46Z"/>
+      <path class="shade" d="M72 32Q96 49 54 74H68Q106 43 72 32"/>
+      <use xlink:href="#foot"/>
+    </g>
+  </defs>
+  <use id="wP" class="light" xlink:href="#pawn"/>
+  <use id="wR" class="light" xlink:href="#rook"/>
+  <use id="wN" class="light" xlink:href="#knight"/>
+  <use id="wB" class="light" xlink:href="#bishop"/>
+  <use id="wQ" class="light" xlink:href="#queen"/>
+  <use id="wK" class="light" xlink:href="#king"/>
+  <use id="bP" class="dark" xlink:href="#pawn"/>
+  <use id="bR" class="dark" xlink:href="#rook"/>
+  <use id="bN" class="dark" xlink:href="#knight"/>
+  <use id="bB" class="dark" xlink:href="#bishop"/>
+  <use id="bQ" class="dark" xlink:href="#queen"/>
+  <use id="bK" class="dark" xlink:href="#king"/>
+</svg>

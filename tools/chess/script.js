@@ -210,7 +210,7 @@ class Shape {
         const view = `${color}${pieces[piece]}`;
         return `
             <span class="chess-symbol ${player}" aria-hidden="true">
-                <img src="tools/chess/staunton.svg?v=3#${view}" alt="">
+                <img src="tools/chess/classic.svg?v=1#${view}" alt="">
             </span>
         `;
     }
@@ -1254,7 +1254,8 @@ class ChessController {
         }
     }
 
-    afterMove() {
+    afterMove({ type }) {
+        window.chessSound.play("chess", type === "CAPTURE");
         this.moveCount++;
         this.updateStatus();
         if (this.game.turn === "BLACK") {
