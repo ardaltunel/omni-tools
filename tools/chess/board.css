@@ -215,8 +215,8 @@
 #coach-history { max-height: 5.8em; overflow: auto; text-align: right; }
 .chess-volume {
     position: absolute;
-    top: 14px;
-    right: 15px;
+    top: clamp(26px, 3cqw, 34px);
+    right: clamp(26px, 3cqw, 34px);
     z-index: 5;
     display: flex;
     align-items: center;
@@ -255,13 +255,14 @@
 .chess-volume input { width: 110px; height: 20px; padding: 0; margin: 0; accent-color: #ffda92; cursor: pointer; }
 .chess-volume span { min-width: 40px; font-size: 13px; text-align: right; }
 @container table (max-width: 760px) {
+    .chess-volume { top: 20px; right: 20px; }
     .table-setting {
         width: min(100%, 540px);
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
     }
     .table-setting .staunton-frame { grid-area: auto; width: 100%; }
-    .table-setting h2 { font-size: 28px; margin-inline: 34px; }
+    .table-setting h2 { font-size: clamp(20px, 7cqw, 28px); margin: 5px 42px; }
     .table-controls { gap: 14px; }
     .table-score { padding-block: 8px; }
     .table-score dd { font-size: 18px; }

@@ -14,19 +14,21 @@
 
     // A brief contact noise excites three damped resonances of the board.
     function createTap(ctx) {
-        const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.15), ctx.sampleRate);
+        const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.21), ctx.sampleRate);
         const samples = buffer.getChannelData(0);
         let noise = 0;
         for (let i = 0; i < samples.length; i++) {
             const t = i / buffer.sampleRate;
             const phase = 2 * Math.PI * t;
             noise = 0.6 * noise + 0.4 * (2 * Math.random() - 1);
-            samples[i] = Math.min(1, t * 1800) * (
-                noise * 0.78 * Math.exp(-91 * t) +
-                0.26 * Math.sin(phase * 284) * Math.exp(-65 * t) +
-                0.18 * Math.sin(phase * 619) * Math.exp(-92 * t) +
-                0.13 * Math.sin(phase * 1510) * Math.exp(-133 * t)
+            const hit = Math.min(1, t * 1800) * (
+                noise * 0.78 * Math.exp(-62 * t) +
+                0.26 * Math.sin(phase * 284) * Math.exp(-34 * t) +
+                0.18 * Math.sin(phase * 619) * Math.exp(-58 * t) +
+                0.13 * Math.sin(phase * 1510) * Math.exp(-95 * t)
             );
+            // Give the contact more body while keeping headroom for the second capture hit.
+            samples[i] = 0.88 * Math.tanh(2.5 * hit);
         }
         return buffer;
     }
@@ -42,7 +44,7 @@
                 output.connect(context.destination);
                 tap = createTap(context);
             }
-            if (context.state === "suspended") context.resume().catch(() => {});
+            if (context.state === "suspended" || context.state === "interrupted") context.resume().catch(() => {});
         } catch { /* Audio is optional. */ }
     }
 
