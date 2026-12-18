@@ -255,12 +255,17 @@
     font: 600 14px system-ui;
 }
 #parolla .parolla-tools button:hover { color: var(--gold); }
-.parolla-sound { position: relative; }
+.parolla-sound {
+    position: absolute;
+    top: clamp(6px, 1.2cqw, 18px);
+    right: clamp(6px, 1.2cqw, 18px);
+    z-index: 2;
+}
 #parolla-mute[aria-pressed=true] .silent, #parolla-mute[aria-pressed=false] .waves { display: none; }
 .parolla-sound label {
     position: absolute;
-    bottom: 100%;
-    right: -26px;
+    top: 100%;
+    right: 0;
     width: 190px;
     padding: 12px;
     border-radius: 12px;
