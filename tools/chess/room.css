@@ -14,3 +14,21 @@
 #match-board .target:has(img)::after { width:88%; background:none; box-shadow:0 0 0 4px #b54732aa }
 #match-board button:focus-visible { outline:3px solid #086152; outline-offset:-3px }
 #chess:has(#match-controls:not([hidden])) .table-controls { gap:16px }
+#chess .chess-volume { gap:8px }
+#chess .chess-volume > div { margin-right:-8px }
+#chess .chess-volume:has(#chess-fullscreen:is(:hover,:focus-visible)) > div { visibility:hidden; opacity:0 }
+#chess-fullscreen:is(:hover,:focus-visible) { border-color:#ffe2a3; background:#16483d }
+#chess:is(:fullscreen,.expanded) {
+    position:fixed; inset:0; z-index:10000; width:100%; height:100dvh;
+    max-width:none; max-height:none; margin:0; overflow:auto; border-radius:0;
+    align-items:safe center;
+}
+body:has(#chess.expanded.active) { overflow:hidden }
+@container table (max-width:760px) {
+    #chess .table-setting h2 { margin-inline:0 86px; min-height:36px }
+}
+@media (max-height:660px) {
+    @container table (min-width:761px) {
+        #chess .table-setting h2 { margin-right:90px }
+    }
+}
