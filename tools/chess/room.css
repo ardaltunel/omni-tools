@@ -32,3 +32,17 @@ body:has(#chess.expanded.active) { overflow:hidden }
         #chess .table-setting h2 { margin-right:90px }
     }
 }
+
+#match-create { position:relative; margin-top:clamp(16px, 3vh, 32px); overflow:visible }
+#match-create::before {
+    content:"";
+    position:absolute;
+    inset:clamp(-32px, -3vh, -16px) 0 auto;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#e8c28280 18% 82%,transparent);
+    pointer-events:none;
+}
+@container table (max-width:760px) {
+    #match-create { margin-top:14px }
+    #match-create::before { top:-14px }
+}
