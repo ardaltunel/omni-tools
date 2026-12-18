@@ -902,6 +902,7 @@ const numbleMessage = document.getElementById("numble-message");
 const numbleRound = document.getElementById("numble-round");
 const numbleHardButton = document.getElementById("numble-hard");
 const numbleSummary = document.getElementById("numble-summary");
+const numbleResult = document.getElementById("numble-result");
 const numbleCopy = document.getElementById("numble-copy");
 const numbleGames = document.getElementById("numble-games");
 const numbleWins = document.getElementById("numble-wins");
@@ -920,6 +921,7 @@ const numbleState = {
     stats: { games: 0, wins: 0, streak: 0 },
 };
 
+buildNumbleTable();
 document.getElementById("numble-new").addEventListener("click", startNumbleGame);
 numbleHardButton.addEventListener("click", toggleNumbleHardMode);
 numbleHardButton.addEventListener("pointerup", () => numbleHardButton.blur());
@@ -936,39 +938,79 @@ function startNumbleGame() {
     numbleState.requiredExact = Array(5).fill(null);
     numbleState.requiredPresent = new Set();
     numbleMessage.textContent = "Tahminini gir.";
-    numbleSummary.textContent = "Klavye ile de oynayabilirsin.";
+    numbleSummary.textContent = "";
+    numbleBoard.querySelectorAll(".numble-piece").forEach(piece => piece.remove());
     renderNumble();
 }
 
-function renderNumble() {
-    numbleRound.textContent = `${numbleState.row}/6`;
-    numbleBoard.innerHTML = numbleState.rows.map((value, rowIndex) => {
-        const rowValue = rowIndex === numbleState.row && !numbleState.over ? numbleState.current : value;
-        const cells = Array.from({ length: 5 }, (_, cellIndex) => {
-            const mark = numbleState.marks[rowIndex][cellIndex];
-            return `<div class="numble-cell ${mark}">${rowValue[cellIndex] || ""}</div>`;
-        }).join("");
-        return `<div class="numble-row">${cells}</div>`;
-    }).join("");
+function buildNumbleTable() {
+    numbleState.rows.forEach(() => {
+        const strip = document.createElement("div");
+        strip.className = "numble-strip";
+        for (let i = 0; i < 5; i++) {
+            const slot = document.createElement("div");
+            slot.className = "numble-slot";
+            slot.style.setProperty("--column", i);
+            strip.append(slot);
+        }
+        numbleBoard.append(strip);
+    });
 
     numbleKeypad.innerHTML = [
-        ..."0123456789",
+        ..."1234567890",
         "Sil",
         "Gir",
     ].map((key) => {
         const action = key === "Sil" || key === "Gir";
-        return `<button class="numble-key ${action ? "action" : ""}" type="button" data-key="${key}">${key}</button>`;
+        return `<button class="${action ? "action" : "digit"}" type="button" data-key="${key}">${key}</button>`;
     }).join("");
 
     numbleKeypad.querySelectorAll("button").forEach((button) => {
         button.addEventListener("click", () => handleNumbleInput(button.dataset.key));
+    });
+}
+
+function renderNumble() {
+    numbleRound.textContent = `${numbleState.row}/6`;
+    numbleKeypad.hidden = numbleState.over;
+    numbleResult.hidden = !numbleState.over;
+    const labels = { exact: "doğru yer", present: "yanlış yer", absent: "yok" };
+    // Keep submitted tiles in place while editing the current guess.
+    numbleState.rows.forEach((value, index) => {
+        const strip = numbleBoard.children[index];
+        const current = !numbleState.over && index === numbleState.row;
+        strip.classList.toggle("current", current);
+        const digits = current ? numbleState.current : value;
+        Array.from(strip.children).forEach((slot, column) => {
+            const digit = digits[column];
+            let piece = slot.firstElementChild;
+            if (!digit) {
+                piece?.remove();
+                return;
+            }
+            if (!piece) {
+                piece = document.createElement("span");
+                piece.className = "numble-piece";
+                piece.textContent = digit;
+                slot.append(piece);
+            }
+            const mark = numbleState.marks[index][column];
+            if (mark && !piece.dataset.mark) {
+                piece.dataset.mark = mark;
+                piece.dataset.digit = digit;
+                piece.setAttribute("role", "img");
+                piece.setAttribute("aria-label", `${digit}, ${labels[mark]}`);
+            }
+        });
     });
     updateNumbleStats();
 }
 
 function handleNumbleKeyboard(event) {
     const activePanel = document.querySelector(".tool-panel.active");
-    if (activePanel?.id !== "numble") return;
+    if (activePanel?.id !== "numble" || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "Enter" && event.target.matches?.("#numble button:focus-visible") &&
+        (!numbleState.current || numbleState.over)) return;
     if (/^\d$/.test(event.key)) {
         event.preventDefault();
         handleNumbleInput(event.key);
@@ -983,9 +1025,14 @@ function handleNumbleKeyboard(event) {
 
 function handleNumbleInput(key) {
     if (numbleState.over) return;
+    const button = numbleKeypad.querySelector(`[data-key="${key}"]`);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        button?.animate?.([{ transform: "translateY(3px)" }, { transform: "none" }], 145);
+    }
     if (/^\d$/.test(key)) {
         if (numbleState.current.length < 5) {
             numbleState.current += key;
+            numbleMessage.textContent = numbleState.current.length === 5 ? "Tahminin hazır." : "Tahminini gir.";
             renderNumble();
         }
         return;
@@ -993,6 +1040,7 @@ function handleNumbleInput(key) {
 
     if (key === "Sil") {
         numbleState.current = numbleState.current.slice(0, -1);
+        numbleMessage.textContent = "Tahminini gir.";
         renderNumble();
         return;
     }
@@ -1093,8 +1141,9 @@ function endNumbleGame(won) {
 
 function toggleNumbleHardMode() {
     numbleState.hard = !numbleState.hard;
+    numbleHardButton.setAttribute("aria-pressed", String(numbleState.hard));
     numbleHardButton.textContent = `Zor Mod: ${numbleState.hard ? "Açık" : "Kapalı"}`;
-    numbleMessage.textContent = numbleState.hard ? "Zor mod açık." : "Zor mod kapalı.";
+    if (!numbleState.over) numbleMessage.textContent = numbleState.hard ? "Zor mod açık." : "Zor mod kapalı.";
 }
 
 function updateNumbleStats() {

@@ -77,6 +77,7 @@
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
     <link rel="stylesheet" href="tools/nebuu/style.css?v=14">
+    <link rel="stylesheet" href="tools/numble/table.css?v=1">
     <link rel="stylesheet" href="tools/advanced-xox/table.css?v=1">
     <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=12">
     <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=61">
@@ -3557,14 +3558,36 @@ Disallow:</code></pre>
             </section>
 
             <section id="numble" class="tool-panel" aria-labelledby="numble-title">
-                <div class="panel-heading">
-                    <div>
+                <div class="numble-table">
+                    <header class="numble-heading">
                         <h2 id="numble-title">Numble</h2>
                         <p>5 haneli gizli sayıyı 6 tahminde bul.</p>
+                    </header>
+                    <div class="numble-tally">
+                        <div>Oyun<strong id="numble-games">0</strong></div>
+                        <div>Galibiyet<strong id="numble-wins">0</strong></div>
+                        <div>Seri<strong id="numble-streak">0</strong></div>
                     </div>
-                    <div class="button-row panel-actions">
+                    <div class="numble-playfield">
+                        <div class="numble-turn">
+                            <span id="numble-message" role="status">Tahminini gir.</span>
+                            <strong id="numble-round">0/6</strong>
+                        </div>
+                        <div id="numble-board" role="group" aria-label="Numble oyun tahtası"></div>
+                        <div class="numble-guide" aria-label="Renklerin anlamı">
+                            <span><i class="exact"></i>Doğru yer</span>
+                            <span><i class="present"></i>Yanlış yer</span>
+                            <span><i class="absent"></i>Yok</span>
+                        </div>
+                    </div>
+                    <div id="numble-keypad" role="group" aria-label="Numble sayı klavyesi"></div>
+                    <div id="numble-result" hidden>
+                        <p id="numble-summary" role="status"></p>
+                        <button id="numble-copy" type="button">Sonucu Kopyala</button>
+                    </div>
+                    <div class="numble-actions">
                         <div class="numble-hard-control">
-                            <button id="numble-hard" class="secondary-button" type="button" aria-describedby="numble-hard-help">Zor Mod: Kapalı</button>
+                            <button id="numble-hard" type="button" aria-pressed="false" aria-describedby="numble-hard-help">Zor Mod: Kapalı</button>
                             <div id="numble-hard-help" class="numble-hard-help" role="tooltip">
                                 <strong>Zor Mod Nasıl Çalışır?</strong>
                                 <span class="numble-hard-rule">
@@ -3577,39 +3600,8 @@ Disallow:</code></pre>
                                 </span>
                             </div>
                         </div>
-                        <button id="numble-new" class="primary-button" type="button">Yeni Oyun</button>
+                        <button id="numble-new" type="button">Yeni Oyun</button>
                     </div>
-                </div>
-                <div class="numble-grid">
-                    <div class="numble-card">
-                        <div class="numble-status">
-                            <span id="numble-message">Tahminini gir.</span>
-                            <strong id="numble-round">0/6</strong>
-                        </div>
-                        <div id="numble-board" class="numble-board" aria-label="Numble oyun tahtası"></div>
-                        <div id="numble-keypad" class="numble-keypad" aria-label="Numble sayı klavyesi"></div>
-                    </div>
-                    <aside class="numble-side">
-                        <div class="numble-rule">
-                            <strong>Nasıl oynanır?</strong>
-                            <p>Yeşil doğru rakam ve doğru yer demek. Sarı doğru rakam ama yanlış yer demek. Boş kalan rakam gizli sayıda yok.</p>
-                        </div>
-                        <div class="feedback-legend" aria-label="Numble renk açıklaması">
-                            <span><b class="legend-dot exact"></b>Doğru yer</span>
-                            <span><b class="legend-dot present"></b>Yanlış yer</span>
-                            <span><b class="legend-dot absent"></b>Yok</span>
-                        </div>
-                        <div class="numble-stats">
-                            <p>Oyun <span id="numble-games">0</span></p>
-                            <p>Galibiyet <span id="numble-wins">0</span></p>
-                            <p>Seri <span id="numble-streak">0</span></p>
-                        </div>
-                        <div id="numble-result" class="result-card">
-                            <strong>Sonuç</strong>
-                            <p id="numble-summary">Klavye ile de oynayabilirsin.</p>
-                            <button id="numble-copy" class="secondary-button" type="button">Sonucu Kopyala</button>
-                        </div>
-                    </aside>
                 </div>
             </section>
 
@@ -6041,7 +6033,7 @@ Disallow:</code></pre>
             delete document.documentElement.dataset.initialTool;
         })();
     </script>
-    <script src="index.js?v=home9"></script>
+    <script src="index.js?v=home10"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=4"></script>
     <script src="tools/ambient-display/app.js?v=5"></script>
