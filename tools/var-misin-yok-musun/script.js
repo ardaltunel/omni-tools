@@ -22,6 +22,7 @@
     };
     const DEFAULT_SETTINGS = {
         sound: true,
+        volume: 100,
         animations: true,
         speed: "normal",
         theme: "stage",
@@ -29,7 +30,7 @@
 
     const element = (id) => document.getElementById(id);
     const elements = Object.fromEntries([
-        "home-screen", "game-screen", "result-screen", "start", "resume", "sound", "help",
+        "home-screen", "game-screen", "result-screen", "start", "resume", "sound", "volume", "volume-value", "help",
         "round", "to-open", "remaining", "last-offer", "phase-label", "instruction", "owned-station", "owned-case",
         "case-grid", "values-low", "values-medium", "values-high", "reveal", "reveal-case", "reveal-value", "live",
         "offer-modal", "offer-amount", "offer-mean", "offer-median", "offer-risk", "offer-high", "accept", "reject",
@@ -63,6 +64,14 @@
         elements.start.addEventListener("click", startNewGame);
         elements.resume.addEventListener("click", resumeSavedGame);
         elements.sound.addEventListener("click", toggleSound);
+        elements.volume.addEventListener("input", () => {
+            const volume = elements.volume.valueAsNumber;
+            settings.sound = volume > 0;
+            if (settings.sound) settings.volume = volume;
+            applySettings();
+            saveSettings();
+        });
+        elements.volume.addEventListener("change", () => audio.effects.button());
         elements.help.addEventListener("click", openInfo);
         elements["info-close"].addEventListener("click", closeInfo);
         document.querySelectorAll("[data-deal-close]").forEach((node) => node.addEventListener("click", closeInfo));
@@ -499,7 +508,10 @@
     }
 
     function applySettings() {
-        audio.setEnabled(settings.sound);
+        const volume = settings.sound ? settings.volume : 0;
+        audio.setVolume(volume);
+        elements.volume.value = volume;
+        elements["volume-value"].value = `%${volume}`;
         app.dataset.theme = "stage";
         app.classList.remove("animations-off");
         elements.sound.setAttribute("aria-pressed", String(settings.sound));
@@ -668,6 +680,8 @@
     function normalizeSettings(value) {
         return {
             sound: typeof value?.sound === "boolean" ? value.sound : DEFAULT_SETTINGS.sound,
+            volume: Number.isInteger(value?.volume) && value.volume > 0 && value.volume <= 100
+                ? value.volume : DEFAULT_SETTINGS.volume,
             animations: true,
             speed: "normal",
             theme: "stage",

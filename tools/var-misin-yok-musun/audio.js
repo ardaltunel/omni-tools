@@ -3,14 +3,16 @@
 
     let context = null;
     let master = null;
-    let enabled = true;
+    let output = null;
+    let level = 1;
 
-    function setEnabled(value) {
-        enabled = Boolean(value);
+    function setVolume(percent) {
+        level = Math.min(100, Math.max(0, percent)) / 100;
+        if (output) output.gain.setTargetAtTime(level, context.currentTime, 0.012);
     }
 
     function getContext() {
-        if (!enabled) return null;
+        if (!level) return null;
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
         if (!context) context = new AudioContextClass();
@@ -26,7 +28,10 @@
         master.ratio.value = 5;
         master.attack.value = 0.004;
         master.release.value = 0.22;
-        master.connect(context.destination);
+        output = context.createGain();
+        output.gain.value = level;
+        master.connect(output);
+        output.connect(context.destination);
     }
 
     function tone(frequency, duration, options = {}) {
@@ -195,5 +200,5 @@
         },
     };
 
-    window.OmniDealAudio = Object.freeze({ effects, setEnabled });
+    window.OmniDealAudio = Object.freeze({ effects, setVolume });
 }());

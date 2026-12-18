@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
     <link rel="stylesheet" href="tools/chess/board.css?v=8">
-    <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=4">
+    <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
 </head>
 
@@ -4873,9 +4873,16 @@ Disallow:</code></pre>
                         <p>Kasaları aç, bankanın tekliflerini değerlendir ve büyük ödülü kazanmaya çalış.</p>
                     </div>
                     <div class="deal-toolbar" aria-label="Oyun seçenekleri">
-                        <button id="deal-sound" class="secondary-button" type="button" aria-label="Oyun seslerini kapat" aria-pressed="true">
-                            <span aria-hidden="true">♪</span><span>Ses Açık</span>
-                        </button>
+                        <div class="deal-volume-control">
+                            <button id="deal-sound" class="secondary-button" type="button" aria-label="Oyun seslerini kapat" aria-pressed="true">
+                                <span aria-hidden="true">♪</span><span>Ses Açık</span>
+                            </button>
+                            <div class="deal-volume-popover">
+                                <label for="deal-volume">Ses seviyesi <output id="deal-volume-value" for="deal-volume">%100</output>
+                                    <input id="deal-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Ses seviyesi">
+                                </label>
+                            </div>
+                        </div>
                         <button id="deal-help" class="secondary-button" type="button">Nasıl Oynanır?</button>
                     </div>
                 </div>
@@ -6133,8 +6140,8 @@ Disallow:</code></pre>
     <script src="tools/milyoner-bilgi-yarismasi/script.js?v=12"></script>
     <script src="tools/milyoner-bilgi-yarismasi/trophy.js?v=1"></script>
     <script src="tools/var-misin-yok-musun/engine.js?v=2"></script>
-    <script src="tools/var-misin-yok-musun/audio.js?v=2"></script>
-    <script src="tools/var-misin-yok-musun/script.js?v=9"></script>
+    <script src="tools/var-misin-yok-musun/audio.js?v=3"></script>
+    <script src="tools/var-misin-yok-musun/script.js?v=10"></script>
     <script src="tools/tabu/cards.js?v=1"></script>
     <script src="tools/tabu/script.js?v=10"></script>
     <script src="tools/uzanti-donusturucu/registry.js?v=8"></script>
