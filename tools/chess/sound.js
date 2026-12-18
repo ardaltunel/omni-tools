@@ -1,7 +1,8 @@
 (() => {
     "use strict";
     const key = "omni.chess.volume";
-    let volume = 50;
+    const maxGain = 0.7;
+    let volume = 35;
     let muted = false;
     try {
         const saved = JSON.parse(localStorage.getItem(key));
@@ -9,6 +10,7 @@
         muted = saved?.muted === true;
     } catch { /* Storage may be disabled. */ }
 
+    const outputLevel = () => muted ? 0 : maxGain * volume / 100;
     let context, output, tap;
     const controls = [];
 
@@ -44,7 +46,7 @@
                 if (!Audio) return;
                 context = new Audio();
                 output = context.createGain();
-                output.gain.value = muted ? 0 : volume / 100;
+                output.gain.value = outputLevel();
                 output.connect(context.destination);
                 tap = createTap(context);
             }
@@ -72,7 +74,7 @@
 
     function refresh() {
         const level = muted ? 0 : volume;
-        if (output) output.gain.setTargetAtTime(level / 100, context.currentTime, 0.01);
+        if (output) output.gain.setTargetAtTime(outputLevel(), context.currentTime, 0.01);
         for (const {button, range, label} of controls) {
             button.title = muted ? "Sesi aç" : "Sesi kapat";
             button.setAttribute("aria-label", button.title);
