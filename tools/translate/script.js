@@ -6,6 +6,7 @@
     const input = get("translate-text"), output = get("tr-result");
     const local = get("tr-local"), natural = get("tr-natural");
     const changes = get("tr-changes"), swap = get("tr-swap"), copy = get("tr-copy");
+    const viewer = window.OmniImage;
     const core = window.OmniTranslate;
     let job, detected, translator, detector, debounce;
     const cache = new Map();
@@ -37,6 +38,7 @@
     function clearPending() {
         clearTimeout(debounce);
         job?.abort();
+        viewer.reset();
         output.value = "";
         detected = null;
         changes.hidden = true;
@@ -120,16 +122,22 @@
         get("translate-convert").setAttribute("aria-busy","true");
         try {
             if (file) {
+                if (viewer.file !== file) await viewer.open(file,signal);
+                signal.throwIfAborted();
+                input.value = "";
+                refresh();
                 status("Görsel okunuyor. İlk kullanımda dil dosyaları indiriliyor…");
                 const data = await window.OmniOCR.recognize(file, source.value, signal, n => status("Metin okunuyor · %" + n));
                 signal.throwIfAborted();
-                const text = core.cleanOCR(data.text);
+                const text = viewer.locate(data).join("\n") || core.cleanOCR(data.text);
                 if (!text) throw Error("Metin bulunamadı. Daha net bir görsel veya farklı bir kaynak dili dene.");
                 input.value = text;
                 if (data.confidence < 65) warning = " Görseldeki metni kontrol et.";
                 refresh();
             }
             const text = input.value.trim();
+            const regions = viewer.texts;
+            const overlay = regions.length && text === regions.join("\n");
             if (!text) { input.focus(); throw Error("Çevirmek için metin gir."); }
             if (text.length > 30000) throw Error("Tek seferde en fazla 30.000 karakter çevrilebilir.");
             status("Çeviri hazırlanıyor…");
@@ -141,14 +149,27 @@
             if (from === to && source.value === "auto" && ["tr","en"].includes(from)) {
                 target.value = to = from === "tr" ? "en" : "tr";
             }
-            const hit = natural.checked && core.lookup(text,from,to);
+            const hit = (!overlay || regions.length === 1) && natural.checked && core.lookup(text,from,to);
             if (hit) {
                 detected = to === "tr" ? "en" : "tr";
                 output.value = hit;
+                if (overlay) viewer.complete([hit]);
                 output.lang = to;
                 get("tr-engine").textContent = label(detected) + " → " + label(to) + " · Yerel ifade sözlüğü";
                 status("Çeviri hazır." + warning);
                 return;
+            }
+            if (overlay && natural.checked) {
+                const hits = regions.map(line => core.lookup(line,from,to));
+                if (hits.every(Boolean)) {
+                    viewer.complete(hits);
+                    output.value = hits.join("\n");
+                    output.lang = to;
+                    detected = to === "tr" ? "en" : "tr";
+                    get("tr-engine").textContent = "Yerel ifade sözlüğü";
+                    status("Görsel çevrildi." + warning);
+                    return;
+                }
             }
             let api;
             if (from !== to) {
@@ -159,42 +180,55 @@
                     ? "Cihazda çeviri için kaynak dilini seçip Çevir’e bas."
                     : "Bu dil çifti cihazda hazır değil. Dil paketini indirmek için desteklenen tarayıcıda Çevir’e bas.");
             }
-            let prepared = natural.checked ? core.normalize(text, from) : text;
-            const chunks = core.split(prepared,from);
+            const units = overlay ? regions : [text];
+            const normalize = value => natural.checked ? core.normalize(value, from) : value;
             const results = [];
-            for (const [i,chunk] of chunks.entries()) {
-                signal.throwIfAborted();
-                if (!chunk.body) { results.push(chunk.gap); continue; }
-                if (chunks.length > 1) status("Çevriliyor · " + (i+1) + " / " + chunks.length);
-                let value;
-                const phrase = natural.checked && core.lookup(chunk.body,from,to);
-                if (phrase) value = phrase;
-                else if (from === to) value = chunk.body;
-                else if (api) value = await api.translate(chunk.body,{signal});
-                else {
-                    const answer = await online(chunk.body,from,to,signal);
+            // Keep a paragraph intact, including its line wraps. A service can
+            // change line counts, so never assign a split response to wrong boxes.
+            const translateUnit = async line => {
+                const hit = natural.checked && core.lookup(line,from,to);
+                if (hit) return hit;
+                const parts = [];
+                for (const chunk of core.split(normalize(line),from)) {
                     signal.throwIfAborted();
-                    value = answer.result;
-                    if (from === "auto" && answer.language && supports(answer.language)) {
-                        from = answer.language;
-                        if (from === to && ["tr","en"].includes(from)) {
-                            target.value = from === "tr" ? "en" : "tr";
-                            return run(null,from);
-                        }
-                        if (natural.checked) {
-                            const corrected = core.normalize(chunk.body,from);
-                            if (corrected !== chunk.body) value = (await online(corrected,from,to,signal)).result;
-                            prepared = core.normalize(text,from);
-                            for (const remaining of chunks.slice(i+1)) remaining.body = core.normalize(remaining.body,from);
+                    let value = chunk.body;
+                    if (value && from !== to) {
+                        if (api) value = await api.translate(value,{signal});
+                        else {
+                            const answer = await online(value,from,to,signal);
+                            signal.throwIfAborted();
+                            if (from === "auto" && answer.language && supports(answer.language)) {
+                                from = answer.language;
+                                if (from === to && ["tr","en"].includes(from)) {
+                                    target.value = to = from === "tr" ? "en" : "tr";
+                                    return translateUnit(line);
+                                }
+                                if (normalize(line) !== line) return translateUnit(line);
+                            }
+                            value = answer.result;
                         }
                     }
+                    parts.push(value + chunk.gap);
                 }
-                results.push(value + chunk.gap);
+                return parts.join("");
+            };
+            // Resolve automatic language selection before parallel work.
+            results.push(await translateUnit(units[0]));
+            for (let i=1;i<units.length;i+=3) {
+                signal.throwIfAborted();
+                status("Görsel çevriliyor · " + i + " / " + units.length);
+                results.push(...await Promise.all(units.slice(i,i+3).map(translateUnit)));
             }
             signal.throwIfAborted();
             if (from !== "auto") detected = from;
-            output.value = results.join("");
+            const prepared = normalize(text);
+            output.value = results.join("\n");
             output.lang = to;
+            if (overlay) viewer.complete(results);
+            else if (viewer.active && viewer.file) {
+                viewer.mode(false);
+                warning += " Metin bölgeleri bulunamadığı için sonuç metin olarak açıldı.";
+            }
             changes.hidden = prepared === text;
             if (!changes.hidden) changes.querySelector("p").textContent = prepared;
             const provider = from === to ? "Aynı dil" : api ? "Cihazda" : "Google Çeviri";
@@ -212,13 +246,28 @@
         clearPending();
         if (input.value.trim()) debounce = setTimeout(() => run(), 600);
     }
-    get("translate-convert").onclick = () => run();
-    input.oninput = () => { if (local.checked) schedule(); else clearPending(); };
+    function submit() {
+        if (viewer.active && !viewer.file) { get("tr-file").click(); return; }
+        if (viewer.active && viewer.file && (!viewer.texts.length || input.value !== viewer.texts.join("\n"))) return run(viewer.file);
+        run();
+    }
+    get("translate-convert").onclick = submit;
+    get("tr-close").onclick = () => {
+        clearPending();
+        viewer.close();
+        input.value = "";
+        refresh();
+    };
+    input.oninput = () => { if (viewer.file) { viewer.close(); viewer.mode(false); } if (local.checked) schedule(); else clearPending(); };
     input.onkeydown = event => {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); run(); }
     };
     for (const el of [source,target,natural]) el.onchange = () => {
-        if (output.value) schedule();
+        if (viewer.active && viewer.file) {
+            if (el === source || !viewer.texts.length) run(viewer.file);
+            else schedule();
+        }
+        else if (output.value) schedule();
         else clearPending();
     };
     function privacy() {
@@ -236,13 +285,15 @@
     swap.onclick = () => {
         const original = detected || source.value;
         if (original === "auto") return;
+        if (viewer.active && viewer.file) { source.value = target.value; target.value = original; run(viewer.file); return; }
+        if (viewer.file) { viewer.close(); viewer.mode(false); }
         if (output.value) input.value = output.value;
         source.value = target.value;
         target.value = original;
         clearPending();
         input.focus();
     };
-    get("tr-clear").onclick = () => { input.value = ""; clearPending(); cache.clear(); input.focus(); };
+    get("tr-clear").onclick = () => { if (viewer.file) { viewer.close(); viewer.mode(false); } input.value = ""; clearPending(); cache.clear(); input.focus(); };
     copy.onclick = async () => {
         try { await navigator.clipboard.writeText(output.value); status("Çeviri kopyalandı."); }
         catch { output.focus(); output.select(); status("Kopyalamak için Ctrl+C veya ⌘C kullan."); }

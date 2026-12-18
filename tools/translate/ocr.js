@@ -79,11 +79,11 @@
                     if (session !== current) { worker.terminate(); throw Error("İptal"); }
                     current.worker = worker;
                 }
-                return current.worker.recognize(canvas);
+                return current.worker.recognize(canvas, {}, { text:true, blocks:true });
             };
             const result = await Promise.race([run(), timeout]);
             idle = setTimeout(release, 120000);
-            return result.data;
+            return { ...result.data, width:canvas.width, height:canvas.height };
         } catch {
             stop();
             throw Error("Görsel okunamadı. Bağlantıyı ve kaynak dilini kontrol et.");
