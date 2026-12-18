@@ -31,7 +31,7 @@
 #parolla [hidden] { display: none; }
 .parolla-stage {
     display: grid;
-    grid-template-columns: min(52cqw,max(350px,100dvh - 158px),745px) min(35cqw,455px);
+    grid-template-columns: min(35cqw,455px) min(52cqw,max(350px,100dvh - 158px),745px);
     gap: min(6cqw,110px);
     align-items: center;
     place-content: center;
@@ -299,6 +299,9 @@
 @media (max-width:900px) {
     .workspace:has(#parolla.active) { padding: 10px; }
     #parolla, .parolla-stage { min-height: calc(100dvh - 120px); }
+}
+@container parolla (width > 780px) {
+    .parolla-console { order: -1; }
 }
 @container parolla (max-width:780px) {
     .parolla-stage { grid-template-columns: min(100%,445px); padding: 16px 12px; gap: 16px; }
