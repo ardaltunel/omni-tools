@@ -29,7 +29,7 @@ function setupGame() {
         elements.set(id, element());
     }
     Object.assign(elements.get("wordle-hard"), {
-        classList: { toggle() {} },
+        setAttribute() {},
         addEventListener() {},
     });
     const panel = {
@@ -46,13 +46,14 @@ function setupGame() {
         addEventListener: (name, listener) => documentHandlers.set(name, listener),
     };
 
-    runInNewContext(source, {
+    const context = {
         document, window: {}, Math: Object.create(Math, { random: { value: () => 0 } }),
         setTimeout: (run) => timers.push(run), clearTimeout() {},
-    }, { filename: "wordle/script.js" });
+    };
+    runInNewContext(source, context, { filename: "wordle/script.js" });
 
     return {
-        board, panel, slotSymbol, timers,
+        board, panel, slotSymbol, timers, context,
         press: (key, target) => documentHandlers.get("keydown")({ key, target, preventDefault() {} }),
         click: (key) => gameHandlers.get("click")({ target: { closest: () => ({ dataset: { key } }) } }),
         rowText: (index) => board.children[index].children.map((cell) => cell.textContent).join(""),
@@ -74,6 +75,19 @@ test("keyboard and on-screen keys edit only Wordle's row when a slot cell shares
     game.panel.active = false;
     game.press("c");
     assert.equal(game.rowText(0), "A");
+});
+
+test("finder uses the same repeated-letter counts and Turkish letters as the game", () => {
+    const { context } = setupGame();
+    const finder = readFileSync(require.resolve("../wordle-finder/script.js"), "utf8");
+    runInNewContext(finder, context);
+    const letters = [..."araba"];
+    const statuses = context.scoreGuess(letters, "kalem");
+    assert.deepEqual([...statuses], ["invalid", "wrong", "wrong", "wrong", "wrong"]);
+    assert.equal(context.matchesWordleClues("kalem", [{ letters, statuses }]), true);
+    assert.equal(context.matchesWordleClues("kanal", [{ letters, statuses }]), false);
+    assert.equal(context.matchesWordleClues("sınır", [{ letters: [..."sinir"], statuses:
+        ["correct", "wrong", "correct", "wrong", "correct"] }]), true);
 });
 
 test("the next row accepts input after a guess is revealed once", async () => {

@@ -65,6 +65,7 @@ const keys = [
     ["ENTER", "z", "c", "v", "b", "n", "m", "ö", "ç", "DEL"],
 ];
 
+const wordleClues = [];
 let answer = "";
 let answerLetters = [];
 let score = 0;
@@ -104,15 +105,16 @@ function pickWeightedWordleAnswer() {
 }
 
 function startGame() {
+    wordleClues.length = 0;
     currentRow = 0;
     currentCol = 0;
     wordleInputLocked = false;
     resetWordleHardRules();
     pickWord();
-    wordleScore.textContent = `Skor: ${score}`;
+    wordleScore.textContent = String(score);
     wordleBoard.replaceChildren();
     sendMessage("message", "&nbsp;");
-    wordleSummary.textContent = "Klavye ile de oynayabilirsin.";
+    wordleSummary.textContent = "Beş harfli kelimeyi altı denemede bul.";
     updateWordleStats();
     buildGrid();
     buildKeyboard();
@@ -129,6 +131,7 @@ function buildGrid() {
         const row = document.createElement("div");
         row.className = "row";
         row.dataset.row = rowIndex;
+        row.dataset.active = String(rowIndex === currentRow);
 
         for (let colIndex = 0; colIndex < wordLength; colIndex++) {
             const cell = document.createElement("div");
@@ -149,7 +152,7 @@ function buildKeyboard() {
         <div class="keyboard-row">
             ${row.map((key) => {
                 const className = key === "ENTER" ? "wordle-key key enter" : key === "DEL" ? "wordle-key key del" : "wordle-key key";
-                const label = key === "ENTER" ? "GIR" : key === "DEL" ? "SIL" : displayLetter(key);
+                const label = key === "ENTER" ? "GİR" : key === "DEL" ? "SİL" : displayLetter(key);
                 return `<button class="${className}" data-key="${key}" type="button">${label}</button>`;
             }).join("")}
         </div>
@@ -211,11 +214,13 @@ async function submitGuess() {
         updateKeyState(guessLetters[index], marks[index]);
         await delay(90);
     }
+    row.dataset.active = "false";
+    wordleClues.push({ letters: guessLetters, statuses: marks });
     updateWordleHardRules(guessLetters, marks);
 
     if (guess === answer) {
         score += Math.round(1000 / (currentRow + 1));
-        wordleScore.textContent = `Skor: ${score}`;
+        wordleScore.textContent = String(score);
         finishWordleGame(true, currentRow + 1);
         sendMessage("success", "Tebrikler, kelimeyi buldun!");
         setTimeout(startGame, 2200);
@@ -232,6 +237,7 @@ async function submitGuess() {
         return;
     }
 
+    getActiveRow().dataset.active = "true";
     wordleInputLocked = false;
     sendMessage("message", "&nbsp;");
 }
@@ -366,7 +372,7 @@ function sendMessage(type, message) {
 function updateWordleHardButton() {
     if (!wordleHardButton) return;
     wordleHardButton.textContent = `Zor Mod: ${wordleHardMode ? "Açık" : "Kapalı"}`;
-    wordleHardButton.classList.toggle("active", wordleHardMode);
+    wordleHardButton.setAttribute("aria-pressed", String(wordleHardMode));
 }
 
 wordleHardButton?.addEventListener("click", () => {
@@ -380,6 +386,7 @@ document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName)) return;
 
+    if (event.key === "Enter" && event.target === wordleHardButton && wordleHardButton.matches(":focus-visible")) return;
     if (event.key === "Backspace") {
         event.preventDefault();
         deleteLetter();

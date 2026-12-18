@@ -109,6 +109,7 @@
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
+    <link rel="stylesheet" href="tools/wordle/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
@@ -3595,78 +3596,55 @@ Disallow:</code></pre>
                 </div>
             </section>
 
-            <section id="wordle" class="tool-panel" aria-labelledby="wordle-title">
-                <div class="panel-heading">
-                    <div>
+            <section id="wordle" class="tool-panel lex-table" aria-labelledby="wordle-title">
+                <div class="lex-layout">
+                    <div class="lex-field">
+                        <div id="message" class="message" role="status"></div>
+                        <div id="grid" class="wordle-board lex-board" aria-label="Wordle oyun tahtası"></div>
+                        <div class="lex-legend">
+                            <span class="correct">Doğru yer</span><span class="invalid">Yanlış yer</span><span class="wrong">Yok</span>
+                        </div>
+                    </div>
+                    <div id="game" class="wordle-game lex-console">
                         <h2 id="wordle-title">Wordle</h2>
-                        <p>Türkçe harf destekli 5 harfli kelime oyunu.</p>
+                        <p id="wordle-summary">Beş harfli kelimeyi altı denemede bul.</p>
+                        <dl class="lex-stats">
+                            <div><dt>Skor</dt><dd id="score">0</dd></div>
+                            <div><dt>Oyun</dt><dd id="wordle-games">0</dd></div>
+                            <div><dt>Galibiyet</dt><dd id="wordle-wins">0</dd></div>
+                            <div><dt>Seri</dt><dd id="wordle-streak">0</dd></div>
+                        </dl>
+                        <button id="wordle-hard" class="lex-button" type="button" aria-pressed="false">Zor mod</button>
                     </div>
-                    <div class="button-row panel-actions">
-                        <button id="wordle-hard" class="secondary-button" type="button">Zor Mod: Kapalı</button>
-                    </div>
-                </div>
-                <div class="wordle-shell">
-                    <div class="wordle-card">
-                        <div class="wordle-topline">
-                            <span id="score">Skor: 0</span>
-                            <span id="message" class="message">&nbsp;</span>
-                        </div>
-                        <div id="game" class="wordle-game">
-                            <div id="grid" class="wordle-board" aria-label="Wordle oyun tahtası"></div>
-                        </div>
-                    </div>
-                    <aside class="wordle-side">
-                        <strong>Nasıl oynanır?</strong>
-                        <p>5 harfli kelimeyi 6 tahminde bul. Yeşil doğru harf ve doğru yer, sarı doğru harf ama yanlış yer demek.</p>
-                        <div class="feedback-legend" aria-label="Wordle renk açıklaması">
-                            <span><b class="legend-dot exact"></b>Doğru yer</span>
-                            <span><b class="legend-dot present"></b>Yanlış yer</span>
-                            <span><b class="legend-dot absent"></b>Yok</span>
-                        </div>
-                        <div class="wordle-stats">
-                            <p>Oyun <span id="wordle-games">0</span></p>
-                            <p>Galibiyet <span id="wordle-wins">0</span></p>
-                            <p>Seri <span id="wordle-streak">0</span></p>
-                        </div>
-                        <div class="result-card wordle-result-card">
-                            <strong>Sonuç</strong>
-                            <p id="wordle-summary">Klavye ile de oynayabilirsin.</p>
-                        </div>
-                    </aside>
                 </div>
             </section>
 
-            <section id="wordle-finder" class="tool-panel" aria-labelledby="wordle-finder-title">
-                <div class="panel-heading">
-                    <div>
+            <section id="wordle-finder" class="tool-panel lex-table" aria-labelledby="wordle-finder-title">
+                <div class="lex-layout">
+                    <div class="lex-field">
+                        <p id="lex-hint" role="status">Kelimeyi yaz, renklendirmek için harflere tıkla.</p>
+                        <div id="wordle-finder-grid" class="lex-board" aria-label="Denemeler"></div>
+                        <div class="lex-legend">
+                            <span class="correct">Doğru yer</span><span class="invalid">Yanlış yer</span><span class="wrong">Yok</span>
+                        </div>
+                    </div>
+                    <div class="lex-console">
                         <h2 id="wordle-finder-title">Wordle Bulucu</h2>
-                        <p>WordleTR için yeşil, sarı ve gri ipuçlarıyla 5 harfli Türkçe kelime bul.</p>
-                    </div>
-                    <button id="wordle-finder-clear" class="secondary-button" type="button">Filtreleri Temizle</button>
-                </div>
-                <div class="wordle-finder-layout">
-                    <div class="wordle-finder-card">
-                        <div class="wordle-finder-topline">
-                            <span>Canlı filtre</span>
-                            <strong><span id="wordle-finder-count">0</span> sonuç</strong>
+                        <div class="lex-actions">
+                            <button id="lex-import" class="lex-button" type="button">Oyundan Al</button>
+                            <button id="wordle-finder-clear" class="lex-button" type="button">Temizle</button>
+                            <button id="wordle-finder-add" class="lex-button" type="button">Sonraki Satır</button>
                         </div>
-                        <div id="wordle-finder-grid" class="wordle-finder-grid" aria-label="Wordle Bulucu denemeleri"></div>
-                        <div class="button-row wordle-finder-actions">
-                            <button id="wordle-finder-add" class="primary-button" type="button">Denemeyi Ekle</button>
-                        </div>
-                        <div class="wordle-finder-key">
-                            <span><b class="legend-dot exact"></b>Yeşil: doğru yer</span>
-                            <span><b class="legend-dot present"></b>Sarı: kelimede var, bu yerde değil</span>
-                            <span><b class="legend-dot absent"></b>Gri: kelimede yok</span>
+                        <div class="lex-results">
+                            <strong id="wordle-finder-count" aria-live="polite"></strong>
+                            <div id="wordle-finder-list"></div>
+                            <div class="lex-pages">
+                                <button type="button" aria-label="Önceki sayfa">‹</button>
+                                <span></span>
+                                <button type="button" aria-label="Sonraki sayfa">›</button>
+                            </div>
                         </div>
                     </div>
-                    <aside class="wordle-finder-results">
-                        <div class="wordle-finder-results-head">
-                            <strong>Uygun Kelimeler</strong>
-                            <span id="wordle-finder-source">Words listesi</span>
-                        </div>
-                        <div id="wordle-finder-list" class="wordle-finder-list" aria-live="polite"></div>
-                    </aside>
                 </div>
             </section>
 
@@ -6085,8 +6063,8 @@ Disallow:</code></pre>
     <script src="tools/slot-game/engine.js?v=6"></script>
     <script src="tools/slot-game/app.js?v=16"></script>
     <script src="tools/2048/script.js?v=2"></script>
-    <script src="tools/wordle/script.js?v=9"></script>
-    <script src="tools/wordle-finder/script.js?v=1"></script>
+    <script src="tools/wordle/script.js?v=10"></script>
+    <script src="tools/wordle-finder/script.js?v=2"></script>
     <script src="tools/weather-app/script.js?v=4"></script>
     <script src="tools/translate/script.js?v=1"></script>
     <script src="tools/parolla/questions.js?v=4"></script>
