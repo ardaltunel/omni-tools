@@ -111,6 +111,7 @@
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
     <link rel="stylesheet" href="tools/tabu/table.css?v=1">
+    <link rel="stylesheet" href="tools/translate/style.css?v=1">
     <link rel="stylesheet" href="tools/sudoku/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
@@ -163,8 +164,8 @@
                     <span>Block Blast</span>
                 </button>
                 <button class="nav-item" data-tool="translate" data-category="Dil"
-                    data-search="translate translator çeviri tercüme dil çevirmen metin çevirme türkçe ingilizce almanca fransızca yabancı dil anlam"
-                    data-description="Metinleri farklı diller arasında hızlıca çevir." type="button">
+                    data-search="translate translator çeviri tercüme dil çevirmen ocr ekran görüntüsü görsel metin çevirme türkçe ingilizce almanca fransızca yabancı dil anlam"
+                    data-description="Metinleri ve ekran görüntülerini farklı dillere çevir." type="button">
                     <span>Çeviri</span>
                 </button>
                 <button class="nav-item" data-tool="discord-emoji-indir" data-category="Sosyal Medya"
@@ -608,7 +609,7 @@
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="translate" data-category="uretimlilik" aria-label="Çeviri uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">Çeviri</span><small class="app-home-card-description">Metinleri farklı diller arasında hızlıca çevir.</small></span>
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Çeviri</span><small class="app-home-card-description">Metinleri ve ekran görüntülerini farklı dillere çevir.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="image-compressor" data-category="uretimlilik" aria-label="Görüntü Sıkıştırıcı uygulamasını aç">
@@ -3114,16 +3115,14 @@ Disallow:</code></pre>
                 <div class="panel-heading">
                     <div>
                         <h2 id="translate-title">Çeviri</h2>
-                        <p>Metni kaynak dilden hedef dile statik Google Translate endpoint'i ile çevir.</p>
+                        <p>Metni yaz veya ekran görüntüsünü yapıştır. Görseldeki yazılar otomatik çevrilir.</p>
                     </div>
                 </div>
-                <div class="translate-layout">
-                    <div class="translate-panel">
-                        <div class="translate-language-grid">
-                            <div class="field-group">
-                                <label for="translate-lang-one">From</label>
-                                <div class="translate-select-wrap">
-                                    <select id="translate-lang-one" name="translate-lang-one">
+                <div class="translate-panel">
+                    <div class="tr-languages">
+                        <div class="field-group">
+                            <label for="translate-lang-one">Kaynak dil</label>
+                            <div class="translate-select-wrap"><select id="translate-lang-one" name="translate-lang-one">
                                         <option value="auto">Otomatik Algıla</option>
                                         <option value="af">Afrikaans</option>
                                         <option value="sq">Albanian</option>
@@ -3195,13 +3194,12 @@ Disallow:</code></pre>
                                         <option value="vi">Vietnamese</option>
                                         <option value="cy">Welsh</option>
                                         <option value="xh">Xhosa</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="field-group">
-                                <label for="translate-lang-two">To</label>
-                                <div class="translate-select-wrap">
-                                    <select id="translate-lang-two" name="translate-lang-two">
+                                    </select></div>
+                        </div>
+                        <button type="button" class="secondary-button" id="tr-swap" aria-label="Dilleri değiştir" title="Dilleri değiştir" disabled>⇄</button>
+                        <div class="field-group">
+                            <label for="translate-lang-two">Hedef dil</label>
+                            <div class="translate-select-wrap"><select id="translate-lang-two" name="translate-lang-two">
                                         <option value="af">Afrikaans</option>
                                         <option value="sq">Albanian</option>
                                         <option value="ar">Arabic</option>
@@ -3272,33 +3270,44 @@ Disallow:</code></pre>
                                         <option value="vi">Vietnamese</option>
                                         <option value="cy">Welsh</option>
                                         <option value="xh">Xhosa</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="field-group translate-text-field">
-                            <label for="translate-text">Metin</label>
-                            <textarea id="translate-text" name="translate-text" placeholder="Çevirmek istediğin metni yaz..."></textarea>
-                        </div>
-
-                        <div class="translate-actions">
-                            <button id="translate-convert" class="primary-button" type="button">
-                                <span>Çevir</span>
-                                <span class="translate-convert-icon" aria-hidden="true"></span>
-                            </button>
-                            <p id="translate-status" aria-live="polite"></p>
+                                    </select></div>
                         </div>
                     </div>
-                    <aside class="translate-side">
-                        <strong>Çeviri Akışı</strong>
-                        <p>Kaynak dili otomatik algılayabilir veya elle seçebilirsin. Sonuç aynı metin alanında gösterilir.</p>
-                        <div class="translate-side-list">
-                            <span>Otomatik Algıla</span>
-                            <span>Google endpoint</span>
-                            <span>Statik yapı</span>
+                    <div class="tr-columns">
+                        <div>
+                            <div class="tr-cap">
+                                <label for="translate-text">Kaynak metin</label>
+                                <button type="button" id="tr-clear">Temizle</button>
+                            </div>
+                            <textarea id="translate-text" dir="auto" placeholder="Metni buraya yaz veya görseli sürükle…"></textarea>
+                            <div class="tr-tools">
+                                <input type="file" id="tr-file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+                                <button type="button" id="tr-upload" class="secondary-button">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>
+                                    Görsel yükle
+                                </button>
+                                <small id="tr-count">0 karakter</small>
+                            </div>
                         </div>
-                    </aside>
+                        <div>
+                            <div class="tr-cap">
+                                <label for="tr-result">Çeviri</label>
+                                <button type="button" id="tr-copy" disabled>Kopyala</button>
+                            </div>
+                            <textarea id="tr-result" dir="auto" readonly placeholder="Çeviri burada görünecek."></textarea>
+                            <div class="tr-tools"><small id="tr-engine"></small></div>
+                        </div>
+                    </div>
+                    <div class="tr-preferences">
+                        <label><input type="checkbox" id="tr-natural" checked> Doğal anlatım</label>
+                        <label><input type="checkbox" id="tr-local"> Yalnızca cihazda çevir</label>
+                    </div>
+                    <small id="tr-privacy">Görsel cihazında okunur. Yerel çeviri hazır değilse metin Google Çeviri’ye gönderilir.</small>
+                    <details id="tr-changes" hidden><summary>Çeviri için düzenlenen metin</summary><p dir="auto"></p></details>
+                    <div class="translate-actions">
+                        <button id="translate-convert" class="primary-button" type="button">Çevir <span class="translate-convert-icon" aria-hidden="true"></span></button>
+                        <p id="translate-status" role="status"></p>
+                    </div>
                 </div>
             </section>
 
@@ -6072,7 +6081,9 @@ Disallow:</code></pre>
     <script src="tools/wordle/script.js?v=10"></script>
     <script src="tools/wordle-finder/script.js?v=2"></script>
     <script src="tools/weather-app/script.js?v=4"></script>
-    <script src="tools/translate/script.js?v=1"></script>
+    <script src="tools/translate/core.js?v=1"></script>
+    <script src="tools/translate/ocr.js?v=1"></script>
+    <script src="tools/translate/script.js?v=2"></script>
     <script src="tools/parolla/questions.js?v=4"></script>
     <script src="tools/parolla/script.js?v=5"></script>
     <script src="tools/valorant-crosshair/renderer.js?v=2"></script>
