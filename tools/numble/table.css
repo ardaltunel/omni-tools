@@ -248,6 +248,10 @@
     .app-shell:has(#numble.active) > .sidebar {
         max-height: 100dvh;
         overflow-y: auto;
+        scrollbar-width: none;
+    }
+    .app-shell:has(#numble.active) > .sidebar::-webkit-scrollbar {
+        display: none;
     }
 }
 @media (max-width: 900px) {
