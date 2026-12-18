@@ -4,7 +4,6 @@ const xoxDocument = typeof document === "undefined" ? null : document;
 const xoxCells = xoxDocument ? Array.from(xoxDocument.querySelectorAll("[data-xox-cell]")) : [];
 const xoxRestart = xoxDocument?.getElementById("xox-restart");
 const xoxStatus = xoxDocument?.getElementById("xox-status");
-const xoxTurn = xoxDocument?.getElementById("xox-turn");
 const xoxMoves = xoxDocument?.getElementById("xox-moves");
 const xoxPlayerWins = xoxDocument?.getElementById("xox-player-wins");
 const xoxBotWins = xoxDocument?.getElementById("xox-bot-wins");
@@ -75,7 +74,6 @@ function resetAdvancedXox() {
     xoxState.moves = 0;
     xoxState.round += 1;
     xoxState.gameSeed = Math.floor(Math.random() * 0x7fffffff);
-    xoxResult.textContent = "Oyuncu ve bot üçer taşa kadar kalır; kazanan çıkana kadar tahta akmaya devam eder.";
     renderAdvancedXox();
 }
 
@@ -122,7 +120,6 @@ function playXoxMove(index, mark) {
         xoxState.over = true;
         xoxState.locked = false;
         xoxState.wins[winner] += 1;
-        xoxResult.textContent = winner === "X" ? "Oyuncu kazandı." : "Bot kazandı.";
         renderAdvancedXox();
         return;
     }
@@ -131,7 +128,6 @@ function playXoxMove(index, mark) {
         const expiredIndex = xoxState.queues[mark].shift();
         xoxState.board[expiredIndex] = "";
     }
-    renderAdvancedXox();
 }
 
 function pickXoxBotMove() {
@@ -394,6 +390,9 @@ function getXoxWinnerForBoard(board) {
 }
 
 function renderAdvancedXox(statusOverride) {
+    const winner = xoxState.over ? getXoxWinner() : "";
+    const winningCells = new Set(winner ? XOX_WIN_LINES
+        .filter(line => line.every(i => xoxState.board[i] === winner)).flat() : []);
     const nextExpired = new Set(
         Object.values(xoxState.queues)
             .filter((queue) => queue.length === 3)
@@ -401,23 +400,33 @@ function renderAdvancedXox(statusOverride) {
     );
     xoxCells.forEach((cell, index) => {
         const value = xoxState.board[index];
-        cell.innerHTML = value ? `<span>${value}</span>` : "";
-        cell.className = `xox-cell ${value ? `mark-${value.toLowerCase()}` : ""}`;
+        if (cell.textContent !== value) {
+            cell.replaceChildren();
+            if (value) {
+                const piece = xoxDocument.createElement("span");
+                piece.textContent = value;
+                cell.append(piece);
+            }
+        }
+        cell.classList.toggle("mark-x", value === "X");
+        cell.classList.toggle("mark-o", value === "O");
+        cell.classList.toggle("is-winner", winningCells.has(index));
+        cell.classList.toggle("is-expiring", !winner && nextExpired.has(index));
         cell.setAttribute("aria-label", `${index + 1}. kare: ${value || "boş"}${!xoxState.over && nextExpired.has(index) ? ", sonraki hamlede silinecek taş" : ""}`);
         cell.disabled = xoxState.locked || xoxState.over || xoxState.turn !== "X" || Boolean(value);
-        if (!xoxState.over && nextExpired.has(index)) {
-            cell.classList.add("is-expiring");
-        }
     });
 
-    xoxTurn.textContent = xoxState.over ? "-" : xoxState.turn === "X" ? "Oyuncu" : "Bot";
     xoxMoves.textContent = xoxState.moves.toString();
     xoxPlayerWins.textContent = xoxState.wins.X.toString();
     xoxBotWins.textContent = xoxState.wins.O.toString();
 
     if (xoxState.over) {
-        xoxStatus.textContent = "Oyun bitti.";
+        xoxStatus.textContent = winner === "X" ? "Kazandın!" : "Bot kazandı.";
+        xoxResult.textContent = "Yeni bir tur başlattığında skor korunur.";
     } else {
+        xoxResult.textContent = nextExpired.size
+            ? "İşaretli taş, sahibi yeni bir taş koyduğunda kalkar."
+            : "Üç taşını sırala. Dördüncü hamlende en eski taşın kalkar.";
         xoxStatus.textContent = statusOverride || (xoxState.turn === "X" ? "Sıra sende." : "Bot düşünüyor.");
     }
 }

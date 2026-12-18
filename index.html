@@ -77,6 +77,7 @@
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
     <link rel="stylesheet" href="tools/nebuu/style.css?v=14">
+    <link rel="stylesheet" href="tools/advanced-xox/table.css?v=1">
     <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=12">
     <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=61">
     <link rel="stylesheet" href="tools/shared/game-wallet.css?v=1">
@@ -5733,50 +5734,35 @@ Disallow:</code></pre>
             </section>
 
             <section id="advanced-xox" class="tool-panel" aria-labelledby="xox-title">
-                <div class="panel-heading">
-                    <div>
+                <div class="xox-table">
+                    <div class="xox-field" role="group" aria-label="Gelişmiş XOX tahtası">
+                        <div class="xox-rails" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="1. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="2. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="3. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="4. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="5. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="6. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="7. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="8. kare"></button>
+                        <button class="xox-cell" data-xox-cell type="button" aria-label="9. kare"></button>
+                    </div>
+                    <aside class="xox-console">
                         <h2 id="xox-title">Gelişmiş XOX</h2>
-                        <p>Botlu, akan tahtalı XOX oyunu. Her tarafın 4. hamlesinde kendi en eski taşı silinir.</p>
-                    </div>
-                    <div class="button-row panel-actions">
-                        <button id="xox-restart" class="primary-button" type="button">Yeniden Başlat</button>
-                    </div>
-                </div>
-                <div class="xox-layout">
-                    <div class="xox-card">
-                        <div class="xox-topline">
-                            <span id="xox-status" role="status">Sıra sende.</span>
-                            <strong id="xox-turn">Oyuncu</strong>
+                        <div class="xox-score">
+                            <div><i class="mark-x" aria-hidden="true"></i>Sen<strong id="xox-player-wins">0</strong></div>
+                            <div>Hamle<strong id="xox-moves">0</strong></div>
+                            <div><i class="mark-o" aria-hidden="true"></i>Bot<strong id="xox-bot-wins">0</strong></div>
                         </div>
-                        <div class="xox-board" aria-label="Gelişmiş XOX tahtası">
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="1. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="2. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="3. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="4. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="5. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="6. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="7. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="8. kare"></button>
-                            <button class="xox-cell" data-xox-cell type="button" aria-label="9. kare"></button>
-                        </div>
-                    </div>
-                    <aside class="xox-side">
-                        <strong>Zorluk</strong>
-                        <div class="xox-levels" aria-label="Bot zorluğu">
+                        <div id="xox-status" role="status">Sıra sende.</div>
+                        <p id="xox-result" aria-live="polite"></p>
+                        <div class="xox-mode">Zorluk · <strong id="xox-level-text">Normal</strong></div>
+                        <div class="xox-options" role="group" aria-label="Bot zorluğu">
                             <button class="xox-level" data-level="easy" type="button">Kolay</button>
                             <button class="xox-level active" data-level="normal" type="button">Normal</button>
                             <button class="xox-level" data-level="hard" type="button">Zor</button>
                         </div>
-                        <div class="xox-stats">
-                            <p>Hamle <span id="xox-moves">0</span></p>
-                            <p>Oyuncu <span id="xox-player-wins">0</span></p>
-                            <p>Bot <span id="xox-bot-wins">0</span></p>
-                            <p>Mod <span id="xox-level-text">Normal</span></p>
-                        </div>
-                        <div class="result-card">
-                            <strong>Sonuç</strong>
-                            <p id="xox-result" aria-live="polite">Oyuncu ve bot üçer taşa kadar kalır; kazanan çıkana kadar tahta akmaya devam eder.</p>
-                        </div>
+                        <button id="xox-restart" type="button">Yeniden Başlat</button>
                     </aside>
                 </div>
             </section>
@@ -6126,7 +6112,7 @@ Disallow:</code></pre>
     <script src="tools/valorant-crosshair/renderer.js?v=2"></script>
     <script src="tools/valorant-crosshair/script.js?v=4"></script>
     <script src="tools/chess/script.js?v=7"></script>
-    <script src="tools/advanced-xox/script.js?v=7"></script>
+    <script src="tools/advanced-xox/script.js?v=8"></script>
     <script src="tools/sudoku/engine.js?v=1"></script>
     <script src="tools/sudoku/script.js?v=6"></script>
     <script src="tools/milyoner-bilgi-yarismasi/questions.js?v=2"></script>
