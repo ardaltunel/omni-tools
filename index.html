@@ -66,7 +66,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Mukta:wght@500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="tools/chess-coach/chessboard-1.0.0.min.css">
-    <link rel="stylesheet" href="style.css?v=111">
+    <link rel="stylesheet" href="style.css?v=112">
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=5">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=9">
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=3">
@@ -110,6 +110,7 @@
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
+    <link rel="stylesheet" href="tools/tabu/table.css?v=1">
     <link rel="stylesheet" href="tools/sudoku/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
@@ -5415,31 +5416,22 @@ Disallow:</code></pre>
             </section>
 
             <section id="tabu" class="tool-panel tabu-panel" aria-labelledby="tabu-title">
-                <div class="panel-heading tabu-panel-heading">
-                    <div>
-                        <h2 id="tabu-title">Tabu</h2>
-                        <p>Takımını kur, yasak kelimelere takılmadan hedef puana ulaş.</p>
-                    </div>
-                    <div class="tabu-panel-actions">
-                        <div id="tabu-setup-header-actions" class="tabu-setup-header-actions">
-                            <button id="tabu-start-game" class="primary-button" type="submit" form="tabu-setup-form">Oyuna Başla</button>
-                        </div>
-                        <button id="tabu-sound" class="secondary-button tabu-sound-button" type="button" aria-label="Oyun seslerini kapat" aria-pressed="true">
-                            <span aria-hidden="true">♪</span><span>Ses Açık</span>
-                        </button>
-                    </div>
+                <h2 id="tabu-title" class="sr-only">Tabu</h2>
+                <div class="tabu-audio">
+                    <button id="tabu-sound" type="button" aria-label="Ses">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                            <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+                            <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+                        </svg>
+                    </button>
+                    <label><input type="range" min="0" max="100" id="tabu-volume" aria-label="Ses düzeyi"><output for="tabu-volume"></output></label>
                 </div>
-
                 <div id="tabu-app" class="tabu-app">
                     <section id="tabu-setup-screen" class="tabu-screen" aria-labelledby="tabu-setup-title">
-                        <div class="tabu-section-heading">
-                            <div>
-                                <h3 id="tabu-setup-title">Oyun Kurulumu</h3>
-                                <p>Takımları ve tur ayarlarını belirle.</p>
-                            </div>
-                        </div>
-
+                        <div class="tabu-deck" aria-hidden="true"><i></i><i></i><i><b>Tabu</b></i></div>
                         <form id="tabu-setup-form" novalidate>
+                            <h3 id="tabu-setup-title">Takımları Kur</h3>
                             <div class="tabu-team-setup-grid">
                                 <section class="tabu-setup-team team-one" aria-labelledby="tabu-team-one-title">
                                     <div class="tabu-team-label">
@@ -5484,7 +5476,6 @@ Disallow:</code></pre>
                                 <div class="tabu-section-heading compact">
                                     <div>
                                         <h3 id="tabu-settings-title">Oyun Ayarları</h3>
-                                        <p>Tur akışını grubuna göre düzenle.</p>
                                     </div>
                                 </div>
                                 <div class="tabu-settings-grid">
@@ -5549,6 +5540,7 @@ Disallow:</code></pre>
                             </section>
 
                             <p id="tabu-setup-error" class="tabu-form-message" role="alert" aria-live="assertive"></p>
+                            <div id="tabu-setup-header-actions"><button id="tabu-start-game" class="primary-button" type="submit" form="tabu-setup-form">Oyuna Başla</button></div>
                         </form>
 
                     </section>
@@ -5597,7 +5589,7 @@ Disallow:</code></pre>
                                 <div class="tabu-card-wrap">
                                     <article id="tabu-word-card" class="tabu-word-card" aria-live="polite">
                                         <header class="tabu-card-header">
-                                            <span class="tabu-card-kicker">Ana kelime</span>
+                                            <span class="tabu-card-kicker">Tabu</span>
                                             <span id="tabu-card-category" class="tabu-card-category">Genel</span>
                                         </header>
                                         <div class="tabu-main-word-block">
@@ -6093,7 +6085,7 @@ Disallow:</code></pre>
     <script src="tools/var-misin-yok-musun/audio.js?v=3"></script>
     <script src="tools/var-misin-yok-musun/script.js?v=10"></script>
     <script src="tools/tabu/cards.js?v=1"></script>
-    <script src="tools/tabu/script.js?v=10"></script>
+    <script src="tools/tabu/script.js?v=11"></script>
     <script src="tools/uzanti-donusturucu/registry.js?v=8"></script>
     <script src="tools/uzanti-donusturucu/services.js?v=2"></script>
     <script src="tools/uzanti-donusturucu/adapters.js?v=3"></script>

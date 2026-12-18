@@ -50,6 +50,14 @@
     let resumePromptHandled = false;
     let soundEnabled = readBoolean(SOUND_KEY, true);
     let audioContext = null;
+    const volume = element("tabu-volume");
+    const volumeKey = "omni-tabu-volume-v1";
+    let level = Math.min(100, Math.max(1, Number(localStorageValue()) || 50));
+
+    function localStorageValue() {
+        try { return localStorage.getItem(volumeKey); }
+        catch (_) { return null; }
+    }
 
     initialize();
 
@@ -70,6 +78,13 @@
         elements.target.addEventListener("change", updateSetupControls);
         elements["penalty-enabled"].addEventListener("change", updateSetupControls);
         elements.sound.addEventListener("click", toggleSound);
+        volume.addEventListener("input", () => {
+            soundEnabled = volume.valueAsNumber > 0;
+            if (soundEnabled) level = volume.valueAsNumber;
+            safeStorageSet(volumeKey, String(level));
+            safeStorageSet(SOUND_KEY, JSON.stringify(soundEnabled));
+            updateSoundButton();
+        });
         elements["ready-start"].addEventListener("click", beginReadyCountdown);
         elements.correct.addEventListener("click", () => handleCardAction("correct"));
         elements.taboo.addEventListener("click", () => handleCardAction("taboo"));
@@ -500,11 +515,15 @@
     }
 
     function animateCard(action) {
-        const className = `is-${action}`;
-        elements["word-card"].classList.remove("is-correct", "is-taboo", "is-pass");
-        void elements["word-card"].offsetWidth;
-        elements["word-card"].classList.add(className);
-        window.setTimeout(() => elements["word-card"].classList.remove(className), 220);
+        const card = elements["word-card"];
+        card.getAnimations().forEach(animation => animation.cancel());
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const direction = action === "correct" ? 1 : action === "taboo" ? -1 : 0;
+        card.animate([
+            { transform: `translate(${direction * 9}%, -5%) rotate(${direction * 5}deg) rotateX(12deg)`, opacity: 0.45 },
+            { transform: "translateY(0.7%)", offset: 0.76 },
+            { transform: "none" }
+        ], { duration: 275, easing: "ease-out" });
     }
 
     function showFeedback(message, type) {
@@ -810,7 +829,8 @@
     function updateSoundButton() {
         elements.sound.setAttribute("aria-pressed", String(soundEnabled));
         elements.sound.setAttribute("aria-label", soundEnabled ? "Oyun seslerini kapat" : "Oyun seslerini aç");
-        elements.sound.querySelector("span:last-child").textContent = soundEnabled ? "Ses Açık" : "Ses Kapalı";
+        volume.value = soundEnabled ? level : 0;
+        volume.nextElementSibling.value = "%" + volume.value;
     }
 
     function playSound(type) {
@@ -843,8 +863,8 @@
         const gain = audioContext.createGain();
         oscillator.type = wave;
         oscillator.frequency.setValueAtTime(frequency, startTime);
-        gain.gain.setValueAtTime(volume, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        gain.gain.setValueAtTime(volume * level / 100, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.00001, startTime + duration);
         oscillator.connect(gain);
         gain.connect(audioContext.destination);
         oscillator.start(startTime);

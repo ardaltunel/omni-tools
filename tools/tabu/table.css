@@ -1,0 +1,224 @@
+#tabu {
+    --gold:#ffdfa0;
+    --rule:#efc57b50;
+    --paper:linear-gradient(125deg,#fffdf5,#f8edd9 66%,#ead6b7);
+    container:tabu / inline-size;
+    position:relative;
+    padding:0;
+    border:1px solid #b6905d;
+    border-radius:19px;
+    color:#fff5df;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='168'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' opacity='.065' filter='url(%23n)' d='M0 0h168v168H0z'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 33% 26%,#255969,#122e45 55%,#0a162d);
+    box-shadow:inset 0 0 64px #010818a6,inset 0 1px #fff5;
+}
+#tabu [hidden],#tabu .tabu-form-message:empty { display:none !important }
+#tabu :is(h3,h4,p,ul) { margin:0; color:inherit }
+#tabu :is(input,select,button) { font:inherit; min-width:0; accent-color:#ffce77 }
+#tabu :focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+#tabu button {
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    cursor:pointer; border:1px solid #e7c0818c; border-radius:10px;
+    padding:9px 14px; min-height:40px; font-weight:700;
+    color:#fff4db; background:linear-gradient(#26485d,#102538);
+    box-shadow:inset 0 1px #fff2,0 2px #081425,0 5px 9px #0004;
+    transition:transform .14s,filter .14s;
+}
+#tabu button:disabled { opacity:.44; cursor:default }
+#tabu button:enabled:hover { filter:brightness(1.13); transform:translateY(-1px) }
+#tabu button:enabled:active { transform:translateY(2px) }
+#tabu button.primary-button {
+    color:#432818; background:linear-gradient(#fff2c7,#efc37d 70%,#ce8a40); border-color:#ffedbc;
+    box-shadow:inset 0 2px 3px #fff9,0 3px #915426,0 7px 14px #0006;
+    font:bold 18px Georgia,serif; min-height:46px;
+}
+#tabu .tabu-screen {
+    min-height:calc(100dvh - 58px); display:grid; align-content:center; justify-content:center;
+    align-items:center; gap:clamp(12px,2.3dvh,26px); padding:32px 4cqw;
+    font-size:clamp(14px,1.2cqw,16px);
+}
+#tabu :is(#tabu-setup-screen,#tabu-game-screen) {
+    grid-template-columns:min(39cqw,480px) min(46cqw,560px);
+    column-gap:5cqw;
+}
+.tabu-audio { position:absolute; top:15px; right:17px; display:flex; align-items:center; z-index:4 }
+#tabu #tabu-sound { background:none; box-shadow:none; border:none; padding:10px }
+#tabu-sound[aria-pressed=true] .mute,#tabu-sound[aria-pressed=false] .waves { display:none }
+.tabu-audio label {
+    position:absolute; right:100%; display:flex; align-items:center; gap:8px;
+    padding:9px 14px; background:#0a1b2b; border:1px solid var(--rule); border-radius:22px;
+    visibility:hidden; transition:visibility 0s .13s; font-size:13px;
+}
+.tabu-audio:is(:hover,:focus-within) label { visibility:visible; transition-delay:0s }
+#tabu-volume { width:100px; height:18px; padding:0 }
+
+/* Foil and layered card stock */
+.tabu-deck {
+    position:relative; justify-self:center; width:min(26cqw,37dvh,320px);
+    aspect-ratio:.7; perspective:1100px; container-type:inline-size;
+}
+.tabu-deck i {
+    position:absolute; inset:0; border-radius:6%; border:1.7cqw solid #fff3dc;
+    display:grid; place-items:center; transform-origin:50% 90%;
+    box-shadow:0 1px #aa8962,0 3px #ffedcd,0 5px #8d6c49,0 16px 28px #0008,inset 0 0 23px #0006;
+    background:
+        repeating-conic-gradient(#ffde8e22 0deg .55deg,transparent .7deg 3deg),
+        radial-gradient(ellipse,#fcaf64,var(--ink) 57%,#180f26);
+}
+.tabu-deck i:first-child { --ink:#146b79; transform:translateX(-8%) rotate(-17deg) }
+.tabu-deck i:nth-child(2) { --ink:#353e90; transform:translateX(8%) rotate(17deg) }
+.tabu-deck i:last-child { --ink:#af2546; transform:translateY(5%) rotateX(7deg) rotate(-4deg) }
+.tabu-deck i::before,.tabu-deck i::after {
+    content:""; position:absolute; inset:4%; border:1px solid #ffeab4;
+    border-radius:5%; outline:1px solid #ffd58e99; outline-offset:1cqw;
+}
+.tabu-deck i::after { inset:14% 10%; border-radius:50%; border:1cqw double #f9d893 }
+.tabu-deck b {
+    z-index:1; display:grid; place-items:center; background:radial-gradient(#bd2949,#67112e);
+    border:1cqw double #ffd489; width:87%; aspect-ratio:1; border-radius:50%;
+    font:italic bold 33cqw Georgia,serif; letter-spacing:-.07em; padding-right:.1em;
+    color:#fff4c9; text-shadow:0 .04em #b9743d,0 .09em .08em #350717;
+}
+.tabu-deck b::before,.tabu-deck b::after {
+    content:"✦"; position:absolute; top:7%; color:#ffde91; font:12cqw Georgia;
+}
+.tabu-deck b::after { top:auto; bottom:7% }
+#tabu h3 { font:bold clamp(26px,3.7cqw,48px) Georgia,serif; color:var(--gold); text-align:center; text-shadow:0 3px 5px #0006 }
+#tabu-setup-form,.tabu-setup-team,.tabu-settings,.tabu-player-list,.tabu-field { display:grid; gap:9px; min-width:0; align-content:start }
+#tabu-setup-form { gap:clamp(12px,2.4dvh,26px) }
+.tabu-team-setup-grid,.tabu-settings-grid,.tabu-toggle-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.tabu-team-label,.tabu-player-heading,.tabu-player-row,.tabu-toggle { display:flex; align-items:center; gap:8px; min-width:0 }
+.tabu-team-label { font-size:1.15em; color:#80e6e1 }
+.team-two .tabu-team-label { color:#ffaba8 }
+.tabu-team-symbol { width:12px; height:12px; border-radius:50%; background:currentColor; font-size:0; box-shadow:inset 0 2px 3px #fff9,0 2px 4px #0007 }
+.tabu-player-heading { justify-content:space-between }
+.tabu-player-heading span,.tabu-field span { font-size:.86em; color:#d0dfeb }
+.tabu-player-input { flex:1; min-width:0 }
+#tabu-setup-form :is(input:not([type=checkbox]),select) {
+    background:#091c2ed9; border:1px solid #829fb574; border-radius:8px; height:40px;
+    box-shadow:inset 0 3px 6px #0005,0 1px #ffffff24; color:#fff8eb; padding:0 9px; width:100%; font-size:14px;
+}
+#tabu-setup-form input::placeholder { color:#a2b6c6 }
+#tabu .tabu-remove-player { padding:0; width:32px }
+#tabu .tabu-remove-player:disabled,.tabu-toggle small { display:none }
+#tabu .tabu-add-player { font-size:14px }
+#tabu .tabu-settings h3 { font-size:21px; margin-bottom:4px }
+.tabu-settings { border-top:1px solid var(--rule); padding-top:14px }
+.tabu-settings-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px }
+.tabu-toggle-grid { display:flex; flex-wrap:wrap; justify-content:space-between; font-size:13px; margin-top:7px }
+#tabu .tabu-toggle input { width:17px; height:17px; margin:0 }
+.tabu-toggle { cursor:pointer }
+#tabu #tabu-setup-error { color:#ffbcb7 }
+#tabu-start-game { width:100% }
+
+/* Keep controls stationary while dealing */
+.tabu-play-layout,.tabu-play-main,.tabu-round-side { display:contents }
+#tabu #tabu-game-screen { grid-template-rows:repeat(6,auto); text-align:center }
+.tabu-card-wrap {
+    grid-area:1/1/7/2; position:relative; perspective:900px; justify-self:center;
+    width:min(93%,54dvh,420px); container-type:inline-size;
+}
+.tabu-card-wrap::before,.tabu-card-wrap::after,.tabu-word-card,.tabu-pause-cover {
+    border-radius:5cqw; background:var(--paper); border:1px solid #fff8eb;
+    box-shadow:0 2px #af936d,0 4px #faeacb,0 5px #886645,0 14px 26px #0006;
+}
+.tabu-card-wrap::before,.tabu-card-wrap::after {
+    content:""; position:absolute; inset:0; transform:rotate(-4deg); z-index:-1;
+}
+.tabu-card-wrap::after { transform:rotate(3deg) }
+.tabu-word-card { padding:4cqw; color:#202d43; position:relative }
+#tabu .tabu-word-card[aria-hidden=true] { visibility:hidden }
+.tabu-card-header,.tabu-main-word-block { background:#922039; color:#fff6dd }
+.tabu-card-header {
+    display:flex; align-items:center; justify-content:space-between; padding:3cqw 5cqw 0;
+    border-radius:3cqw 3cqw 0 0; font-size:4cqw;
+}
+.tabu-card-kicker { font:bold italic 6cqw Georgia }
+.tabu-main-word-block { display:grid; place-items:center; min-height:26cqw; border-radius:0 0 3cqw 3cqw }
+#tabu #tabu-main-word { font-size:9cqw; color:#fff9e9; text-wrap:balance; overflow-wrap:anywhere }
+.tabu-forbidden-title { display:block; margin:5cqw 0 2cqw; font:bold 4cqw system-ui; text-transform:uppercase; color:#9b3146; letter-spacing:.13em }
+#tabu-forbidden-words { list-style:none; padding:0 5cqw; font:bold 6.6cqw/1.98 Georgia,serif; overflow-wrap:anywhere }
+#tabu-forbidden-words li+li { border-top:1px solid #a689615c }
+.tabu-pause-cover { position:absolute; inset:0; display:grid; place-content:center; gap:16px; padding:15px; color:#252f44 }
+.tabu-pause-cover strong { font:bold 8cqw Georgia }
+.tabu-scoreboard,.tabu-round-counts,.tabu-primary-controls,.tabu-game-meta,.tabu-secondary-controls {
+    display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); align-items:center; gap:10px;
+}
+.tabu-scoreboard { grid-row:1 }
+.tabu-score-team,.tabu-turn-clock { display:grid; gap:6px; overflow-wrap:anywhere; font-weight:bold }
+.tabu-score-team.is-active { color:var(--gold) }
+.tabu-score-team.is-active span::before { content:"◆ "; font-size:.7em }
+.tabu-score-team strong { font:bold clamp(30px,4cqw,60px) Georgia }
+.tabu-turn-clock {
+    justify-self:center; width:min(100%,15dvh,140px); aspect-ratio:1; place-content:center;
+    background:radial-gradient(#263b50,#081422 72%); border:3px solid #e6ba77;
+    border-radius:50%; box-shadow:inset 0 4px 10px #000,0 3px #8e643d,0 7px 15px #0006;
+    font-size:12px; color:var(--gold); font-variant-numeric:tabular-nums;
+}
+#tabu-timer { font-size:clamp(27px,4cqw,6dvh); line-height:1 }
+.tabu-turn-clock.is-warning { color:#ff9990; border-color:currentColor }
+.tabu-game-meta { grid-row:2 }
+.tabu-round-counts { grid-row:3 }
+.tabu-feedback { grid-row:4; min-height:1.6em; color:var(--gold); font-weight:700 }
+.tabu-primary-controls { grid-row:5 }
+.tabu-secondary-controls { grid-row:6 }
+#tabu .tabu-primary-controls button { min-height:clamp(52px,9dvh,80px); font-size:clamp(16px,1.8cqw,23px); padding:6px; box-shadow:inset 0 2px 3px #fff5,0 4px #061321,0 8px 13px #0006 }
+#tabu #tabu-correct { background:linear-gradient(#319b83,#116052) }
+#tabu #tabu-taboo { background:linear-gradient(#da6169,#96263d) }
+#tabu #tabu-pass { background:linear-gradient(#546eac,#2b4176) }
+#tabu .tabu-centered-screen { text-align:center; grid-template-columns:min(100%,680px); overflow-wrap:anywhere }
+.tabu-ready-team,.tabu-countdown-value { font:bold clamp(38px,6cqw,82px) Georgia; text-shadow:0 4px 6px #0007 }
+.tabu-countdown-value { font-size:min(30cqw,36dvh); color:var(--gold) }
+.tabu-eyebrow { letter-spacing:.12em; font-weight:700 }
+:is(.tabu-ready-facts,.tabu-summary-grid,.tabu-current-scores,.tabu-final-scores,.tabu-end-highlights,.tabu-round-counts,.tabu-game-meta) {
+    display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+    border-block:1px solid var(--rule); padding:14px 0; gap:0;
+}
+#tabu :is(.tabu-ready-facts,.tabu-summary-grid,.tabu-current-scores,.tabu-final-scores,.tabu-end-highlights,.tabu-round-counts,.tabu-game-meta) > div {
+    display:grid; gap:6px; padding:0 4px; overflow-wrap:anywhere; font-size:.9em;
+}
+#tabu .tabu-screen div:not(.tabu-scoreboard) > div + div:has(>span+strong) { border-left:1px solid var(--rule) }
+#tabu .tabu-screen div:not(.tabu-scoreboard) > div > span + strong:not(#tabu-timer) { font:bold 1.4em Georgia; color:var(--gold) }
+.tabu-summary-actions,.tabu-modal-actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center }
+.tabu-player-stats-table { overflow:auto; max-height:25dvh }
+.tabu-player-stats-table table { width:100%; border-collapse:collapse; margin-top:8px }
+.tabu-player-stats-table :is(th,td) { padding:6px; border-bottom:1px solid var(--rule) }
+.tabu-modal { position:fixed; inset:0; z-index:1000; background:#020919cc; display:grid; place-items:center; padding:16px }
+.tabu-modal-card { width:min(100%,480px); padding:30px; background:#142f44; border:1px solid var(--gold); border-radius:18px; display:grid; gap:22px; text-align:center }
+#tabu .tabu-modal-card h3 { font-size:28px }
+@container tabu (max-width:1050px) {
+    .tabu-settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .tabu-toggle-grid { gap:8px }
+}
+@container tabu (max-width:780px) {
+    #tabu :is(#tabu-setup-screen,#tabu-game-screen) { grid-template-columns:min(100%,530px); padding:50px 4cqw 24px; gap:14px }
+    .tabu-deck { width:64px; margin-bottom:4px }
+    #tabu #tabu-game-screen { grid-template-rows:auto; gap:10px; padding-top:40px }
+    .tabu-card-wrap { grid-area:3/1; width:min(75%,max(195px,100dvh - 480px),285px); margin:12px 0 }
+    .tabu-round-counts { grid-row:4 }
+    .tabu-feedback { grid-row:5 }
+    .tabu-primary-controls { grid-row:6 }
+    .tabu-secondary-controls { grid-row:7 }
+    .tabu-turn-clock { width:76px; font-size:10px; gap:2px }
+    #tabu-timer { font-size:25px }
+    .tabu-game-meta,.tabu-round-counts { padding:6px 0 }
+    #tabu :is(.tabu-game-meta,.tabu-round-counts)>div { gap:1px; font-size:12px }
+    #tabu .tabu-primary-controls button { min-height:46px }
+    .tabu-audio { right:4px; top:3px }
+    #tabu .tabu-centered-screen { padding-top:52px }
+    .tabu-summary-actions { display:grid }
+}
+@container tabu (max-width:480px) {
+    .tabu-team-setup-grid { gap:9px }
+    .tabu-player-heading span,.tabu-primary-controls span { display:none }
+    #tabu .tabu-add-player { padding:5px; font-size:13px }
+    .tabu-toggle-grid { display:grid; grid-template-columns:1fr }
+    .tabu-ready-facts,.tabu-summary-grid { grid-template-columns:repeat(2,1fr); grid-auto-flow:row; row-gap:15px }
+    .tabu-player-stats-table { font-size:12px }
+    .tabu-secondary-controls button span:first-child { display:none }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .tabu-screen:not([hidden]) { animation:tabu-deal .32s ease-out }
+    @keyframes tabu-deal { from { opacity:0; transform:translateY(8px) } }
+}
