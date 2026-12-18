@@ -116,7 +116,7 @@
             fragment.appendChild(button);
         });
         elements.grid.appendChild(fragment);
-        elements.live.textContent = `Level ${state.level}. ${round.gridSize} çarpı ${round.gridSize} ızgara. ${state.lives} hakkın var.`;
+        elements.live.textContent = `Seviye ${state.level}. ${round.gridSize} çarpı ${round.gridSize} ızgara. ${state.lives} hakkın var.`;
     }
 
     function reorderCells(cells, oldOddIndex, newOddIndex) {
@@ -159,11 +159,11 @@
                 const deltaY = first.top - last.top;
                 return cell.animate([
                     { transform: `translate(${deltaX}px, ${deltaY}px)` },
+                    { transform: `translate3d(${deltaX / 2}px, ${deltaY / 2}px, 24px) scale(.89) rotateX(9deg)` },
                     { transform: "translate(0, 0)" },
                 ], {
                     duration: config.SHUFFLE_ANIMATION_MS,
                     easing: "ease-in-out",
-                    fill: "both",
                 });
             });
         }
@@ -222,7 +222,7 @@
 
         button.classList.add("is-correct");
         elements.grid.classList.add("is-success");
-        elements.live.textContent = `Doğru! Level ${state.level} hazırlanıyor.`;
+        elements.live.textContent = `Doğru! Seviye ${state.level} hazırlanıyor.`;
         transitionTimer = window.setTimeout(() => {
             elements.grid.classList.remove("is-success");
             renderRound();
@@ -246,7 +246,7 @@
         elements.resultCorrect.textContent = String(state.correctAnswers);
         elements.resultWrong.textContent = String(state.wrongSelections);
         elements.resultMessage.textContent = "Üç hakkını da kullandın. Bir sonraki denemede daha ileri gidebilirsin.";
-        elements.live.textContent = `Oyun bitti. Ulaşılan level ${state.level}.`;
+        elements.live.textContent = `Oyun bitti. Ulaşılan seviye ${state.level}.`;
         showScreen(elements.resultScreen);
     }
 

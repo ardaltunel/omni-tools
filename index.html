@@ -77,7 +77,7 @@
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
     <link rel="stylesheet" href="tools/nebuu/style.css?v=14">
-    <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=10">
+    <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=11">
     <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=61">
     <link rel="stylesheet" href="tools/shared/game-wallet.css?v=1">
     <link rel="stylesheet" href="tools/2048/table.css?v=1">
@@ -5988,41 +5988,36 @@ Disallow:</code></pre>
             </section>
 
             <section id="farkli-rengi-bul" class="tool-panel odd-color-panel" aria-labelledby="odd-color-title">
-                <div class="panel-heading odd-color-heading">
-                    <div>
-                        <h2 id="odd-color-title">Farklı Rengi Bul</h2>
-                        <p>Diğerlerinden farklı renkteki kareyi bul. Seviyeler ilerledikçe farkı görmek zorlaşır.</p>
-                    </div>
-                </div>
-
                 <div id="odd-color-app" class="odd-color-app" data-phase="playing">
                     <section id="odd-color-game-screen" class="odd-color-screen odd-color-game" aria-label="Farklı Rengi Bul oyun alanı" hidden>
                         <div class="odd-color-grid-wrap">
                             <div id="odd-color-grid" class="odd-color-grid" role="grid" aria-label="Renk ızgarası"></div>
                         </div>
                         <div class="odd-color-control-panel">
+                            <div class="odd-color-emblem" aria-hidden="true"><i></i></div>
+                            <h2 id="odd-color-title">Farklı Rengi Bul</h2>
+                            <p>Diğerlerinden farklı tondaki taşı seç.</p>
                             <div class="odd-color-hud" aria-label="Oyun durumu">
-                                <div class="odd-color-bar-side odd-color-record">
-                                    <span class="odd-color-bar-symbol" aria-hidden="true">◆</span>
-                                    <span><small>En yüksek</small><strong id="odd-color-highest">0</strong></span>
-                                </div>
-                                <div class="odd-color-level-stack">
-                                    <strong>Level <span id="odd-color-level">1</span></strong>
+                                <div><small>Seviye</small><strong id="odd-color-level">1</strong></div>
+                                <div>
+                                    <small>Kalan hak</small>
                                     <div class="odd-color-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>
-                                    <span class="sr-only">Kalan hak: <strong id="odd-color-lives">3</strong></span>
+                                    <span class="sr-only" id="odd-color-lives">3</span>
                                 </div>
-                                <div class="odd-color-right-controls">
-                                    <button id="odd-color-shuffle" class="odd-color-shuffle" type="button" aria-label="Karelerin yerini değiştir" title="Karelerin yerini değiştir">
-                                        <span class="odd-color-shuffle-icon" aria-hidden="true">↻</span>
-                                    </button>
-                                </div>
+                                <div><small>Rekor</small><strong id="odd-color-highest">0</strong></div>
                             </div>
+                            <button id="odd-color-shuffle" type="button" title="Karelerin yerini değiştir">
+                                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/>
+                                </svg>
+                                Karıştır
+                            </button>
                         </div>
                     </section>
 
                     <section id="odd-color-result-screen" class="odd-color-screen odd-color-result" aria-labelledby="odd-color-result-title" hidden>
-                        <div class="odd-color-result-mark" aria-hidden="true">◆</div>
-                        <span class="odd-color-eyebrow">Oyun Bitti</span>
+                        <div class="odd-color-emblem" aria-hidden="true"><i></i></div>
+                        <span class="odd-color-eyebrow">Farklı Rengi Bul</span>
                         <h3 id="odd-color-result-title">Oyun Bitti</h3>
                         <p id="odd-color-result-message">Renk farklarını yeniden yakalamaya hazır mısın?</p>
                         <div class="odd-color-result-stats" aria-label="Oyun sonucu">
@@ -6068,7 +6063,7 @@ Disallow:</code></pre>
     <script src="tools/qr-code-scanner/vendor/jsQR.min.js?v=1"></script>
     <script src="tools/farkli-rengi-bul/config.js?v=7"></script>
     <script src="tools/farkli-rengi-bul/core.js?v=5"></script>
-    <script src="tools/farkli-rengi-bul/app.js?v=10"></script>
+    <script src="tools/farkli-rengi-bul/app.js?v=11"></script>
     <script src="tools/doviz-kurlari/core.js?v=3"></script>
     <script src="tools/doviz-kurlari/app.js?v=5"></script>
     <script src="tools/emlak-portfoy-analizi/config.js?v=6"></script>
