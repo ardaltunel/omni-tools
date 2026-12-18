@@ -550,6 +550,66 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && window.frameElement?.classList.contains("okey-expanded")) toggleFullscreen();
 });
 
+function arrangeRack(mode: "pairs" | "series") {
+  showHandPoints = true;
+  rackMode = mode;
+  preference("okey-rack-mode", mode);
+  rackSlots = {};
+  const t = bestMelds(g.players[0].hand, g.indicator, mode === "pairs"),
+    r = new Set(t.flatMap((o) => o.tiles.map((c) => c.id))),
+    a =
+      mode === "series"
+        ? bestMelds(
+            g.players[0].hand.filter((o) => !r.has(o.id)),
+            g.indicator,
+            !0,
+          )
+        : [],
+    i = [...t, ...a],
+    s = new Set(i.flatMap((o) => o.tiles.map((c) => c.id)));
+  g.players[0].hand = [
+    ...i.flatMap((o) => o.tiles),
+    ...sortRemainingTiles(
+      g.players[0].hand.filter((o) => !s.has(o.id)),
+      mode === "series" ? t.flatMap((meld) => meld.tiles) : [],
+      g.indicator,
+    ),
+  ];
+  const l = new Set();
+  for (const o of i) {
+    let c = -1;
+    for (let d = 0; d < 2 && c < 0; d++)
+      for (let u = 0; u <= 16 - o.tiles.length; u++) {
+        const f = d * 16 + u;
+        if (o.tiles.every((p, m) => !l.has(f + m))) {
+          c = f;
+          break;
+        }
+      }
+    c < 0 ||
+      (o.tiles.forEach((d, u) => {
+        ((rackSlots[d.id] = c + u), l.add(c + u));
+      }),
+      !a.includes(o) &&
+        (c + o.tiles.length) % 16 !== 0 &&
+        l.add(c + o.tiles.length));
+  }
+  const loose = g.players[0].hand.filter(stone => rackSlots[stone.id] === undefined);
+  const lastMeldSlot = Math.max(-1, ...Object.values(rackSlots));
+  let tail = lastMeldSlot + 1;
+  if (l.has(tail) && tail + 1 + loose.length <= 32) tail++;
+  if (tail + loose.length <= 32) {
+    loose.forEach(stone => { rackSlots[stone.id] = tail++; });
+  } else {
+    // When spacing fills the rack, keep the hand order rather than backfill gaps.
+    g.players[0].hand.forEach((stone, slot) => { rackSlots[stone.id] = slot; });
+  }
+}
+
+function arrangeOpeningHand() {
+  if (!unassisted && !g.over && !staged.length) arrangeRack("series");
+}
+
 function action(e: string) {
   if (e === "fullscreen") {
     toggleFullscreen();
@@ -587,6 +647,7 @@ function action(e: string) {
           (turnCheckpoint = null),
           (turnRemaining = 3e4),
           (modal = ""));
+        arrangeOpeningHand();
       }));
     return;
   }
@@ -595,60 +656,8 @@ function action(e: string) {
     return;
   }
   if (e === "sort" || e === "pairsort") {
-    ((showHandPoints = !0),
-      (rackMode = e === "pairsort" ? "pairs" : "series"),
-      preference("okey-rack-mode", rackMode),
-      beep("sort"),
-      (rackSlots = {}));
-    const t = bestMelds(g.players[0].hand, g.indicator, e === "pairsort"),
-      r = new Set(t.flatMap((o) => o.tiles.map((c) => c.id))),
-      a =
-        e === "sort"
-          ? bestMelds(
-              g.players[0].hand.filter((o) => !r.has(o.id)),
-              g.indicator,
-              !0,
-            )
-          : [],
-      i = [...t, ...a],
-      s = new Set(i.flatMap((o) => o.tiles.map((c) => c.id)));
-    g.players[0].hand = [
-      ...i.flatMap((o) => o.tiles),
-      ...sortRemainingTiles(
-        g.players[0].hand.filter((o) => !s.has(o.id)),
-        e === "sort" ? t.flatMap((meld) => meld.tiles) : [],
-        g.indicator,
-      ),
-    ];
-    const l = new Set();
-    for (const o of i) {
-      let c = -1;
-      for (let d = 0; d < 2 && c < 0; d++)
-        for (let u = 0; u <= 16 - o.tiles.length; u++) {
-          const f = d * 16 + u;
-          if (o.tiles.every((p, m) => !l.has(f + m))) {
-            c = f;
-            break;
-          }
-        }
-      c < 0 ||
-        (o.tiles.forEach((d, u) => {
-          ((rackSlots[d.id] = c + u), l.add(c + u));
-        }),
-        !a.includes(o) &&
-          (c + o.tiles.length) % 16 !== 0 &&
-          l.add(c + o.tiles.length));
-    }
-    const loose = g.players[0].hand.filter(stone => rackSlots[stone.id] === undefined);
-    const lastMeldSlot = Math.max(-1, ...Object.values(rackSlots));
-    let tail = lastMeldSlot + 1;
-    if (l.has(tail) && tail + 1 + loose.length <= 32) tail++;
-    if (tail + loose.length <= 32) {
-      loose.forEach(stone => { rackSlots[stone.id] = tail++; });
-    } else {
-      // When spacing fills the rack, keep the hand order rather than backfill gaps.
-      g.players[0].hand.forEach((stone, slot) => { rackSlots[stone.id] = slot; });
-    }
+    arrangeRack(e === "pairsort" ? "pairs" : "series");
+    beep("sort");
     (save(), render());
     return;
   }
@@ -775,6 +784,7 @@ document.addEventListener("keydown", (e) => {
       !modal &&
       action("discard"));
 });
+arrangeOpeningHand();
 save();
 render();
 schedule();
@@ -1316,7 +1326,13 @@ if (context?.registerTool) {
 
 window.addEventListener("message", (event) => {
   if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "omni-okey-active") return;
+  const reopening = !embeddedActive && event.data.active === true;
   embeddedActive = event.data.active === true;
+  if (reopening && !unassisted && !g.over && !staged.length && !dragActive) {
+    arrangeRack("series");
+    save();
+    render();
+  }
   lastTimerTick = Date.now();
   schedule();
 });
