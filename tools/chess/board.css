@@ -22,9 +22,10 @@
     border-radius: inherit;
     pointer-events: none;
     background:
-        url(veneers.svg?v=2) center / 100% 100% no-repeat,
+        var(--board-face, url(veneers.svg?v=3)) center / 100% 100% no-repeat,
         repeating-conic-gradient(#834c2e 0 25%, #f0d1a2 0 50%) center / 22.72727273% 22.72727273%;
 }
+.staunton-frame.black-view { --board-face: url(veneers.svg?v=3#black-view); }
 .staunton-frame > :is(.chess-board-shell, .coach-board) {
     position: absolute;
     inset: var(--inlay);

@@ -34,6 +34,29 @@
   <rect x="40" y="40" width="800" height="800" fill="url(#joint)"/>
   <rect x="40" y="40" width="800" height="800" fill="url(#light)"/>
   <g text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#ffdfa0">
+    <style>
+      #black-view, #black-view:target + g { display: none; }
+      #black-view:target { display: inline; }
+    </style>
+    <g id="black-view">
+    <text x="90" y="27">h</text><text x="90" y="866">h</text>
+    <text x="21" y="97">1</text><text x="859" y="97">1</text>
+    <text x="190" y="27">g</text><text x="190" y="866">g</text>
+    <text x="21" y="197">2</text><text x="859" y="197">2</text>
+    <text x="290" y="27">f</text><text x="290" y="866">f</text>
+    <text x="21" y="297">3</text><text x="859" y="297">3</text>
+    <text x="390" y="27">e</text><text x="390" y="866">e</text>
+    <text x="21" y="397">4</text><text x="859" y="397">4</text>
+    <text x="490" y="27">d</text><text x="490" y="866">d</text>
+    <text x="21" y="497">5</text><text x="859" y="497">5</text>
+    <text x="590" y="27">c</text><text x="590" y="866">c</text>
+    <text x="21" y="597">6</text><text x="859" y="597">6</text>
+    <text x="690" y="27">b</text><text x="690" y="866">b</text>
+    <text x="21" y="697">7</text><text x="859" y="697">7</text>
+    <text x="790" y="27">a</text><text x="790" y="866">a</text>
+    <text x="21" y="797">8</text><text x="859" y="797">8</text>
+    </g>
+    <g>
     <text x="90" y="27">a</text><text x="90" y="866">a</text>
     <text x="21" y="97">8</text><text x="859" y="97">8</text>
     <text x="190" y="27">b</text><text x="190" y="866">b</text>
@@ -50,5 +73,6 @@
     <text x="21" y="697">2</text><text x="859" y="697">2</text>
     <text x="790" y="27">h</text><text x="790" y="866">h</text>
     <text x="21" y="797">1</text><text x="859" y="797">1</text>
+    </g>
   </g>
 </svg>

@@ -14,7 +14,7 @@ const coachMoveCount = document.getElementById("coach-move-count");
 const coachState = document.getElementById("coach-state");
 const coachHistory = document.getElementById("coach-history");
 const coachReset = document.getElementById("coach-reset");
-const coachUndo = document.getElementById("coach-undo");
+const coachFlip = document.getElementById("coach-flip");
 const coachSuggest = document.getElementById("coach-suggest");
 const coachPlay = document.getElementById("coach-play");
 
@@ -42,7 +42,7 @@ function initCoach() {
     });
 
     coachReset.addEventListener("click", resetCoach);
-    coachUndo.addEventListener("click", undoCoachMove);
+    coachFlip.addEventListener("click", flipCoachBoard);
     coachSuggest.addEventListener("click", analyzeCoachPosition);
     coachPlay.addEventListener("click", playCoachSuggestion);
     window.addEventListener("resize", resizeCoachBoard);
@@ -99,12 +99,13 @@ function resetCoach() {
     analyzeCoachPosition();
 }
 
-function undoCoachMove() {
-    coachGame.undo();
-    coachBoard.position(coachGame.fen(), false);
-    removeCoachHighlights();
-    renderCoachShell();
-    analyzeCoachPosition();
+function flipCoachBoard() {
+    coachBoard.flip();
+    const black = coachBoard.orientation() === "black";
+    coachBoardElement.closest(".staunton-frame").classList.toggle("black-view", black);
+    coachFlip.setAttribute("aria-pressed", String(black));
+    coachFlip.title = black ? "Beyaz taşları alta al" : "Siyah taşları alta al";
+    if (coachBestUci) highlightCoachMove(coachBestUci);
 }
 
 function playCoachSuggestion() {
@@ -285,10 +286,16 @@ function highlightCoachMove(uci) {
     coachRoute.textContent = `${side} ${pieceName(piece.type)} · ${from} → ${to}${promotion}`;
 
     // Each square spans 100 SVG units. Keep the arrow clear of the source piece.
-    const x = (from.charCodeAt(0) - 97) * 100 + 50;
-    const y = (8 - Number(from[1])) * 100 + 50;
-    const dx = (to.charCodeAt(0) - from.charCodeAt(0)) * 100;
-    const dy = (Number(from[1]) - Number(to[1])) * 100;
+    const black = coachBoard.orientation() === "black";
+    const center = (square) => {
+        const file = square.charCodeAt(0) - 97;
+        const rank = Number(square[1]) - 1;
+        return [(black ? 7 - file : file) * 100 + 50, (black ? rank : 7 - rank) * 100 + 50];
+    };
+    const [x, y] = center(from);
+    const [targetX, targetY] = center(to);
+    const dx = targetX - x;
+    const dy = targetY - y;
     const length = Math.hypot(dx, dy);
     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
     coachGuide.setAttribute("transform", `translate(${x} ${y}) rotate(${angle})`);
