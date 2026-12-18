@@ -1367,6 +1367,7 @@ class ChessController {
     }
 
     stopBot() {
+        this.pendingReply = null;
         clearTimeout(this.botTimer);
         this.engine?.terminate();
         this.engine = null;
@@ -1376,11 +1377,18 @@ class ChessController {
         this.view.locked = true;
         this.updateStatus("Bot hamle düşünüyor.");
         const level = this.level;
-        const earliestMove = performance.now() + 1000;
-        const play = (action, fallbackUsed = false) => {
-            // Count engine search time toward the visible thinking pause.
+        // Search concurrently, but give the player a full second to see the settled board.
+        const transitions = this.view.element.getAnimations({subtree:true})
+            .filter(animation => animation.transitionProperty === "transform");
+        const settled = Promise.allSettled(transitions.map(animation => animation.finished))
+            .then(() => performance.now() + 1100);
+        const play = async (action, fallbackUsed = false) => {
+            const request = this.pendingReply = {};
+            const earliestMove = await settled;
+            if (this.pendingReply !== request) return;
             this.botTimer = setTimeout(() => {
-                if (window.chessTool !== this || this.game.turn !== "BLACK") return;
+                if (this.pendingReply !== request || window.chessTool !== this || this.game.turn !== "BLACK") return;
+                this.pendingReply = null;
                 this.view.locked = false;
                 if (!action) return this.updateStatus("Botun hamlesi kalmadı.");
                 this.view.playAiAction(action);
