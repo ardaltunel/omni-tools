@@ -81,7 +81,7 @@
     <link rel="stylesheet" href="tools/numble/table.css?v=3">
     <link rel="stylesheet" href="tools/advanced-xox/table.css?v=1">
     <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=12">
-    <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=61">
+    <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=62">
     <link rel="stylesheet" href="tools/shared/game-wallet.css?v=1">
     <link rel="stylesheet" href="tools/2048/table.css?v=1">
     <link rel="stylesheet" href="tools/block-blast/style.css?v=2">
@@ -1167,15 +1167,23 @@
                             </div>
                             <span id="blackjack-balance-delta" class="blackjack-balance-delta" aria-live="polite" aria-atomic="true" hidden></span>
                         </div>
-                    <div class="blackjack-header-actions">
-                        <button class="blackjack-icon-button" id="blackjack-focus" type="button" aria-label="Masayı büyüt" title="Masayı büyüt" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
+                        <div class="blackjack-header-actions">
                             <div class="blackjack-volume-control">
-                            <button id="blackjack-sound" class="blackjack-icon-button" type="button"
-                                aria-label="Oyun seslerini kapat" aria-pressed="true" title="Ses">
-                                <span aria-hidden="true">🔊</span>
-                            </button>
-                            <div class="blackjack-volume-popover"><label for="blackjack-volume">Ses seviyesi <output id="blackjack-volume-value">%100</output></label><input id="blackjack-volume" type="range" min="0" max="100" step="1" value="100"></div>
+                                <button id="blackjack-sound" class="blackjack-icon-button" type="button" aria-label="Oyun seslerini kapat" aria-pressed="true" title="Ses">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 9h4l6-5v16l-6-5H2z"/>
+                                        <path class="sound-on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+                                        <path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/>
+                                    </svg>
+                                </button>
+                                <div class="blackjack-volume-popover"><label for="blackjack-volume">Ses seviyesi <output id="blackjack-volume-value">%100</output></label><input id="blackjack-volume" type="range" min="0" max="100" step="1" value="100"></div>
                             </div>
+                            <button class="blackjack-icon-button" id="blackjack-focus" type="button" aria-label="Tam ekran" title="Tam ekran" aria-pressed="false">
+                                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+                                    <path class="expand" d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/>
+                                    <path class="collapse" d="M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"/>
+                                </svg>
+                            </button>
                         </div>
                     </header>
 
@@ -6061,7 +6069,7 @@ Disallow:</code></pre>
     <script src="tools/blackjack/cards.js?v=3"></script>
     <script src="tools/blackjack/effects.js?v=2"></script>
     <script src="tools/blackjack/audio.js?v=1"></script>
-    <script src="tools/blackjack/app.js?v=32"></script>
+    <script src="tools/blackjack/app.js?v=33"></script>
     <script src="tools/block-blast/core.js?v=1"></script>
     <script src="tools/block-blast/app.js?v=2"></script>
     <script src="tools/roulette/core.js?v=1"></script>

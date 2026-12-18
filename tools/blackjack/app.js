@@ -763,7 +763,6 @@
     function renderAudioControls() {
         elements.sound.setAttribute("aria-pressed", String(soundEnabled));
         elements.sound.setAttribute("aria-label", soundEnabled ? "Oyun seslerini kapat" : "Oyun seslerini aç");
-        elements.sound.querySelector("span").textContent = soundEnabled ? "🔊" : "🔇";
     }
 
     function showBalanceDelta(delta) {
@@ -1172,12 +1171,27 @@
         function setFocusMode(enabled) {
             app.classList.toggle("is-expanded", enabled);
             focusButton.setAttribute("aria-pressed", String(enabled));
-            focusButton.title = enabled ? "Masayı küçült (Esc)" : "Masayı büyüt";
+            focusButton.title = enabled ? "Tam ekrandan çık (Esc)" : "Tam ekran";
             focusButton.setAttribute("aria-label", focusButton.title);
         }
-        focusButton?.addEventListener("click", () => setFocusMode(!app.classList.contains("is-expanded")));
+        document.addEventListener("fullscreenchange", () => setFocusMode(document.fullscreenElement === app));
+        focusButton?.addEventListener("click", async () => {
+            if (document.fullscreenElement === app) {
+                await document.exitFullscreen();
+            } else if (app.classList.contains("is-expanded")) {
+                setFocusMode(false);
+            } else if (document.fullscreenEnabled && app.requestFullscreen) {
+                try {
+                    await app.requestFullscreen();
+                } catch {
+                    setFocusMode(true);
+                }
+            } else {
+                setFocusMode(true);
+            }
+        });
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && app.classList.contains("is-expanded")) setFocusMode(false);
+            if (event.key === "Escape" && !document.fullscreenElement && app.classList.contains("is-expanded")) setFocusMode(false);
         });
         elements.chips.forEach((chip) => {
             chip.addEventListener("click", handleChipClick);
