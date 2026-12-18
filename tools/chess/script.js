@@ -809,6 +809,7 @@ class Game {
         this.active = null;
         this.activePieceOptions = [];
         this.moveIndex = 0;
+        this.uciMoves = [];
         this.moves = [];
         this.turn = turn;
         this.board = new Board(pieces, piecePositions);
@@ -896,6 +897,10 @@ class Game {
     move(pieceId, location, capture = false) {
         const piece = this.board.pieces[pieceId];
         const castledId = this.handleCastling(piece, location);
+        const from = this.board.piecePositions[pieceId];
+        const suffix = piece.data.type === "PAWN" && ["1","8"].includes(location.row)
+            ? ({KNIGHT:"n", BISHOP:"b", ROOK:"r", QUEEN:"q"}[location.promotion] || "q") : "";
+        this.uciMoves.push((from.col + from.row + location.col + location.row).toLowerCase() + suffix);
         piece.move(this.moveIndex);
         if (castledId) {
             const castled = this.board.pieces[castledId];
@@ -1308,9 +1313,12 @@ class ChessController {
     }
 
     setLevel(level) {
+        if (this.moveCount || !["easy","normal","hard"].includes(level)) return;
         this.level = level;
         const labels = {easy: "Kolay", normal: "Normal", hard: "Zor"};
         this.levelButtons.forEach((button) => {
+            button.disabled = false;
+            button.removeAttribute("title");
             const selected = button.dataset.level === level;
             button.classList.toggle("active", selected);
             button.setAttribute("aria-pressed", String(selected));
@@ -1323,9 +1331,16 @@ class ChessController {
     afterMove({ type }) {
         window.chessSound.play("chess", type === "CAPTURE");
         this.moveCount++;
+        if (this.moveCount === 1) {
+            for (const button of this.levelButtons) {
+                button.disabled = true;
+                button.title = "Zorluğu değiştirmek için yeni oyun başlat.";
+            }
+        }
         this.updateStatus();
         const state = this.game.moveResultState();
         if (!state.moves && !state.captures) {
+            this.stopBot();
             this.view.locked = true;
             const winner = state.checked ? (this.game.turn === "BLACK" ? "w" : "b") : null;
             showChessResult(winner,"w",winner ? "Şah mat" : "Pat",this.moveCount);
@@ -1351,15 +1366,70 @@ class ChessController {
         }
     }
 
+    stopBot() {
+        clearTimeout(this.botTimer);
+        this.engine?.terminate();
+        this.engine = null;
+    }
+
     scheduleBotMove() {
         this.view.locked = true;
         this.updateStatus("Bot hamle düşünüyor.");
-        this.botTimer = window.setTimeout(() => {
-            const action = this.game.pickAiAction(this.level);
+        const level = this.level;
+        const play = action => {
             this.view.locked = false;
             if (action) this.view.playAiAction(action);
             else this.updateStatus("Botun hamlesi kalmadı.");
-        }, this.level === "easy" ? 360 : this.level === "hard" ? 620 : 480);
+        };
+        if (level === "easy") {
+            this.botTimer = setTimeout(() => play(this.game.pickAiAction("easy")), 360);
+            return;
+        }
+
+        // Only offer moves the board can execute. Keep castling, en passant and
+        // promotion history intact when reconstructing the engine position.
+        const choices = new Map();
+        for (const action of this.game.availableAiActions()) {
+            const {from,to,piece} = action;
+            const key = (from.col + from.row + to.col + to.row).toLowerCase();
+            if (piece.data.type === "PAWN" && to.row === "1") {
+                for (const [code,promotion] of Object.entries({q:"QUEEN",r:"ROOK",b:"BISHOP",n:"KNIGHT"})) {
+                    choices.set(key + code, {...action, to:{...to,promotion}});
+                }
+            } else choices.set(key,action);
+        }
+        const fallback = () => {
+            this.stopBot();
+            play(this.game.pickAiAction(level));
+            if (!this.view.locked) this.updateStatus("Motor kullanılamadı. Basit bot oynadı. Sıra sende.");
+        };
+        try {
+            const engine = this.engine ??= new Worker("tools/chess-coach/stockfish.asm.js");
+            engine.onerror = () => {
+                if (this.engine === engine && this.game.turn === "BLACK") fallback();
+            };
+            engine.onmessage = ({data}) => {
+                if (this.engine !== engine || !data.startsWith("bestmove ")) return;
+                engine.onmessage = null;
+                clearTimeout(this.botTimer);
+                const action = choices.get(data.split(" ")[1]);
+                if (!action) return fallback();
+                play(action);
+            };
+            this.botTimer = setTimeout(fallback, 8000);
+            const hard = level === "hard";
+            if (this.moveCount === 1) {
+                engine.postMessage("uci");
+                engine.postMessage("setoption name Hash value 32");
+                engine.postMessage("ucinewgame");
+            }
+            engine.postMessage("setoption name Skill Level value " + (hard ? 20 : 3));
+            engine.postMessage("position startpos moves " + this.game.uciMoves.join(" "));
+            engine.postMessage("go " + (hard ? "movetime 1250" : "depth 3 movetime 350") +
+                " searchmoves " + [...choices.keys()].join(" "));
+        } catch {
+            fallback();
+        }
     }
 }
 
@@ -1369,7 +1439,7 @@ window.initChessTool = function initChessTool() {
         return;
     }
     const previous = window.chessTool;
-    if (previous) window.clearTimeout(previous.botTimer);
+    previous?.stopBot();
     boardElement.innerHTML = "";
     const game = new Game(Utils.getInitialPieces(), Utils.getInitialPiecePositions(), "WHITE");
     const view = new View(boardElement, game, "WHITE");

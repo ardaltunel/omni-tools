@@ -194,7 +194,7 @@
     enableDrag(botBoard);
 
     function enter(id) {
-        clearTimeout(window.chessTool.botTimer);
+        window.chessTool.stopBot();
         window.chessTool.view.locked = true;
         layout(true);
         room = {id,side:id?"b":"w",game:new Chess(),moves:[],ready:false};

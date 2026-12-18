@@ -35,6 +35,9 @@
     .chess-result[open] { animation:chess-finish .24s ease-out }
     @keyframes chess-finish { from { opacity:0; transform:translateY(8px) scale(.97) } }
 }
+#chess .chess-level:disabled { cursor:default; transform:none; filter:none }
+#chess .chess-level:disabled:not(.active) { opacity:.52 }
+#chess fieldset:has(.chess-level:disabled) legend::after { content:" · Kilitli"; letter-spacing:.04em }
 #chess [hidden] { display:none !important }
 #match-controls { display:grid; gap:12px; min-width:0 }
 #match-link { width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }
