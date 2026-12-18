@@ -176,7 +176,7 @@
                 };
                 save();
                 options.onPreferences?.({ ...preferences });
-                if (!busy) render();
+                if (!busy && active) render();
             },
             getState: () => state,
             getView: safeView,
@@ -199,6 +199,7 @@
                 <header class="pisti-topbar">
                     <div class="pisti-heading"><h2 id="pisti-title">Pişti</h2></div>
                     <div class="pisti-toolbar">
+                        <button id="pisti-online" type="button" aria-haspopup="dialog">Arkadaşla oyna</button>
                         <button id="pisti-configure" type="button" aria-haspopup="dialog">Yeni Oyun</button>
                         <div class="pisti-volume-control">
                             <button id="pisti-sound" type="button" class="pisti-icon-button" aria-pressed="true" aria-label="Oyun seslerini kapat" title="Ses"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
@@ -220,6 +221,19 @@
                 </div>
                 <div class="pisti-action-row"><p id="pisti-status" role="status" aria-live="polite"></p><span class="pisti-key-hint">1–4 ile kart oyna</span><button id="pisti-next-round" type="button" class="pisti-primary-button" hidden>Sonraki El</button></div>
             </div>
+            <dialog id="pisti-room" class="pisti-dialog" aria-labelledby="pisti-room-title">
+                <h3 id="pisti-room-title">Arkadaşla oyna</h3>
+                <p id="pisti-room-status" role="status"></p>
+                <label id="pisti-room-settings">Hedef puan
+                    <select id="pisti-room-target"><option>51</option><option>101</option><option>151</option></select>
+                </label>
+                <input id="pisti-room-link" readonly aria-label="Davet bağlantısı" hidden>
+                <div class="pisti-dialog-actions">
+                    <button id="pisti-room-exit">Vazgeç</button>
+                    <button id="pisti-room-join" class="pisti-primary-button">Oda kur</button>
+                    <button id="pisti-room-copy" class="pisti-primary-button" hidden>Bağlantıyı kopyala</button>
+                </div>
+            </dialog>
             <dialog id="pisti-setup" class="pisti-dialog" aria-labelledby="pisti-setup-title">
                 <h3 id="pisti-setup-title">Yeni oyun</h3>
                 <p>Yeni oyun başlattığında mevcut maç sona erer.</p>
@@ -256,7 +270,7 @@
         const names = (game) => game.mode === "teams" ? ["Sen", "Rakip 1", "Eşin", "Rakip 2"] : ["Sen", "Rakip"];
         const teams = (game) => game.mode === "teams" ? ["Sen & Eşin", "Rakip Takım"] : ["Sen", "Rakip"];
         const teamOf = (seat, game) => game.mode === "teams" ? seat % 2 : seat;
-        const live = () => panel.classList.contains("active") && !document.hidden && !get("captures-dialog").open && !get("setup").open;
+        const live = () => panel.classList.contains("active") && !document.hidden && !get("captures-dialog").open && !get("setup").open && !get("room").open;
 
         function element(tag, className, text) {
             const node = document.createElement(tag);
@@ -561,6 +575,7 @@
 
         function continueGame() {
             get("dialog").close();
+            if (controller.online) return controller.advance();
             if (controller.getState().phase === "match-over") {
                 const { mode, target } = controller.getView();
                 controller.newGame({ mode, target });
@@ -631,6 +646,10 @@
         view.addEventListener("pageshow", syncActivity);
         new view.MutationObserver(syncActivity).observe(panel, { attributes: true, attributeFilter: ["class"] });
         controller.start();
+        view.OmniPistiRoom?.({
+            core, panel, get, live, render, prepare, animate, cancelAnimations, showRoundEnd, syncActivity,
+            bot:controller, use(next) { controller = next; },
+        });
     }
 
     function register(view, document) {

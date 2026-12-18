@@ -48,6 +48,18 @@
     border-radius: 26px; background: transparent; padding: 0 1em; font-weight: 600;
 }
 .pisti-toolbar button:hover { background: #ffe3a81a; }
+#pisti-room [hidden] { display:none !important }
+#pisti-room-status { font-size:15px; color:#eee4cd; margin:12px 0 20px }
+#pisti-room-settings { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#pisti-room input, #pisti-room select { background:#09251c; border:1px solid #d0b27b88; color:ivory; border-radius:8px; padding:10px; min-width:0 }
+#pisti-room input { width:100%; box-sizing:border-box }
+#pisti-room select { width:110px }
+#pisti-online { color:#ffe4ab }
+@container pisti (max-width:580px) {
+    .pisti-toolbar button { padding-inline:.55em; font-size:11px }
+    #pisti-title { font-size:20px }
+    #pisti-title::before { display:none }
+}
 #pisti-sound { width: clamp(34px,5.6cqh,50px); padding: 0; }
 #pisti-sound svg { width: 19px; }
 #pisti-sound[aria-pressed=true] .mute, #pisti-sound[aria-pressed=false] .waves { display: none; }
