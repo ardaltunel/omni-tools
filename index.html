@@ -110,6 +110,7 @@
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=5">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
+    <link rel="stylesheet" href="tools/sudoku/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
@@ -4613,27 +4614,6 @@ Disallow:</code></pre>
             </section>
 
             <section id="sudoku" class="tool-panel sudoku-panel" aria-labelledby="sudoku-title">
-                <div class="panel-heading sudoku-panel-heading">
-                    <div>
-                        <h2 id="sudoku-title">Sudoku</h2>
-                        <p>Kolay, orta ve zor seviyelerde klasik 9x9 sayı bulmacası.</p>
-                    </div>
-                    <div class="sudoku-live-stats" aria-label="Oyun durumu">
-                        <div>
-                            <span>Süre</span>
-                            <strong id="sudoku-timer">00:00</strong>
-                        </div>
-                        <div>
-                            <span>Hata</span>
-                            <strong id="sudoku-errors">Hatalar 0/3</strong>
-                        </div>
-                        <div>
-                            <span>İpucu</span>
-                            <strong id="sudoku-hints-left">3/3</strong>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="sudoku-layout">
                     <div class="sudoku-game-card">
                         <div class="sudoku-game-topline">
@@ -4650,8 +4630,22 @@ Disallow:</code></pre>
                     </div>
 
                     <aside class="sudoku-side">
+                        <h2 id="sudoku-title">Sudoku</h2>
+                        <div class="sudoku-live-stats" aria-label="Oyun durumu">
+                            <div>
+                                <span>Süre</span>
+                                <strong id="sudoku-timer">00:00</strong>
+                            </div>
+                            <div>
+                                <span>Hata</span>
+                                <strong id="sudoku-errors">0/3</strong>
+                            </div>
+                            <div>
+                                <span>İpucu</span>
+                                <strong id="sudoku-hints-left">3/3</strong>
+                            </div>
+                        </div>
                         <div class="sudoku-control-section">
-                            <strong>Zorluk</strong>
                             <div class="sudoku-difficulties" aria-label="Sudoku zorluğu">
                                 <button data-sudoku-difficulty="easy" type="button" aria-label="Kolay seviyede yeni oyun">Kolay</button>
                                 <button class="active" data-sudoku-difficulty="medium" type="button" aria-label="Orta seviyede yeni oyun">Orta</button>
@@ -4660,7 +4654,6 @@ Disallow:</code></pre>
                         </div>
 
                         <div class="sudoku-control-section">
-                            <strong>Rakamlar</strong>
                             <div class="sudoku-number-pad" aria-label="Sayı kontrol paneli">
                                 <button data-sudoku-number="1" type="button" aria-label="1 rakamını gir">1</button>
                                 <button data-sudoku-number="2" type="button" aria-label="2 rakamını gir">2</button>
@@ -6090,7 +6083,7 @@ Disallow:</code></pre>
     <script src="tools/chess/script.js?v=8"></script>
     <script src="tools/advanced-xox/script.js?v=8"></script>
     <script src="tools/sudoku/engine.js?v=1"></script>
-    <script src="tools/sudoku/script.js?v=6"></script>
+    <script src="tools/sudoku/script.js?v=7"></script>
     <script src="tools/milyoner-bilgi-yarismasi/questions.js?v=2"></script>
     <script src="tools/milyoner-bilgi-yarismasi/engine.js?v=3"></script>
     <script src="tools/milyoner-bilgi-yarismasi/audio.js?v=1"></script>

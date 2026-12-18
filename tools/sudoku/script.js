@@ -63,7 +63,6 @@
     let timerId = 0;
     let lastSavedSecond = -1;
     let generationToken = 0;
-    let pendingFreshStart = false;
 
     createBoard();
     bindEvents();
@@ -71,7 +70,8 @@
     const savedGame = loadActiveGame();
     if (savedGame) {
         restoreGame(savedGame);
-        pendingFreshStart = true;
+    } else if (panel.classList.contains("active")) {
+        startNewGame("medium");
     } else {
         render();
     }
@@ -120,10 +120,7 @@
     function handleToolActivated(event) {
         if (event.detail?.tool !== "sudoku") return;
 
-        if (pendingFreshStart) {
-            startNewGame(state.difficulty);
-            return;
-        }
+        if (state.generating || state.paused) return;
 
         if (state.status === "idle") {
             startNewGame("medium");
@@ -138,7 +135,6 @@
         const token = ++generationToken;
         closeModal();
         stopTimer();
-        pendingFreshStart = false;
         state.difficulty = nextDifficulty;
         state.generating = true;
         state.status = "idle";
@@ -431,7 +427,7 @@
     function render() {
         renderBoard();
         renderControls();
-        display.errors.textContent = `Hatalar ${state.errors}/${MAX_ERRORS}`;
+        display.errors.textContent = `${state.errors}/${MAX_ERRORS}`;
         display.hints.textContent = `${state.hintsRemaining}/${MAX_HINTS}`;
         display.difficulty.textContent = DIFFICULTY_LABELS[state.difficulty];
         updateTimer();
@@ -448,6 +444,9 @@
             const isError = !isGiven && value !== 0 && value !== state.solution[index];
             const notesMask = state.notes[index];
             cell.className = "sudoku-cell";
+            const placed = !isGiven && value !== 0 && cell.dataset.value !== String(value);
+            cell.dataset.value = String(value);
+            cell.classList.toggle("is-placed", placed);
             cell.classList.toggle("is-given", isGiven);
             cell.classList.toggle("is-user", !isGiven && value !== 0 && !state.hints[index]);
             cell.classList.toggle("is-hint", state.hints[index]);
@@ -507,6 +506,7 @@
         controls.hint.disabled = blocked || state.hintsRemaining === 0;
         controls.hint.querySelector("span:last-child").textContent = `İpucu (${state.hintsRemaining})`;
         controls.pause.disabled = state.status !== "playing" || state.generating || !modal.root.hidden;
+        controls.pause.querySelector(".sudoku-action-mark").textContent = state.paused ? "▶" : "Ⅱ";
         controls.pause.querySelector("span:last-child").textContent = state.paused ? "Devam Et" : "Duraklat";
         controls.pause.setAttribute("aria-label", state.paused ? "Oyuna devam et" : "Oyunu duraklat");
         controls.newGame.disabled = state.generating;
