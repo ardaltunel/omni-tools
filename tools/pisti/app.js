@@ -22,8 +22,11 @@
         let state = core.restoreState(saved.game);
         const restored = Boolean(state);
         const normalizeDifficulty = restored && state.difficulty !== AI_DIFFICULTY;
+        const oldOpening = saved.version === 1 && state?.mode === "duel" && state.target === 151
+            && state.roundNumber === 1 && state.moveNumber === 0;
+        if (oldOpening) state = { ...state, target: 51 };
         if (normalizeDifficulty) state = { ...state, difficulty: AI_DIFFICULTY };
-        if (!state) state = core.createGame({ mode: "duel", difficulty: AI_DIFFICULTY, target: 151 });
+        if (!state) state = core.createGame({ mode: "duel", difficulty: AI_DIFFICULTY, target: 51 });
         let preferences = {
             muted: saved.muted === true,
             volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.25,
@@ -41,7 +44,7 @@
         function save() {
             try {
                 options.storage?.setItem(STORAGE_KEY, JSON.stringify({
-                    version: 1, game: core.serializeState(state), ...preferences,
+                    version: 2, game: core.serializeState(state), ...preferences,
                 }));
             } catch { /* The current match remains playable without storage. */ }
         }
@@ -124,7 +127,7 @@
                     save();
                     present(null, null, true);
                 } else {
-                    if (normalizeDifficulty) save();
+                    if (normalizeDifficulty || oldOpening) save();
                     render();
                     notifyTerminal();
                     scheduleAI();
@@ -247,9 +250,9 @@
                         <label class="pisti-option" for="pisti-mode-teams"><input id="pisti-mode-teams" name="pisti-mode" type="radio" value="teams"><span class="pisti-option-icon" aria-hidden="true">${teamIcon}</span><span class="pisti-option-copy"><span>Eşli Oyun</span><small>2’ye 2</small></span></label>
                     </div></fieldset>
                     <fieldset class="pisti-setting-group is-target"><legend>Hedef puan</legend><div class="pisti-setting-options">
-                        <label class="pisti-option" for="pisti-target-51"><input id="pisti-target-51" name="pisti-target" type="radio" value="51"><span class="pisti-option-copy"><span>51</span><small>puan</small></span></label>
+                        <label class="pisti-option" for="pisti-target-51"><input id="pisti-target-51" name="pisti-target" type="radio" value="51" checked><span class="pisti-option-copy"><span>51</span><small>puan</small></span></label>
                         <label class="pisti-option" for="pisti-target-101"><input id="pisti-target-101" name="pisti-target" type="radio" value="101"><span class="pisti-option-copy"><span>101</span><small>puan</small></span></label>
-                        <label class="pisti-option" for="pisti-target-151"><input id="pisti-target-151" name="pisti-target" type="radio" value="151" checked><span class="pisti-option-copy"><span>151</span><small>puan</small></span></label>
+                        <label class="pisti-option" for="pisti-target-151"><input id="pisti-target-151" name="pisti-target" type="radio" value="151"><span class="pisti-option-copy"><span>151</span><small>puan</small></span></label>
                     </div></fieldset>
                     <button type="button" id="pisti-cancel">Vazgeç</button>
                     <button id="pisti-new-game" type="button" class="pisti-primary-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4.4 9a8 8 0 0 1 13.2-3L20 9M4 17v-5h5m10.6 3A8 8 0 0 1 6.4 18L4 15"/></svg><span>Başlat</span></button>
@@ -299,7 +302,7 @@
         function readNewGameSettings() {
             return {
                 mode: app.querySelector('input[name="pisti-mode"]:checked')?.value || "duel",
-                target: Number(app.querySelector('input[name="pisti-target"]:checked')?.value || 151),
+                target: Number(app.querySelector('input[name="pisti-target"]:checked')?.value || 51),
             };
         }
 
@@ -570,7 +573,7 @@
         audio = view.OmniPistiAudio?.create(controller.getPreferences());
         const initial = controller.getView();
         (get(`mode-${initial.mode}`) || get("mode-duel")).checked = true;
-        (get(`target-${initial.target}`) || get("target-151")).checked = true;
+        (get(`target-${initial.target}`) || get("target-51")).checked = true;
 
         function syncActivity() {
             if (!panel.classList.contains("active")) for (const id of ["dialog", "captures-dialog", "setup"]) if (get(id).open) get(id).close();

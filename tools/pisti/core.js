@@ -89,7 +89,7 @@
         const count = mode === "teams" ? 4 : 2;
         return startRound({
             mode, difficulty: DIFFICULTIES.includes(options.difficulty) ? options.difficulty : "medium",
-            target: Number.isSafeInteger(options.target) && options.target > 0 ? options.target : 151,
+            target: Number.isSafeInteger(options.target) && options.target > 0 ? options.target : 51,
             dealer: Number.isInteger(options.dealer) && options.dealer >= 0 && options.dealer < count ? options.dealer : count - 1,
             roundNumber: 1, scores: [0, 0],
         }, cryptoSource);
