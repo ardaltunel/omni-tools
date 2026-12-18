@@ -12,23 +12,27 @@
     let context, output, tap;
     const controls = [];
 
-    // A brief contact noise excites three damped resonances of the board.
+    // Two low-pass stages soften the contact before the wood resonances decay.
     function createTap(ctx) {
-        const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.21), ctx.sampleRate);
+        const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.16), ctx.sampleRate);
         const samples = buffer.getChannelData(0);
-        let noise = 0;
+        const alpha = 1 - Math.exp(-2 * Math.PI * 1650 / ctx.sampleRate);
+        let noise = 0, contact = 0;
+        let seed = 421;
         for (let i = 0; i < samples.length; i++) {
             const t = i / buffer.sampleRate;
             const phase = 2 * Math.PI * t;
-            noise = 0.6 * noise + 0.4 * (2 * Math.random() - 1);
-            const hit = Math.min(1, t * 1800) * (
-                noise * 0.78 * Math.exp(-62 * t) +
-                0.26 * Math.sin(phase * 284) * Math.exp(-34 * t) +
-                0.18 * Math.sin(phase * 619) * Math.exp(-58 * t) +
-                0.13 * Math.sin(phase * 1510) * Math.exp(-95 * t)
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            noise += alpha * (seed / 2147483648 - 1 - noise);
+            contact += alpha * (noise - contact);
+            const attack = 1 - Math.exp(-1100 * t);
+            samples[i] = attack * (
+                contact * 0.72 * Math.exp(-92 * t) +
+                0.23 * Math.sin(phase * 246) * Math.exp(-48 * t) +
+                0.15 * Math.sin(phase * 438) * Math.exp(-66 * t) +
+                0.09 * Math.sin(phase * 811) * Math.exp(-83 * t) +
+                0.05 * Math.sin(phase * 1280) * Math.exp(-125 * t)
             );
-            // Give the contact more body while keeping headroom for the second capture hit.
-            samples[i] = 0.88 * Math.tanh(2.5 * hit);
         }
         return buffer;
     }
@@ -62,8 +66,8 @@
             source.connect(gain).connect(output);
             source.start(now + delay);
         }
-        if (capture) strike(1.55, 0.65, 0);
-        strike(capture ? 0.79 : 1, 1, capture ? 0.046 : 0);
+        if (capture) strike(1.16, 0.54, 0);
+        strike(capture ? 0.9 : 1, 1, capture ? 0.038 : 0);
     }
 
     function refresh() {
