@@ -95,6 +95,95 @@
         if (promotion && room?.promotion) play({...room.promotion,promotion},true);
     };
 
+    // Route drops through the same selection and move handlers as clicks.
+    const botBoard = byId("chess-board");
+    function draggablePiece(cell) {
+        if (cell.dataset.square) {
+            const sq = cell.dataset.square;
+            if (!room?.ready || room.game.turn() !== room.side || room.game.game_over()
+                || room.game.get(sq)?.color !== room.side || room.promotion) return;
+            return {image:cell.querySelector("img"), selected:room.selected === sq};
+        }
+        const {game,view} = window.chessTool;
+        if (view.locked || room || game.turn !== "WHITE") return;
+        const index = Array.prototype.indexOf.call(botBoard.querySelectorAll(".tile"),cell);
+        const piece = game.board.tileFind({row:Utils.intToRow(Math.floor(index/8)),col:Utils.intToCol(index%8)});
+        if (piece?.data.player !== game.turn) return;
+        return {image:view.pieces[piece.data.id].querySelector("img"),selected:game.active === piece};
+    }
+
+    function enableDrag(root) {
+        let drag, suppressClick = false;
+        root.addEventListener("pointerdown", event => {
+            if (event.button !== 0 || !event.isPrimary || drag) return;
+            suppressClick = false;
+            const cell = event.target.closest("button");
+            const piece = cell && draggablePiece(cell);
+            if (!piece?.image) return;
+            drag = {cell, ...piece, id:event.pointerId, x:event.clientX, y:event.clientY};
+            cell.setPointerCapture(event.pointerId);
+        });
+        // Pointer capture can still dispatch a click on the source after a drop.
+        root.addEventListener("click", event => {
+            if (suppressClick && event.detail) {
+                event.stopImmediatePropagation();
+                event.preventDefault();
+                suppressClick = false;
+            }
+        }, true);
+        function target(event) {
+            const cell = document.elementFromPoint(event.clientX,event.clientY)?.closest("button");
+            return cell && root.contains(cell) ? cell : null;
+        }
+        root.addEventListener("pointermove", event => {
+            if (event.pointerId !== drag?.id) return;
+            const d = drag;
+            if (!d.ghost) {
+                if (Math.hypot(event.clientX-d.x,event.clientY-d.y) < 5) return;
+                if (!d.selected) d.cell.click();
+                if (!draggablePiece(d.cell)?.selected) return;
+                d.ghost = d.image.cloneNode(false);
+                d.ghost.className = "chess-drag";
+                d.ghost.style.width = d.cell.getBoundingClientRect().width + "px";
+                d.image.style.visibility = "hidden";
+                root.classList.add("dragging-piece");
+                d.image.closest(".piece")?.classList.add("in-hand");
+                byId("chess").append(d.ghost);
+            }
+            d.ghost.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0) translate(-50%,-50%)`;
+            const next = target(event);
+            if (d.hover !== next) {
+                d.hover?.classList.remove("drop-square");
+                d.hover = next;
+                next?.classList.add("drop-square");
+            }
+        });
+        function finish(event) {
+            if (!drag || (event.pointerId != null && event.pointerId !== drag.id)) return;
+            const d = drag;
+            drag = null;
+            if (!d.ghost) return;
+            suppressClick = true;
+            d.hover?.classList.remove("drop-square");
+            d.ghost.remove();
+            d.image.style.visibility = "";
+            const dest = event.type === "pointerup" ? target(event) : null;
+            if (draggablePiece(d.cell)?.selected) {
+                // Cancel on the source to avoid selecting another friendly piece.
+                (dest && !draggablePiece(dest) ? dest : d.cell).click();
+            }
+            // Commit the new position before restoring bot move transitions.
+            void d.image.offsetWidth;
+            d.image.closest(".piece")?.classList.remove("in-hand");
+            root.classList.remove("dragging-piece");
+        }
+        for (const name of ["pointerup","pointercancel","lostpointercapture"]) root.addEventListener(name,finish);
+        window.addEventListener("blur",finish);
+        document.addEventListener("tool-activated",finish);
+    }
+    enableDrag(board);
+    enableDrag(botBoard);
+
     function enter(id) {
         clearTimeout(window.chessTool.botTimer);
         window.chessTool.view.locked = true;

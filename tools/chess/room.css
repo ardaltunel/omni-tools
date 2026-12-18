@@ -46,3 +46,12 @@ body:has(#chess.expanded.active) { overflow:hidden }
     #match-create { margin-top:14px }
     #match-create::before { top:-14px }
 }
+
+#chess :is(#match-board,#chess-board) { touch-action:none; user-select:none; -webkit-user-select:none }
+#chess .dragging-piece button { cursor:grabbing }
+#chess #chess-board .piece.in-hand { transition:none }
+#chess .drop-square { outline:3px solid #fff4bd; outline-offset:-3px }
+#chess > .chess-drag {
+    position:fixed; left:0; top:0; z-index:20; pointer-events:none;
+    aspect-ratio:1; filter:drop-shadow(0 7px 5px #0006); will-change:transform;
+}
