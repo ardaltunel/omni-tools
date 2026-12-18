@@ -172,7 +172,12 @@
     let idleTimer = 0;
     let keyboardFocus = false;
     let renderer = null;
+    const backdrop = stage.querySelector(".ambient-backdrop");
+    const pointerLight = stage.querySelector(".ambient-pointer-light");
     let pointerFrame = 0;
+    let samplePending = false;
+    let pointerTime = null;
+    let aimX = 0, aimY = 0, panX = 0, panY = 0, speedX = 0, speedY = 0;
     let pointerClientX = 0;
     let pointerClientY = 0;
     let wakeLock = null;
@@ -287,48 +292,82 @@
         return isRunning() && settings.animations && !reducedMotion.matches && settings.quality !== "low" && settings.design !== "studio" && !settingsOpen;
     }
 
-    function resetPointerInteraction() {
-        window.cancelAnimationFrame(pointerFrame);
-        pointerFrame = 0;
-        stage.style.setProperty("--ambient-pointer-x", "0");
-        stage.style.setProperty("--ambient-pointer-y", "0");
-        stage.style.setProperty("--ambient-pointer-active", "0");
-        renderer?.setPointer?.(0, 0);
+    function queuePointerFrame() {
+        if (!pointerFrame) pointerFrame = window.requestAnimationFrame(renderPointerPosition);
     }
 
-    function renderPointerPosition() {
-        pointerFrame = 0;
-        if (!canReactToPointer()) return;
-        // Coalesce high-frequency mouse events into one layout read and update per frame.
-        const bounds = stage.getBoundingClientRect();
-        if (!bounds.width || !bounds.height) return;
-        const x = Math.max(-1, Math.min(1, ((pointerClientX - bounds.left) / bounds.width) * 2 - 1));
-        const y = Math.max(-1, Math.min(1, ((pointerClientY - bounds.top) / bounds.height) * 2 - 1));
-        // Balanced uses the shader's own light response, avoiding another full-screen
-        // compositor animation and inherited CSS updates on every mouse frame.
-        if (settings.quality === "high") {
-            stage.style.setProperty("--ambient-pointer-x", String(x));
-            stage.style.setProperty("--ambient-pointer-y", String(y));
-            stage.style.setProperty("--ambient-pointer-active", "1");
+    function resetPointerInteraction() {
+        samplePending = false;
+        aimX = aimY = 0;
+        pointerLight.style.opacity = "";
+        renderer?.setPointer?.(0, 0);
+        if (canReactToPointer()) {
+            if (panX || panY || speedX || speedY) queuePointerFrame();
+            return;
         }
-        renderer?.setPointer?.(x, y);
+        window.cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+        pointerTime = null;
+        panX = panY = speedX = speedY = 0;
+        backdrop.style.transform = pointerLight.style.transform = "";
+    }
+
+    function renderPointerPosition(now) {
+        pointerFrame = 0;
+        if (!canReactToPointer()) {
+            resetPointerInteraction();
+            return;
+        }
+        if (samplePending) {
+            samplePending = false;
+            const bounds = stage.getBoundingClientRect();
+            if (!bounds.width || !bounds.height) return;
+            aimX = Math.max(-1, Math.min(1, (pointerClientX - bounds.left) * 2 / bounds.width - 1));
+            aimY = Math.max(-1, Math.min(1, (pointerClientY - bounds.top) * 2 / bounds.height - 1));
+            renderer?.setPointer?.(aimX, aimY);
+            pointerLight.style.opacity = "var(--ambient-intensity)";
+        }
+
+        // Exact critically damped motion at display cadence, independent of WebGL's FPS budget.
+        const dt = pointerTime === null ? 0 : Math.min(.04, (now - pointerTime) / 1000);
+        pointerTime = now;
+        const rate = 13;
+        const decay = Math.exp(-rate * dt);
+        const dx = panX - aimX, dy = panY - aimY;
+        const vx = speedX + rate * dx, vy = speedY + rate * dy;
+        panX = aimX + (dx + vx * dt) * decay;
+        panY = aimY + (dy + vy * dt) * decay;
+        speedX = (speedX - rate * vx * dt) * decay;
+        speedY = (speedY - rate * vy * dt) * decay;
+
+        if (Math.abs(panX - aimX) + Math.abs(panY - aimY) < .0002 &&
+            Math.abs(speedX) + Math.abs(speedY) < .003) {
+            panX = aimX;
+            panY = aimY;
+            speedX = speedY = 0;
+            pointerTime = null;
+        } else queuePointerFrame();
+
+        const distance = settings.quality === "high" ? 10 : 7;
+        backdrop.style.transform = `translate3d(${-panX * distance}px,${-panY * distance * .65}px,0)`;
+        if (settings.quality === "high") {
+            pointerLight.style.transform = `translate3d(calc(-50% + ${panX * 28}cqw),calc(-50% + ${panY * 26}cqh),0)`;
+        }
     }
 
     function onPointerMove(event) {
         keyboardFocus = false;
-        revealControls();
+        if (!samplePending) revealControls();
         if (!canReactToPointer()) return;
-        if (event.pointerType && event.pointerType !== "mouse") {
-            resetPointerInteraction();
-            return;
-        }
-        if (event.target.closest?.("button, input, select, .ambient-settings")) {
+        if ((event.pointerType && event.pointerType !== "mouse") ||
+            event.target.closest?.("button, input, select, .ambient-settings")) {
             resetPointerInteraction();
             return;
         }
         pointerClientX = event.clientX;
         pointerClientY = event.clientY;
-        if (!pointerFrame) pointerFrame = window.requestAnimationFrame(renderPointerPosition);
+        samplePending = true;
+        queuePointerFrame();
     }
 
     function applySettings() {

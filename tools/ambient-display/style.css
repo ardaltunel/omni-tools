@@ -1,7 +1,7 @@
 /* Open in the shared tool shell; only an explicit fullscreen action owns the viewport. */
 #ambient-display { min-height:0; padding:0; border:0; background:transparent; animation:none }
 #ambient-display-root { width: 100%; }
-.ambient-stage { --ambient-size: 1; --ambient-intensity: .65; --ambient-pointer-x: 0; --ambient-pointer-y: 0; --ambient-pointer-active: 0; --ambient-ink: #f0f0fc; --ambient-soft: #b7b7cc; position: relative; isolation: isolate; container-type: size; width: 100%; height: max(360px, calc(100dvh - 56px)); overflow: hidden; border: 1px solid #ffffff0e; border-radius: 18px; background: #03050d; color: var(--ambient-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color-scheme: dark; transition: background-color 1.2s ease, color 1s ease; }
+.ambient-stage { --ambient-size: 1; --ambient-intensity: .65; --ambient-ink: #f0f0fc; --ambient-soft: #b7b7cc; position: relative; isolation: isolate; container-type: size; width: 100%; height: max(360px, calc(100dvh - 56px)); overflow: hidden; border: 1px solid #ffffff0e; border-radius: 18px; background: #03050d; color: var(--ambient-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color-scheme: dark; transition: background-color 1.2s ease, color 1s ease; }
 .ambient-stage:fullscreen { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
 .ambient-stage:not(:fullscreen) .ambient-topbar { display: none; }
 .ambient-stage *, .ambient-stage *::before, .ambient-stage *::after { box-sizing: border-box; }
@@ -11,12 +11,12 @@
 .ambient-stage [hidden] { display: none !important; }
 .ambient-backdrop, #ambient-canvas, .ambient-fallback, .ambient-studio-light, .ambient-cyber-grid, .ambient-cyber-orbit, .ambient-vignette { position: absolute; inset: 0; pointer-events: none; }
 .ambient-backdrop { z-index: -1; overflow: hidden; }
-.ambient-stage[data-quality="high"] .ambient-backdrop { inset: -3%; transform: translate3d(calc(var(--ambient-pointer-x) * 16px), calc(var(--ambient-pointer-y) * 12px), 0) scale(1.025); transition: transform 1.4s cubic-bezier(.16,.8,.25,1); }
+.ambient-stage[data-animations="true"]:not([data-quality="low"]):not([data-design="studio"]) .ambient-backdrop { inset:-9px -13px; }
 #ambient-canvas { display: block; width: 100%; height: 100%; opacity: 0; image-rendering: auto; transition: opacity 1.4s ease; }
 #ambient-canvas.is-ready { opacity: 1; }
 .ambient-fallback { background: radial-gradient(ellipse at 72% 29%, #452774 0%, transparent 47%), radial-gradient(ellipse at 21% 71%, #114d59 0%, transparent 42%), radial-gradient(ellipse at 45% 52%, #172a54 0%, transparent 65%), #03050d; opacity: calc(.25 + var(--ambient-intensity) * .75); transition: opacity 1.2s ease; }
 #ambient-canvas.is-ready + .ambient-fallback { opacity: 0; }
-.ambient-pointer-light { position: absolute; top: 50%; left: 50%; width: min(60cqw, 760px); height: min(75cqh, 760px); pointer-events: none; background: radial-gradient(ellipse, #85a2ef3d, #7e7ed316 35%, transparent 70%); opacity: calc(var(--ambient-pointer-active) * var(--ambient-intensity)); transform: translate3d(calc(-50% + var(--ambient-pointer-x) * 35cqw), calc(-50% + var(--ambient-pointer-y) * 35cqh), 0); transition: transform 1s cubic-bezier(.16,.8,.25,1), opacity 1.6s ease; }
+.ambient-pointer-light { position: absolute; top: 50%; left: 50%; width: min(60cqw, 760px); height: min(75cqh, 760px); pointer-events: none; background: radial-gradient(ellipse, #85a2ef3d, #7e7ed316 35%, transparent 70%); opacity: 0; transform: translate3d(-50%,-50%,0); transition: opacity .55s ease; }
 .ambient-stage:not([data-quality="high"]) .ambient-pointer-light { display: none; }
 .ambient-stage[data-quality="low"] #ambient-canvas { display: none; transition: none; }
 .ambient-stage[data-quality="low"] .ambient-fallback { transition: none; }

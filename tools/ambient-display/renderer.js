@@ -56,7 +56,7 @@ float ridge(float x) {
 }
 
 vec3 lake(vec2 uv, float aspect, float t) {
-    float x=(uv.x-.5)*aspect+pointer.x*.024;
+    float x=(uv.x-.5)*aspect;
     float depth=max(0.,.195-uv.y);
     float y=uv.y+depth*2.;
     float ripple=0.;
@@ -73,7 +73,7 @@ vec3 lake(vec2 uv, float aspect, float t) {
     if(detail>.5) sky+=vec3(.38,.45,.6)*stars(vec2(x,y)*110.,t);
     // Folded luminous curtains, with a sharp underside and diffuse upper edge.
     float w=x+.22*sin(3.*x+.18*t)+.06*sin(6.*x-.12*t);
-    float base=.68+.14*sin(3.7*w+t*.12)+.06*sin(7.*x-.19*t)+pointer.y*.045;
+    float base=.68+.14*sin(3.7*w+t*.12)+.06*sin(7.*x-.19*t);
     float h=y-base;
     float strand=noise(vec2(84.*w+6.*y-t*.72,t*.12));
     float veil=exp(-abs(h)*mix(24.,6.,smoothstep(-.03,.04,h)));
@@ -83,7 +83,7 @@ vec3 lake(vec2 uv, float aspect, float t) {
     if(detail>.5) sky+=hue*veil*.38*noise(vec2(w*290.+y*23.,t*.29));
     // Atmospheric perspective separates the two ridgelines.
     float farY=.17+.21*ridge(x*5.+6.)+.17*edge;
-    float nearY=.13+.16*ridge(x*6.+23.+pointer.x*.05)+.25*edge;
+    float nearY=.13+.16*ridge(x*6.+23.)+.25*edge;
     if(y<farY){
         float snow=smoothstep(.0,.03,y-farY+.023*noise(vec2(x*95.,y*90.)));
         sky=vec3(.055,.11,.2)+vec3(.26,.34,.39)*(snow+.22*exp(-abs(y-.2)*14.));
@@ -99,7 +99,7 @@ vec3 lake(vec2 uv, float aspect, float t) {
 
 // Intersect the camera ray with a sphere and a tilted ring plane.
 vec3 orbit(vec2 uv, float aspect, float t) {
-    vec2 p=vec2((uv.x-.785)*aspect,uv.y-.776)+pointer*vec2(.034,-.025);
+    vec2 p=vec2((uv.x-.785)*aspect,uv.y-.776);
     vec3 col=mix(vec3(.43,.17,.45),vec3(.012,.018,.067),smoothstep(.15,.74,uv.y));
     col+=vec3(.04,.29,.54)*exp(-abs(uv.y-.22)*7.)*(1.-uv.x);
     col+=stars(p*48.,t)*vec3(.55,.76,.99);
@@ -123,7 +123,7 @@ vec3 orbit(vec2 uv, float aspect, float t) {
     // Layered skyline with individually lit windows.
     for(int i=0;i<2;i++){
         float layer=float(i);
-        vec2 city=vec2((uv.x-.5)*aspect+pointer.x*.016*layer,uv.y)*(26.-layer*10.);
+        vec2 city=vec2((uv.x-.5)*aspect,uv.y)*(26.-layer*10.);
         float k=floor(city.x);
         float roof=.105-.065*layer+hash(vec2(k,layer+4.))*(.16+.14*abs(uv.x-.5));
         if(uv.y<roof && fract(city.x)<.94){
@@ -142,6 +142,9 @@ void main() {
     vec3 color;
     if(scene<.5) color=lake(uv,aspect,time);
     else color=orbit(uv,aspect,time);
+    // Keep geometry stable between GPU draws. Only the broad sky light tracks the cursor here.
+    vec2 offset=uv-.5-pointer*vec2(.28,-.22);
+    color+=vec3(.035,.058,.078)*exp(-dot(offset,offset)*9.);
     float shade=length((uv-.5)*vec2(1.6,2.6));
     color*=mix(.49,1.,smoothstep(.06,.8,shade));
     color*=.20+intensity*1.22;
