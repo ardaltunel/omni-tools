@@ -329,9 +329,9 @@
         }
 
         // Exact critically damped motion at display cadence, independent of WebGL's FPS budget.
-        const dt = pointerTime === null ? 0 : Math.min(.04, (now - pointerTime) / 1000);
+        const dt = pointerTime === null ? 1 / 120 : Math.min(.04, (now - pointerTime) / 1000);
         pointerTime = now;
-        const rate = 13;
+        const rate = 15;
         const decay = Math.exp(-rate * dt);
         const dx = panX - aimX, dy = panY - aimY;
         const vx = speedX + rate * dx, vy = speedY + rate * dy;
@@ -359,8 +359,7 @@
         keyboardFocus = false;
         if (!samplePending) revealControls();
         if (!canReactToPointer()) return;
-        if ((event.pointerType && event.pointerType !== "mouse") ||
-            event.target.closest?.("button, input, select, .ambient-settings")) {
+        if (event.pointerType && event.pointerType !== "mouse") {
             resetPointerInteraction();
             return;
         }

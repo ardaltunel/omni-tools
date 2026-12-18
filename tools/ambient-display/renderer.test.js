@@ -123,8 +123,8 @@ test("inactive and Studio displays cancel the animation loop", () => {
     h.renderer.update({ active: true, animated: true });
     h.frame();
     assert.equal(h.draws.length, 1);
-    assert.equal(h.timers.size, 1);
-    assert.ok([...h.timers.values()][0].delay >= 1000 / 24);
+    assert.equal(h.frames.size, 1);
+    assert.equal(h.timers.size, 0);
     h.renderer.update({ active: false });
     assert.equal(h.frames.size + h.timers.size, 0);
     h.timeout();
@@ -194,7 +194,7 @@ test("context restoration rebuilds GPU resources and resumes the latest active s
     assert.ok(h.uniformPrograms.every(program => program === h.created.program[1]));
     assert.equal(h.uniform("pointer").program, h.created.program[1]);
     assert.deepEqual(h.uniform("pointer").value, [0, 0]);
-    assert.equal(h.timers.size, 1);
+    assert.equal(h.frames.size, 1);
 });
 
 test("context recovery does not resume inactive, Studio, or hidden displays", () => {
@@ -283,19 +283,18 @@ test("fresh low, Studio, inactive, and hidden displays never acquire a WebGL con
     }
 });
 
-test("default balanced profile uses the cheaper shader detail and an 18fps ceiling", () => {
+test("balanced and high share the display scheduler while keeping distinct shader detail", () => {
     const h = harness({ devicePixelRatio: 3 });
     h.renderer.update({ active: true, animated: true });
     h.frame();
     assert.equal(h.uniform("detail").value, 0);
     assert.ok(h.canvas.width * h.canvas.height <= 1200000);
-    assert.ok([...h.timers.values()][0].delay >= 1000 / 18);
+    assert.equal(h.timers.size, 0);
     assert.equal(h.scheduled.contexts, 1);
     h.renderer.update({ quality: "high" });
     h.frame(200);
     assert.equal(h.uniform("detail").value, 1);
-    assert.ok([...h.timers.values()][0].delay >= 1000 / 24);
-    assert.ok([...h.timers.values()][0].delay < 1000 / 18);
+    assert.equal(h.timers.size, 0);
     assert.equal(h.scheduled.contexts, 1);
     assert.equal(h.created.program.length, 1);
     h.renderer.destroy();
@@ -429,5 +428,27 @@ test("paused, static, Studio, and hidden displays ignore pointer input and resum
         h.frame(300);
         assert.deepEqual(h.uniform("pointer").value, [0, 0], mode);
         h.renderer.destroy();
+    }
+});
+
+test("moving pointer draws once per refresh and returns to 30 Hz when settled", () => {
+    for (const quality of ["balanced", "high"]) {
+        for (const hz of [60, 120, 144]) {
+            const h = harness();
+            h.renderer.update({ active: true, animated: true, quality });
+            h.frame(0);
+            for (let i = 1; i <= hz; i++) {
+                h.renderer.setPointer(i / hz, 0);
+                h.frame(i * 1000 / hz);
+                assert.equal(h.draws.length, i + 1);
+                assert.equal(h.frames.size, 1);
+            }
+            for (let i = hz + 1; i <= 3 * hz; i++) h.frame(i * 1000 / hz);
+            const settled = h.draws.length;
+            for (let i = 3 * hz + 1; i <= 4 * hz; i++) h.frame(i * 1000 / hz);
+            assert.equal(h.draws.length - settled, 30);
+            assert.equal(h.scheduled.timers, 0);
+            h.renderer.destroy();
+        }
     }
 });

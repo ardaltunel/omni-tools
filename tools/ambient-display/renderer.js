@@ -4,8 +4,8 @@
     // Balanced limits both pixels and shader work; low uses the CSS atmosphere only.
     // No textures, network requests, frame allocations or work while out of view.
     const profiles = Object.freeze({
-        balanced: { pixels: 1200000, width: 2048, density: 1, fps: 18, detail: 0 },
-        high: { pixels: 3200000, width: 3200, density: 1.5, fps: 24, detail: 1 },
+        balanced: { pixels: 1200000, width: 2048, density: 1, detail: 0 },
+        high: { pixels: 3200000, width: 3200, density: 1.5, detail: 1 },
     });
     const vertexSource = "attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}";
     const fragmentSource = `
@@ -75,13 +75,15 @@ vec3 lake(vec2 uv, float aspect, float t) {
     float w=x+.22*sin(3.*x+.18*t)+.06*sin(6.*x-.12*t);
     float base=.68+.14*sin(3.7*w+t*.12)+.06*sin(7.*x-.19*t);
     float h=y-base;
-    float strand=noise(vec2(84.*w+6.*y-t*.72,t*.12));
+    float strand=noise(vec2(58.*w+4.*y-t*.36,t*.09));
     float veil=exp(-abs(h)*mix(24.,6.,smoothstep(-.03,.04,h)));
     vec3 hue=mix(vec3(.04,.95,.65),vec3(.46,.26,.95),smoothstep(-.3,.6,x+.16*sin(t*.16)));
     sky+=hue*(veil*(.37+strand*.37)+.29*exp(-abs(h)*54.));
     sky+=vec3(.18,.4,.8)*exp(-abs(y-.85+.09*sin(x*5.+t*.11))*12.)*.47;
-    if(detail>.5) sky+=hue*veil*.38*noise(vec2(w*290.+y*23.,t*.29));
+    if(detail>.5) sky+=hue*veil*.24*noise(vec2(w*124.+y*13.,t*.17));
     // Atmospheric perspective separates the two ridgelines.
+    // The ridges never reach the upper sky. Skip ten noise octaves there.
+    if(y>.63) return sky;
     float farY=.17+.21*ridge(x*5.+6.)+.17*edge;
     float nearY=.13+.16*ridge(x*6.+23.)+.25*edge;
     if(y<farY){
@@ -107,19 +109,22 @@ vec3 orbit(vec2 uv, float aspect, float t) {
     vec2 q=p/radius;
     float d=length(q);
     col+=vec3(.29,.15,.54)*exp(-abs(d-1.)*2.9);
-    float z=sqrt(max(0.,1.-dot(q,q)));
-    vec3 normal=vec3(q,z);
-    vec3 light=normalize(vec3(-.84,.64,-.25));
-    float diffuse=max(0.,dot(normal,light));
-    float bands=flowNoise(vec2(q.y*22.-q.x*6.+z*2.,t*.04));
-    vec3 planet=vec3(.042,.046,.15)+mix(vec3(.22,.31,.76),vec3(.93,.52,.74),bands)*diffuse;
-    planet+=vec3(.23,.51,.96)*pow(1.-z,3.)*(.27+diffuse);
-    col=mix(col,planet,1.-smoothstep(.993,1.005,d));
-    vec2 plane=mat2(.96,-.28,.28,.96)*q;
-    float r=length(plane*vec2(1.,5.));
-    float rings=smoothstep(1.23,1.34,r)*(1.-smoothstep(2.08,2.27,r));
-    rings*=.48+.24*sin(41.*r)+.19*sin(95.*r);
-    if(plane.y<0. || d>1.) col+=vec3(.52,.61,1.)*rings;
+    if(d<2.28){
+        float z=sqrt(max(0.,1.-dot(q,q)));
+        vec3 normal=vec3(q,z);
+        vec3 light=normalize(vec3(-.84,.64,-.25));
+        float diffuse=max(0.,dot(normal,light));
+        float bands=flowNoise(vec2(q.y*22.-q.x*6.+z*2.,t*.04));
+        vec3 planet=vec3(.042,.046,.15)+mix(vec3(.22,.31,.76),vec3(.93,.52,.74),bands)*diffuse;
+        planet+=vec3(.23,.51,.96)*pow(1.-z,3.)*(.27+diffuse);
+        col=mix(col,planet,1.-smoothstep(.993,1.005,d));
+        vec2 plane=mat2(.96,-.28,.28,.96)*q;
+        float r=length(plane*vec2(1.,5.));
+        float rings=smoothstep(1.23,1.34,r)*(1.-smoothstep(2.08,2.27,r));
+        rings*=.48+.24*sin(41.*r)+.19*sin(95.*r);
+        if(plane.y<0. || d>1.) col+=vec3(.52,.61,1.)*rings;
+    }
+    if(uv.y>.34) return col;
     // Layered skyline with individually lit windows.
     for(int i=0;i<2;i++){
         float layer=float(i);
@@ -206,17 +211,25 @@ void main() {
             }
         }
         let config = { design: "aurora", animated: false, intensity: .65, active: false, quality: "balanced" };
-        let timer = 0, frame = 0, lost = false, destroyed = false, elapsed = 0, lastTime = null;
+        let frame = 0, lost = false, destroyed = false, elapsed = 0, lastTime = null;
         let targetX = 0, targetY = 0, pointerX = 0, pointerY = 0;
-        function stop() { root.clearTimeout(timer); root.cancelAnimationFrame(frame); timer = 0; frame = 0; lastTime = null; }
-        function resetPointer() { targetX = 0; targetY = 0; pointerX = 0; pointerY = 0; }
+        let nextDraw = 0;
+        let tracking = false;
+        function stop() {
+            root.cancelAnimationFrame(frame);
+            frame = 0;
+            lastTime = null;
+            nextDraw = 0;
+        }
+        function resetPointer() { tracking = false; targetX = 0; targetY = 0; pointerX = 0; pointerY = 0; }
         function eligible() { return !destroyed && !lost && config.active && config.quality !== "low" && config.design !== "studio" && !root.document?.hidden; }
         function canPaint() { return eligible() && uniforms; }
         function setPointer(x, y) {
             if (!canPaint() || !config.animated) { resetPointer(); return; }
             targetX = Number.isFinite(x) ? Math.max(-1, Math.min(1, x)) : 0;
             targetY = Number.isFinite(y) ? Math.max(-1, Math.min(1, y)) : 0;
-            // Input only changes a target. The existing profile loop supplies every frame.
+            // Wake the next display frame without creating another render loop.
+            if (targetX !== pointerX || targetY !== pointerY) tracking = true;
         }
         function resize() {
             const bounds = canvas.getBoundingClientRect();
@@ -231,12 +244,25 @@ void main() {
         function paint(now) {
             frame = 0;
             if (!canPaint()) return;
+            // Follow display refresh during interaction. For autonomous motion, keep
+            // a 30 Hz deadline and carry the fractional remainder across frames.
+            if (config.animated && !tracking && now + .5 < nextDraw) {
+                frame = root.requestAnimationFrame(paint);
+                return;
+            }
+            const interval = 1000 / 30;
+            nextDraw = (tracking || !nextDraw || now - nextDraw >= interval ? now : nextDraw) + interval;
             const delta = lastTime === null ? 0 : Math.max(0, Math.min((now - lastTime) / 1000, .15));
             if (config.animated) {
                 elapsed += delta;
                 const follow = 1 - Math.exp(-delta / .24);
                 pointerX += (targetX - pointerX) * follow;
                 pointerY += (targetY - pointerY) * follow;
+                if (Math.abs(targetX - pointerX) + Math.abs(targetY - pointerY) < .004) {
+                    pointerX = targetX;
+                    pointerY = targetY;
+                    tracking = false;
+                }
             }
             lastTime = now;
             gl.viewport(0, 0, canvas.width, canvas.height);
@@ -248,10 +274,7 @@ void main() {
             gl.uniform1f(uniforms.detail, profiles[config.quality].detail);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
             canvas.classList.add("is-ready");
-            if (config.animated) timer = root.setTimeout(() => {
-                timer = 0;
-                if (canPaint()) frame = root.requestAnimationFrame(paint);
-            }, 1000 / profiles[config.quality].fps);
+            if (config.animated) frame = root.requestAnimationFrame(paint);
         }
         function update(next) {
             config = { ...config, ...next };
