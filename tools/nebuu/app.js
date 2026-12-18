@@ -30,6 +30,13 @@
     const settings = loadJson(SETTINGS_KEY, { category: "mixed", duration: 60, sound: true });
     let gameState = Core.STATES.MENU;
     let resumeState = null;
+    const volume = document.getElementById("neb-volume");
+    let level = Math.min(100, Math.max(1, Number(settings.level) || 50));
+    const symbols = {
+        mixed:"🎲", animals:"🐾", movies:"🎬", series:"📺", celebrities:"⭐", professions:"💼",
+        sports:"🏀", football:"⚽", foods:"🍔", cities:"🏙️", countries:"🌍", brands:"🛍️",
+        technology:"💻", games:"🎮", objects:"💡", kids:"🧸", hard:"💎"
+    };
     let selectedCategory = Words.byId[settings.category] ? settings.category : "mixed";
     let selectedDuration = [30, 60, 90, 120].includes(Number(settings.duration)) ? Number(settings.duration) : 60;
     let soundEnabled = settings.sound !== false;
@@ -94,6 +101,14 @@
         elements.replay.addEventListener("click", requestGameStart);
         elements["categories-back"].addEventListener("click", showMenu);
         elements["copy-link"].addEventListener("click", copyGameLink);
+        volume.addEventListener("input", () => {
+            soundEnabled = volume.valueAsNumber > 0;
+            if (soundEnabled) level = volume.valueAsNumber;
+            renderSettings();
+            persistSettings();
+        });
+        const observer = new ResizeObserver(fitWord);
+        observer.observe(elements.word.parentElement);
         elements.durations.addEventListener("click", handleDurationClick);
         document.addEventListener("keydown", handleKeyboard);
         document.addEventListener("tool-activated", handleToolActivated);
@@ -217,7 +232,8 @@
             button.dataset.category = category.id;
             button.setAttribute("role", "radio");
             mark.className = "forehead-game-category-mark";
-            mark.textContent = category.mark;
+            mark.textContent = symbols[category.id] || category.mark;
+            mark.setAttribute("aria-hidden", "true");
             label.textContent = category.label;
             count.textContent = `${category.words.length.toLocaleString("tr-TR")} kelime`;
             copy.append(label, count);
@@ -227,7 +243,7 @@
         });
         elements.categories.replaceChildren(fragment);
         updateCategorySelection();
-        elements["word-total"].textContent = `${Words.total.toLocaleString("tr-TR")} özgün girdi`;
+        elements["word-total"].textContent = `${Words.total.toLocaleString("tr-TR")} kelime`;
     }
 
     function selectCategory(categoryId) {
@@ -271,6 +287,8 @@
     }
 
     function renderSettings() {
+        volume.value = soundEnabled ? level : 0;
+        volume.nextElementSibling.value = "%" + volume.value;
         elements.sound.classList.toggle("active", soundEnabled);
         elements.sound.setAttribute("aria-pressed", String(soundEnabled));
         elements.sound.setAttribute("aria-label", soundEnabled ? "Oyun seslerini kapat" : "Oyun seslerini aç");
@@ -409,6 +427,21 @@
         updateViewportMetrics();
     }
 
+    // Measure only on a deal or resize, never during sensor updates.
+    function fitWord() {
+        const word = elements.word;
+        if (!word.clientHeight) return;
+        let low = 14;
+        let high = Math.min(150, word.clientHeight);
+        while (low < high) {
+            const size = Math.ceil((low + high) / 2);
+            word.style.fontSize = size + "px";
+            if (word.scrollHeight > word.clientHeight || word.scrollWidth > word.clientWidth) high = size - 1;
+            else low = size;
+        }
+        word.style.fontSize = low + "px";
+    }
+
     function nextWord() {
         if (deckPosition >= deck.length) {
             finishRound("Kelime Havuzu Tamamlandı");
@@ -417,6 +450,7 @@
         currentWord = deck[deckPosition];
         deckPosition += 1;
         elements.word.textContent = currentWord;
+        fitWord();
         elements["word-kicker"].textContent = "ANLAT";
         elements.word.classList.remove("is-entering");
         void elements.word.offsetWidth;
@@ -480,6 +514,7 @@
         if (!force && seconds === lastRenderedSecond) return;
         lastRenderedSecond = seconds;
         elements.timer.textContent = Core.formatTime(remainingMs);
+        elements.play.style.setProperty("--remaining", remainingMs / (selectedDuration * 1000));
         elements["timer-wrap"].classList.toggle("is-urgent", seconds <= 10);
         if (seconds <= 10 && seconds > 0 && seconds !== lastTickSecond) {
             lastTickSecond = seconds;
@@ -493,10 +528,18 @@
         element("last-round-counts").textContent = `${correctCount} doğru · ${passCount} pas`;
         element("last-round").hidden = false;
         element("last-round").open = true;
-        showMenu();
-        const selected = elements.categories.querySelector('[aria-checked="true"]');
-        selected?.focus({ preventScroll: true });
-        elements.categories.scrollIntoView({ block: "nearest" });
+        cleanupRuntime();
+        hideOrientationOverlay();
+        waitingForReady = false;
+        setState(Core.STATES.FINISHED, true);
+        elements["result-title"].textContent = title;
+        elements["result-message"].textContent = resultMessage(correctCount);
+        elements["result-correct"].textContent = correctCount;
+        elements["result-pass"].textContent = passCount;
+        elements["result-total"].textContent = correctCount + passCount;
+        showScreen(elements.result);
+        elements.result.scrollTop = 0;
+        elements.replay.focus({ preventScroll: true });
         playEffect("finish");
         vibrate([80, 45, 110]);
         announce(`${title} ${correctCount} doğru, ${passCount} pas.`);
@@ -843,7 +886,7 @@
             oscillator.type = type;
             oscillator.frequency.setValueAtTime(frequency, start);
             gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.exponentialRampToValueAtTime(0.028, start + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.028 * level / 100, start + 0.018);
             gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
             oscillator.connect(gain);
             gain.connect(context.destination);
@@ -859,7 +902,7 @@
     }
 
     function persistSettings() {
-        safeStorageSet(SETTINGS_KEY, { category: selectedCategory, duration: selectedDuration, sound: soundEnabled });
+        safeStorageSet(SETTINGS_KEY, { category: selectedCategory, duration: selectedDuration, sound: soundEnabled, level });
     }
 
     function loadJson(key, fallback) {

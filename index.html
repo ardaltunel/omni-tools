@@ -76,7 +76,7 @@
     <link rel="stylesheet" href="tools/github-unfollower/style.css?v=2">
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
-    <link rel="stylesheet" href="tools/nebuu/style.css?v=14">
+    <link rel="stylesheet" href="tools/nebuu/style.css?v=15">
     <link rel="stylesheet" href="tools/parolla/stage.css?v=3">
     <link rel="stylesheet" href="tools/numble/table.css?v=3">
     <link rel="stylesheet" href="tools/advanced-xox/table.css?v=1">
@@ -5294,10 +5294,11 @@ Disallow:</code></pre>
                     <div id="forehead-game-mobile" class="forehead-game-mobile" hidden>
                         <section id="forehead-game-menu" class="forehead-game-screen forehead-game-menu" aria-labelledby="forehead-game-menu-title">
                             <header class="forehead-game-hero">
+                                <div class="neb-audio"><button id="forehead-game-sound" class="secondary-button forehead-game-sound" type="button" aria-pressed="true" aria-label="Oyun seslerini kapat"><span aria-hidden="true">♫</span><span>Ses Açık</span></button><label><input id="neb-volume" aria-label="Ses düzeyi" type="range" min="0" max="100"><output for="neb-volume"></output></label></div>
                                 <div class="forehead-game-hero-mark" aria-hidden="true">?</div>
                                 <div>
-                                    <span class="forehead-game-eyebrow">HAREKETLİ KELİME OYUNU</span>
-                                    <h3 id="forehead-game-menu-title">İpuçları sizden, tahminler ondan.</h3>
+                                    <span class="forehead-game-eyebrow"></span>
+                                    <h3 id="forehead-game-menu-title">Nebuu</h3>
                                     <p>Kategorini seç, telefonu alnına koy ve arkadaşlarının ipuçlarıyla kelimeyi bul.</p>
                                 </div>
                             </header>
@@ -5323,14 +5324,10 @@ Disallow:</code></pre>
                             </section>
 
                             <div class="forehead-game-menu-actions"><p id="forehead-game-selection" class="forehead-game-selection" aria-live="polite"></p>
-                                <button id="forehead-game-sound" class="secondary-button forehead-game-sound" type="button" aria-pressed="true" aria-label="Oyun seslerini kapat"><span aria-hidden="true">♪</span><span>Ses Açık</span></button>
+                                
                                 <button id="forehead-game-start" class="primary-button forehead-game-start" type="button"><span>Oyunu Başlat</span><span aria-hidden="true">→</span></button>
                             </div>
-                            <details id="forehead-game-last-round" class="forehead-game-history-wrap forehead-game-last-round" open hidden>
-                                <summary>Son turun kelimeleri <span id="forehead-game-last-round-counts"></span></summary>
-                                <p>✓ Doğru bildiklerin · ↷ Pas geçtiklerin</p>
-                                <ol id="forehead-game-history" class="forehead-game-history"></ol>
-                            </details>
+                            
                             <p id="forehead-game-menu-message" class="forehead-game-message" role="status" aria-live="polite"></p>
                         </section>
 
@@ -5359,12 +5356,13 @@ Disallow:</code></pre>
                                 <button id="forehead-game-exit" class="forehead-game-icon-button" type="button" aria-label="Oyunu bitir">×</button>
                                 <div class="forehead-game-live-score"><span>Doğru</span><strong id="forehead-game-live-correct">0</strong></div>
                                 <div class="forehead-game-live-category"><span>Kategori</span><strong id="forehead-game-live-category">Karışık</strong></div>
+                                <button id="forehead-game-recalibrate" class="secondary-button forehead-game-recalibrate" type="button" title="Sensörü yeniden ayarla" aria-label="Sensörü yeniden ayarla"><span aria-hidden="true">◎</span></button>
                                 <div id="forehead-game-timer-wrap" class="forehead-game-timer"><span>Kalan</span><strong id="forehead-game-timer">01:00</strong></div>
                             </header>
                             <div class="forehead-game-word-stage">
                                 <span id="forehead-game-word-kicker">ANLAT</span>
                                 <h3 id="forehead-game-word" aria-live="assertive">KELİME</h3>
-                                <p>Öne eğ: <strong>DOĞRU</strong> · Arkaya eğ: <strong>PAS</strong></p><button id="forehead-game-recalibrate" class="secondary-button forehead-game-recalibrate" type="button">Sensörü yeniden ayarla</button>
+                                <p>Öne eğ: <strong>DOĞRU</strong> · Arkaya eğ: <strong>PAS</strong></p>
                             </div>
                             <div id="forehead-game-feedback" class="forehead-game-feedback" aria-live="assertive" hidden></div>
                             <div class="forehead-game-touch-controls" aria-label="Yedek dokunmatik kontroller">
@@ -5387,6 +5385,11 @@ Disallow:</code></pre>
                                 <button id="forehead-game-replay" class="primary-button" type="button">Tekrar Oyna</button>
                                 <button id="forehead-game-categories-back" class="secondary-button" type="button">Kategori Seç</button>
                             </div>
+                            <details id="forehead-game-last-round" class="forehead-game-history-wrap forehead-game-last-round" open hidden>
+                                <summary>Turun kelimeleri <span id="forehead-game-last-round-counts"></span></summary>
+                                <p>✓ Doğru bildiklerin · ↷ Pas geçtiklerin</p>
+                                <ol id="forehead-game-history" class="forehead-game-history"></ol>
+                            </details>
                         </section>
 
                         <div id="forehead-game-orientation" class="forehead-game-orientation" role="alert" hidden>
@@ -6036,7 +6039,7 @@ Disallow:</code></pre>
     <script src="tools/instagram-unfollower/app.js?v=5"></script>
     <script src="tools/nebuu/words.js?v=1"></script>
     <script src="tools/nebuu/core.js?v=5"></script>
-    <script src="tools/nebuu/app.js?v=13"></script>
+    <script src="tools/nebuu/app.js?v=14"></script>
     <script src="tools/shared/game-wallet.js?v=1"></script>
     <script src="tools/shared/game-wallet-controls.js?v=1"></script>
     <script src="tools/blackjack/engine.js?v=8"></script>
