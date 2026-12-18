@@ -79,7 +79,7 @@
     <link rel="stylesheet" href="tools/nebuu/style.css?v=21">
     <link rel="stylesheet" href="tools/parolla/stage.css?v=3">
     <link rel="stylesheet" href="tools/numble/table.css?v=3">
-    <link rel="stylesheet" href="tools/advanced-xox/table.css?v=1">
+    <link rel="stylesheet" href="tools/advanced-xox/table.css?v=2">
     <link rel="stylesheet" href="tools/farkli-rengi-bul/style.css?v=12">
     <link rel="stylesheet" href="tools/blackjack/blackjack.css?v=62">
     <link rel="stylesheet" href="tools/shared/game-wallet.css?v=1">
@@ -5775,9 +5775,9 @@ Disallow:</code></pre>
                     <aside class="xox-console">
                         <h2 id="xox-title">Gelişmiş XOX</h2>
                         <div class="xox-score">
-                            <div><i class="mark-x" aria-hidden="true"></i>Sen<strong id="xox-player-wins">0</strong></div>
+                            <div><i class="mark-x" aria-hidden="true"></i><span id="xox-x-label">Sen</span><strong id="xox-player-wins">0</strong></div>
                             <div>Hamle<strong id="xox-moves">0</strong></div>
-                            <div><i class="mark-o" aria-hidden="true"></i>Bot<strong id="xox-bot-wins">0</strong></div>
+                            <div><i class="mark-o" aria-hidden="true"></i><span id="xox-o-label">Bot</span><strong id="xox-bot-wins">0</strong></div>
                         </div>
                         <div id="xox-status" role="status">Sıra sende.</div>
                         <p id="xox-result" aria-live="polite"></p>
@@ -5788,6 +5788,17 @@ Disallow:</code></pre>
                             <button class="xox-level" data-level="hard" type="button">Zor</button>
                         </div>
                         <button id="xox-restart" type="button">Yeniden Başlat</button>
+                        <div class="xox-online">
+                            <button id="xox-create" type="button">Arkadaşla oyna · Oda kur</button>
+                            <div id="xox-controls" hidden>
+                                <small id="xox-note"></small>
+                                <input id="xox-link" aria-label="Oda bağlantısı" readonly hidden>
+                                <button id="xox-copy" hidden>Bağlantıyı kopyala</button>
+                                <button id="xox-join" hidden>Odaya katıl</button>
+                                <button id="xox-again" hidden>Rövanş iste</button>
+                                <button id="xox-exit">Odadan ayrıl</button>
+                            </div>
+                        </div>
                     </aside>
                 </div>
             </section>
@@ -6141,7 +6152,8 @@ Disallow:</code></pre>
     <script src="tools/valorant-crosshair/script.js?v=4"></script>
     <script src="tools/chess/sound.js?v=6"></script>
     <script src="tools/chess/script.js?v=12"></script>
-    <script src="tools/advanced-xox/script.js?v=8"></script>
+    <script src="tools/advanced-xox/script.js?v=9"></script>
+    <script src="tools/advanced-xox/room.js?v=1"></script>
     <script src="tools/sudoku/engine.js?v=1"></script>
     <script src="tools/sudoku/script.js?v=8"></script>
     <script src="tools/milyoner-bilgi-yarismasi/questions.js?v=2"></script>

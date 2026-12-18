@@ -25,3 +25,18 @@ test('minimax cached scores agree with unpruned search across narrow windows',()
   assert.equal(result,true);
  }
 });
+
+test('difficulty stays fixed until reset, including during bot delay',()=>{
+ const {run}=load();
+ run("resetAdvancedXox(); setXoxLevel('easy'); handleXoxPlayerMove(0); setXoxLevel('hard')");
+ assert.equal(run('xoxState.level'),'easy');
+ run("resetAdvancedXox(); setXoxLevel('hard')");
+ assert.equal(run('xoxState.level'),'hard');
+});
+test('normal can still defend when sampling and hard always blocks',()=>{
+ const {run}=load();
+ run("const threat={board:['X','X','','','O','','','',''],queues:{X:[0,1],O:[4]}}");
+ const roll=run('chooseXoxBotMove(threat,"normal",0,(()=>{const draws=[.95,0];return ()=>draws.shift()})())');
+ assert.equal(roll,2);
+ for(let i=0;i<4;i++) assert.equal(run('chooseXoxHardMove(threat,'+i+')'),2);
+});

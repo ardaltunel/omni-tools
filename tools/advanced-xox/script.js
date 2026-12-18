@@ -35,6 +35,7 @@ const xoxState = {
     round: -1,
     gameSeed: 0,
     botTimer: null,
+    online: null,
 };
 
 function initAdvancedXox() {
@@ -53,6 +54,7 @@ function initAdvancedXox() {
 }
 
 function setXoxLevel(level) {
+    if (xoxState.moves || xoxState.online) return;
     level = ["easy", "normal", "hard"].includes(level) ? level : "normal";
     xoxState.level = level;
     const labels = { easy: "Kolay", normal: "Normal", hard: "Zor" };
@@ -78,6 +80,7 @@ function resetAdvancedXox() {
 }
 
 function handleXoxPlayerMove(index) {
+    if (xoxState.online) return xoxState.online.play(index);
     if (xoxState.locked || xoxState.over || xoxState.turn !== "X" || !Number.isInteger(index) || index < 0 || index > 8 || xoxState.board[index]) {
         return;
     }
@@ -178,12 +181,9 @@ function chooseXoxNormalMove(position, variation, random) {
         return pickXoxMoveCandidate(blockingMoves, variation);
     }
 
-    // Normal mod çoğu anlık tehdidi kapatır; kalan durumda kısa vadeli, insansı bir hamle seçer.
-    // Böylece zor modun derin arama kararını bire bir tekrar etmez.
-    const candidateMoves = blockingMoves.length
-        ? getXoxEmptyCells(position.board).filter((index) => !blockingMoves.includes(index))
-        : getXoxEmptyCells(position.board);
-    return chooseXoxNormalStrategicMove(position, candidateMoves, variation);
+    const legal = getXoxEmptyCells(position.board);
+    if (blockingMoves.length) return pickXoxRandomMove(legal, random);
+    return chooseXoxNormalStrategicMove(position, legal, variation);
 }
 
 function chooseXoxNormalStrategicMove(position, moves, variation) {
@@ -232,9 +232,9 @@ function chooseXoxHardMove(position, variation = 0) {
 
 function getXoxHardSearchDepth(board) {
     const occupied = board.filter(Boolean).length;
-    if (occupied < 3) return 9;
-    if (occupied < 5) return 10;
-    return 12;
+    if (occupied < 3) return 13;
+    if (occupied < 5) return 15;
+    return 18;
 }
 
 function getXoxPositionVariation(position, variation = 0) {
@@ -267,7 +267,11 @@ function minimaxXox(position, mark, depth, alpha, beta, cache) {
         return cachedScore;
     }
 
-    const legalMoves = orderXoxMoves(position, mark);
+    // Taking a win dominates every other move. A unique threat forces a block.
+    const wins = findXoxTacticalMoves(position.board, mark);
+    if (wins.length) return mark === "O" ? XOX_WIN_SCORE + depth : -XOX_WIN_SCORE - depth;
+    const threats = findXoxTacticalMoves(position.board, mark === "O" ? "X" : "O");
+    const legalMoves = depth > 1 && threats.length ? [threats[0]] : orderXoxMoves(position, mark);
     if (!legalMoves.length) {
         return evaluateXoxPosition(position);
     }
@@ -390,6 +394,12 @@ function getXoxWinnerForBoard(board) {
 }
 
 function renderAdvancedXox(statusOverride) {
+    const online = xoxState.online;
+    const side = online?.side || "X";
+    for (const button of xoxLevelButtons) {
+        button.disabled = Boolean(xoxState.moves || online);
+        button.title = button.disabled ? "Zorluğu değiştirmek için yeniden başlat." : "";
+    }
     const winner = xoxState.over ? getXoxWinner() : "";
     const winningCells = new Set(winner ? XOX_WIN_LINES
         .filter(line => line.every(i => xoxState.board[i] === winner)).flat() : []);
@@ -413,7 +423,7 @@ function renderAdvancedXox(statusOverride) {
         cell.classList.toggle("is-winner", winningCells.has(index));
         cell.classList.toggle("is-expiring", !winner && nextExpired.has(index));
         cell.setAttribute("aria-label", `${index + 1}. kare: ${value || "boş"}${!xoxState.over && nextExpired.has(index) ? ", sonraki hamlede silinecek taş" : ""}`);
-        cell.disabled = xoxState.locked || xoxState.over || xoxState.turn !== "X" || Boolean(value);
+        cell.disabled = (online && !online.ready) || xoxState.locked || xoxState.over || xoxState.turn !== side || Boolean(value);
     });
 
     xoxMoves.textContent = xoxState.moves.toString();
@@ -421,13 +431,13 @@ function renderAdvancedXox(statusOverride) {
     xoxBotWins.textContent = xoxState.wins.O.toString();
 
     if (xoxState.over) {
-        xoxStatus.textContent = winner === "X" ? "Kazandın!" : "Bot kazandı.";
+        xoxStatus.textContent = winner === side ? "Kazandın!" : online ? "Arkadaşın kazandı." : "Bot kazandı.";
         xoxResult.textContent = "Yeni bir tur başlattığında skor korunur.";
     } else {
         xoxResult.textContent = nextExpired.size
             ? "İşaretli taş, sahibi yeni bir taş koyduğunda kalkar."
             : "Üç taşını sırala. Dördüncü hamlende en eski taşın kalkar.";
-        xoxStatus.textContent = statusOverride || (xoxState.turn === "X" ? "Sıra sende." : "Bot düşünüyor.");
+        xoxStatus.textContent = statusOverride || (xoxState.turn === side ? "Sıra sende." : online ? "Arkadaşının sırası." : "Bot düşünüyor.");
     }
 }
 

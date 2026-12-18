@@ -229,3 +229,18 @@
 @media (prefers-reduced-motion: reduce) {
     #advanced-xox .xox-cell span, #advanced-xox .xox-cell::after { animation: none; }
 }
+
+#advanced-xox [hidden] { display:none !important }
+#advanced-xox.playing-o .xox-cell:enabled::before { --piece:var(--copper); width:71%; height:71% }
+#advanced-xox .xox-console button:disabled { cursor:default; filter:none; transform:none }
+#advanced-xox .xox-level:disabled:not(.active) { opacity:.52 }
+.xox-mode:has(+ .xox-options button:disabled)::after { content:" · Kilitli"; letter-spacing:.03em }
+.xox-online { border-top:1px solid var(--line-gold); margin-top:18px; padding-top:18px }
+.xox-online button, #xox-link { width:100%; min-width:0 }
+#xox-controls { display:grid; gap:10px; color:var(--gold); overflow-wrap:anywhere }
+#xox-link { color:ivory; background:#072b27; border:1px solid var(--line-gold); border-radius:9px; padding:10px }
+#advanced-xox :is(#xox-copy,#xox-again,#xox-join) { color:#35200c; background:linear-gradient(#fff2c7,#dfa95e) }
+@container (max-width:810px) {
+    .xox-online { margin-top:12px; padding-top:12px }
+    .xox-field { width:min(100%,max(228px,100dvh - 520px)) }
+}
