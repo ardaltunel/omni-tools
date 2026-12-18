@@ -128,7 +128,14 @@ function handleCoachDragStart(source, piece) {
 
 function handleCoachDrop(source, target) {
     coachBoardElement.classList.remove("dragging");
-    const move = coachGame.move({ from: source, to: target, promotion: "q" });
+    if (coachGame.moves({square:source,verbose:true}).some(m => m.to === target && m.promotion)) {
+        chooseChessPromotion(document.getElementById("chess-coach"),coachGame.turn(),promotion => {
+            if (promotion && coachGame.move({from:source,to:target,promotion})) analyzeCoachPosition();
+            coachBoard.position(coachGame.fen(),false);
+        });
+        return;
+    }
+    const move = coachGame.move({ from: source, to: target });
     if (move === null) return "snapback";
     renderCoachShell();
     analyzeCoachPosition();

@@ -1,6 +1,27 @@
 "use strict";
 let PIECE_DIR_CALC = 0;
 
+function chooseChessPromotion(panel, side, done) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "pawn-choice";
+    dialog.setAttribute("aria-label", "Piyon terfisi");
+    dialog.innerHTML = '<strong>Piyonunu hangi taşa çevirmek istiyorsun?</strong><form method="dialog"></form>';
+    const form = dialog.querySelector("form");
+    for (const [code, name] of Object.entries({q:"Vezir",r:"Kale",b:"Fil",n:"At"})) {
+        const button = document.createElement("button");
+        button.value = code;
+        button.innerHTML = `<img src="tools/chess/classic/${side}${code.toUpperCase()}.png" alt="">${name}`;
+        form.append(button);
+    }
+    form.insertAdjacentHTML("beforeend", '<button class="cancel" value="">Vazgeç</button>');
+    dialog.onclose = () => {
+        dialog.remove();
+        done(dialog.returnValue);
+    };
+    panel.append(dialog);
+    dialog.showModal();
+}
+
 class Utils {
     static colToInt(col) {
         return Board.COLS.indexOf(col);
@@ -691,7 +712,7 @@ class Board {
         this.piecePositions[pieceId].col = location.col;
         if (piece.data.type === "PAWN" &&
             (location.row === "8" || location.row === "1")) {
-            piece.promote();
+            piece.promote(location.promotion);
         }
     }
 
@@ -1167,6 +1188,20 @@ class View {
 
     handleTileClick(location) {
         if (this.locked) {
+            return;
+        }
+        const pawn = this.game.active;
+        if (!location.promotion && pawn?.data.type === "PAWN" &&
+            location.row === (pawn.playerWhite() ? "8" : "1") &&
+            this.game.activePieceOptions.some(m => m.row === location.row && m.col === location.col)) {
+            this.locked = true;
+            chooseChessPromotion(this.element.closest(".chess-table"), pawn.playerWhite() ? "w" : "b", code => {
+                this.locked = false;
+                if (code && window.chessTool.view === this) {
+                    const promotion = {q:"QUEEN",r:"ROOK",b:"BISHOP",n:"KNIGHT"}[code];
+                    this.handleTileClick({...location,promotion});
+                }
+            });
             return;
         }
         const {activePieceId, capturedPieceId, moves = [], captures = [], type} = this.game.activate(location);

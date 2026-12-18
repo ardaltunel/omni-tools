@@ -2,7 +2,20 @@
 #match-controls { display:grid; gap:12px; min-width:0 }
 #match-link { width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }
 #match-note { color:#dedfca; line-height:1.5 }
-#match-promotion span { display:block; margin-bottom:8px; color:#ffe3a5 }
+.pawn-choice {
+    margin:auto; padding:20px; width:min(370px,94vw); box-sizing:border-box;
+    text-align:center; color:#ffe3a5; background:#0a392f; border:1px solid #d8ae68;
+    border-radius:16px; box-shadow:0 14px 52px #0008;
+}
+.pawn-choice::backdrop { background:#03191499 }
+.pawn-choice form { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:16px }
+.pawn-choice button {
+    min-width:0; padding:6px 2px; background:#eeeed2; color:#17362e;
+    font-weight:bold; border:0; border-radius:8px; cursor:pointer;
+}
+.pawn-choice img { display:block; width:100%; aspect-ratio:1; margin-bottom:4px }
+.pawn-choice button.cancel { grid-column:1/-1; color:#fff2d6; background:transparent }
+.pawn-choice button:is(:hover,:focus-visible) { outline:2px solid #edc171; outline-offset:2px }
 #match-board { display:grid; position:absolute; inset:0; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); touch-action:manipulation }
 #match-board button { position:relative; display:grid; place-items:center; padding:0; min-width:0; min-height:0; border:0; border-radius:0; background:var(--ivory); box-shadow:none; cursor:pointer }
 #match-board .dark { background:var(--green) }

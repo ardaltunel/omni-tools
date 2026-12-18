@@ -55,7 +55,6 @@
             cell.classList.toggle("last",last?.from === sq || last?.to === sq);
             cell.classList.toggle("check",check && piece?.type === "k" && piece.color === game.turn());
         }
-        ui("promotion").hidden = !room.promotion;
         if (game.game_over()) ui("note").textContent = "Yeni bir maç için odadan ayrılıp tekrar oda kurabilirsin.";
         if (game.in_checkmate()) status(game.turn() === side ? "Şah mat. Kaybettin." : "Şah mat. Kazandın!");
         else if (game.in_draw()) status(game.in_stalemate() ? "Pat. Oyun berabere." : "Oyun berabere.");
@@ -85,14 +84,19 @@
         room.promotion = null;
         if (game.get(to)?.color === room.side) room.selected = selected === to ? null : to;
         else if (selected && game.moves({square:selected,verbose:true}).some(m=>m.to === to)) {
-            if (game.get(selected).type === "p" && /[18]$/.test(to)) room.promotion = {from:selected,to};
+            if (game.get(selected).type === "p" && /[18]$/.test(to)) {
+                const current = room;
+                room.promotion = {from:selected,to};
+                chooseChessPromotion(byId("chess"),room.side,promotion => {
+                    if (current !== room || !room.promotion) return;
+                    const move = room.promotion;
+                    room.promotion = null;
+                    if (promotion && room.ready) play({...move,promotion},true);
+                });
+            }
             else return play({from:selected,to},true);
         } else room.selected = null;
         render();
-    };
-    ui("promotion").onclick = event => {
-        const promotion = event.target.dataset.promote;
-        if (promotion && room?.promotion) play({...room.promotion,promotion},true);
     };
 
     // Route drops through the same selection and move handlers as clicks.
