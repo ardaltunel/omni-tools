@@ -222,7 +222,7 @@
     box-shadow: var(--edge),0 4px #a38b6b,0 6px #645341,0 9px 9px #0008;
 }
 #numble .action { grid-column: span 5; font-size: 17px; }
-#numble :is([data-key="Gir"],[aria-pressed="true"],#numble-copy) {
+#numble :is([data-key="Gir"],[aria-pressed="true"]) {
     background: var(--brass);
     color: #342005;
     border-color: #fee5b4;

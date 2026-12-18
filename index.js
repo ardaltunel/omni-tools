@@ -903,7 +903,6 @@ const numbleRound = document.getElementById("numble-round");
 const numbleHardButton = document.getElementById("numble-hard");
 const numbleSummary = document.getElementById("numble-summary");
 const numbleResult = document.getElementById("numble-result");
-const numbleCopy = document.getElementById("numble-copy");
 const numbleGames = document.getElementById("numble-games");
 const numbleWins = document.getElementById("numble-wins");
 const numbleStreak = document.getElementById("numble-streak");
@@ -925,7 +924,6 @@ buildNumbleTable();
 document.getElementById("numble-new").addEventListener("click", startNumbleGame);
 numbleHardButton.addEventListener("click", toggleNumbleHardMode);
 numbleHardButton.addEventListener("pointerup", () => numbleHardButton.blur());
-numbleCopy.addEventListener("click", copyNumbleResult);
 document.addEventListener("keydown", handleNumbleKeyboard);
 
 function startNumbleGame() {
@@ -1150,17 +1148,6 @@ function updateNumbleStats() {
     numbleGames.textContent = numbleState.stats.games;
     numbleWins.textContent = numbleState.stats.wins;
     numbleStreak.textContent = numbleState.stats.streak;
-}
-
-async function copyNumbleResult() {
-    const rows = numbleState.marks
-        .slice(0, numbleState.row)
-        .map((row) => row.map((mark) => mark === "exact" ? "🟩" : mark === "present" ? "🟨" : "⬛").join(""))
-        .join("\n");
-    const text = `Numble ${numbleState.over ? `${numbleState.row}/6` : "devam ediyor"}\n${rows}`;
-    await navigator.clipboard.writeText(text);
-    numbleCopy.textContent = "Kopyalandı";
-    setTimeout(() => numbleCopy.textContent = "Sonucu Kopyala", 1200);
 }
 
 const passwordOutput = document.getElementById("password-output");

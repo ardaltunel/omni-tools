@@ -2907,11 +2907,6 @@ input[type="color"] {
     color: var(--text);
 }
 
-#numble-copy {
-    width: 100%;
-    margin-top: 12px;
-}
-
 .wordle-shell,
 .github-grid {
     display: grid;
