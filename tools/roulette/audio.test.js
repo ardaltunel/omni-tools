@@ -66,7 +66,7 @@ function createHarness({ deferred = false, failedFile = "", resumeBlocked = fals
                 started: false,
                 stopTimes: [],
                 playbackRate: parameter(1),
-                start(_time, offset) { this.started = true; this.offset = offset; },
+                start(_time, offset, duration) { this.duration = duration; this.started = true; this.offset = offset; },
                 stop(time) { this.stopTimes.push(time); this.onended?.(); },
             });
             this.sources.push(voice);
@@ -267,7 +267,8 @@ test("the wheel stays below a quarter of the chip level and fades down before la
     assert.ok(envelope[1].value < envelope[0].value);
     assert.equal(envelope[2].value, 0);
     assert.ok(envelope[2].time - envelope[1].time >= 0.35);
-    assert.equal(envelope[2].time, 6.8);
+    assert.equal(envelope[2].time, 5.4);
+    assert.equal(context.sources[1].duration, 5.4);
     audio.stopSpin();
     harness.advanceTime(3400);
     audio.setMuted(true);
@@ -278,7 +279,20 @@ test("the wheel stays below a quarter of the chip level and fades down before la
     await flush();
     const lateEnvelope = context.gains[3].gain.ramps;
     assert.ok(lateEnvelope[0].value < envelope[0].value, "unmuting late does not restart at full rolling level");
-    assert.equal(lateEnvelope[2].time, 3.4);
+    assert.ok(Math.abs(lateEnvelope[2].time - 2) < 1e-9);
+    assert.equal(context.sources[2].offset + context.sources[2].duration, 5.4);
+    audio.destroy();
+});
+
+test("unmuting during the spoken tail never starts a voice", async () => {
+    const harness = createHarness();
+    const audio = harness.create({ muted: true });
+    audio.startSpin();
+    await flush();
+    harness.advanceTime(5600);
+    audio.setMuted(false);
+    await flush();
+    assert.equal(harness.contexts[0].sources.length, 0);
     audio.destroy();
 });
 

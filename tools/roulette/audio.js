@@ -15,6 +15,8 @@
         stack: "chips-stack-3.mp3",
         spin: "roulette-ball-soft.mp3",
     };
+    // Stop before the croupier speaks, without speeding up the recording.
+    const SPIN_END_SECONDS = 5.4;
     const EFFECTS = {
         chip: { sample: "chip", gain: 0.9 },
         bounce: { sample: "collision", gain: 0.15 },
@@ -120,15 +122,18 @@
             }
         }
 
-        function makeVoice(sample, gain, { offset = 0, playbackRate = 1, fadeIn = 0.006, fadeOut = 0, tailGain = gain } = {}) {
+        function makeVoice(sample, gain, { offset = 0, endAt = Infinity, playbackRate = 1, fadeIn = 0.006, fadeOut = 0, tailGain = gain } = {}) {
             if (destroyed || muted || volume === 0 || !buffers.has(sample) || context.state !== "running") return null;
             try {
+                const buffer = buffers.get(sample);
+                const duration = Math.min(buffer.duration, endAt) - offset;
+                if (duration <= 0) return null;
                 const source = context.createBufferSource();
                 const envelope = context.createGain();
-                source.buffer = buffers.get(sample);
+                source.buffer = buffer;
                 source.loop = false;
                 source.playbackRate.value = playbackRate;
-                const remaining = (source.buffer.duration - offset) / playbackRate;
+                const remaining = duration / playbackRate;
                 const attack = Math.min(fadeIn, remaining / 3);
                 envelope.gain.setValueAtTime(0, context.currentTime);
                 envelope.gain.linearRampToValueAtTime(gain, context.currentTime + attack);
@@ -145,7 +150,7 @@
                     source.disconnect();
                     envelope.disconnect();
                 };
-                source.start(0, offset);
+                source.start(0, offset, duration);
                 voices.add(voice);
                 return voice;
             } catch {
@@ -179,8 +184,8 @@
             const playbackRate = buffer.duration / spinDuration;
             const progress = Math.max(0, elapsed / spinDuration);
             spinVoice = makeVoice("spin", 0.22 - 0.12 * progress, {
-                offset: Math.max(0, elapsed * playbackRate), playbackRate,
-                fadeIn: 0.3, fadeOut: 0.4, tailGain: 0.1,
+                offset: Math.max(0, elapsed * playbackRate), endAt: SPIN_END_SECONDS, playbackRate,
+                fadeIn: 0.3, fadeOut: 0.75, tailGain: 0.1,
             });
         }
 
