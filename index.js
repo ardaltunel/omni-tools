@@ -39,7 +39,7 @@ const appHomeCategories = Object.freeze([
         name: "Oyunlar",
         icon: "sports_esports",
         description: "Bulmacalar, masa oyunları ve eğlenceli meydan okumalar",
-        sourceCategories: ["Oyunlar", "Oyun Yardımcısı"],
+        sourceCategories: ["Oyunlar"],
     },
     {
         id: "yapay-zeka",
@@ -53,7 +53,7 @@ const appHomeCategories = Object.freeze([
         name: "Üretkenlik",
         icon: "bolt",
         description: "Günlük işlerini daha kısa sürede tamamlayan pratik araçlar",
-        sourceCategories: ["Araçlar", "Verimlilik", "Dil", "Erişilebilirlik"],
+        sourceCategories: ["Araçlar", "Verimlilik", "Dil", "Erişilebilirlik", "Oyun Yardımcısı"],
     },
     {
         id: "gelistirici",

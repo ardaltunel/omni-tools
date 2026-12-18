@@ -16,7 +16,9 @@ function test(name, fn) {
 
 test("kelime havuzu 1500-2000 aralığında ve kategoriler yeterince dolu", () => {
     assert.ok(Words.total >= 1500 && Words.total <= 2000, `Toplam: ${Words.total}`);
-    assert.equal(Words.categories.length, 17);
+    assert.equal(Words.categories.length, 16);
+    assert.equal(Words.byId.kids, undefined);
+    assert.ok(!Words.byId.mixed.words.includes("Yedi Cüceler"));
     Words.categories.filter((category) => category.id !== "mixed").forEach((category) => {
         assert.ok(category.words.length >= 90, `${category.label}: ${category.words.length}`);
     });

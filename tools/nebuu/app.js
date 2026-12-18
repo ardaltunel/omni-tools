@@ -35,7 +35,7 @@
     const symbols = {
         mixed:"🎲", animals:"🐾", movies:"🎬", series:"📺", celebrities:"⭐", professions:"💼",
         sports:"🏀", football:"⚽", foods:"🍔", cities:"🏙️", countries:"🌍", brands:"🛍️",
-        technology:"💻", games:"🎮", objects:"💡", kids:"🧸", hard:"💎"
+        technology:"💻", games:"🎮", objects:"💡", hard:"💎"
     };
     let selectedCategory = Words.byId[settings.category] ? settings.category : "mixed";
     let selectedDuration = [30, 60, 90, 120].includes(Number(settings.duration)) ? Number(settings.duration) : 60;
@@ -94,7 +94,20 @@
         elements.start.addEventListener("click", requestGameStart);
         elements.ready.addEventListener("click", armCountdown);
         elements["preparing-back"].addEventListener("click", showMenu);
-        elements.sound.addEventListener("click", toggleSound);
+        const audio = elements.sound.parentElement;
+        elements.sound.addEventListener("click", (event) => {
+            if ((event.pointerType === "touch" || (event.detail && window.matchMedia("(hover:none)").matches)) && !audio.classList.contains("is-open")) {
+                audio.classList.add("is-open");
+                return;
+            }
+            toggleSound();
+        });
+        document.addEventListener("pointerdown", (event) => {
+            if (!audio.contains(event.target)) audio.classList.remove("is-open");
+        });
+        audio.addEventListener("focusout", (event) => {
+            if (event.relatedTarget && !audio.contains(event.relatedTarget)) audio.classList.remove("is-open");
+        });
         elements.pass.addEventListener("click", () => handleAction("pass", "touch"));
         elements.correct.addEventListener("click", () => handleAction("correct", "touch"));
         elements.exit.addEventListener("click", () => finishRound("Oyun Tamamlandı"));
@@ -292,7 +305,6 @@
         elements.sound.classList.toggle("active", soundEnabled);
         elements.sound.setAttribute("aria-pressed", String(soundEnabled));
         elements.sound.setAttribute("aria-label", soundEnabled ? "Oyun seslerini kapat" : "Oyun seslerini aç");
-        elements.sound.querySelector("span:last-child").textContent = soundEnabled ? "Ses Açık" : "Ses Kapalı";
     }
 
     function toggleSound() {
