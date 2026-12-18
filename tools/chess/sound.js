@@ -1,12 +1,15 @@
 (() => {
     "use strict";
     const key = "omni.chess.volume";
-    const maxGain = 0.7;
-    let volume = 35;
+    const trimDb = -7;
+    const maxGain = 10 ** (trimDb / 20);
+    let volume = 50;
     let muted = false;
     try {
         const saved = JSON.parse(localStorage.getItem(key));
-        if (saved?.volume > 0 && saved.volume <= 100) volume = Number(saved.volume);
+        // The previous version persisted its 35% default even without interaction.
+        const oldDefault = saved?.volume === 35 && !saved.version;
+        if (!oldDefault && saved?.volume > 0 && saved.volume <= 100) volume = Number(saved.volume);
         muted = saved?.muted === true;
     } catch { /* Storage may be disabled. */ }
 
@@ -82,7 +85,7 @@
             range.value = level;
             label.textContent = "%" + level;
         }
-        try { localStorage.setItem(key, JSON.stringify({volume, muted})); } catch {}
+        try { localStorage.setItem(key, JSON.stringify({version: 2, volume, muted})); } catch {}
     }
 
     for (const panel of document.querySelectorAll(".chess-table")) {
