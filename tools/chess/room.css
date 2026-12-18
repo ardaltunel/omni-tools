@@ -1,0 +1,16 @@
+#chess [hidden] { display:none !important }
+#match-controls { display:grid; gap:12px; min-width:0 }
+#match-link { width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }
+#match-note { color:#dedfca; line-height:1.5 }
+#match-promotion span { display:block; margin-bottom:8px; color:#ffe3a5 }
+#match-board { display:grid; position:absolute; inset:0; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); touch-action:manipulation }
+#match-board button { position:relative; display:grid; place-items:center; padding:0; min-width:0; min-height:0; border:0; border-radius:0; background:var(--ivory); box-shadow:none; cursor:pointer }
+#match-board .dark { background:var(--green) }
+#match-board img { position:absolute; width:92%; height:92%; pointer-events:none }
+#match-board .last { box-shadow:inset 0 0 0 100px #ffed475e }
+#match-board .selected { background:#eac957 }
+#match-board .check { background:#ef7462 }
+#match-board .target::after { content:""; position:absolute; width:30%; aspect-ratio:1; border-radius:50%; background:#003d3480 }
+#match-board .target:has(img)::after { width:88%; background:none; box-shadow:0 0 0 4px #b54732aa }
+#match-board button:focus-visible { outline:3px solid #086152; outline-offset:-3px }
+#chess:has(#match-controls:not([hidden])) .table-controls { gap:16px }

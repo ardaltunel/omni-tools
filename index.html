@@ -114,6 +114,7 @@
     <link rel="stylesheet" href="tools/translate/style.css?v=2">
     <link rel="stylesheet" href="tools/sudoku/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
+    <link rel="stylesheet" href="tools/chess/room.css?v=1">
     <link rel="stylesheet" href="tools/var-misin-yok-musun/stage.css?v=5">
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
 </head>
@@ -4204,6 +4205,7 @@ Disallow:</code></pre>
                 <div class="table-setting">
                     <h2 id="chess-title">Satranç</h2>
                     <div class="staunton-frame">
+                        <div id="match-board" aria-label="Çevrimiçi satranç tahtası" hidden></div>
                         <div id="chess-board" class="chess-board-shell" aria-label="Satranç tahtası"></div>
                     </div>
                     <div class="table-controls">
@@ -4222,6 +4224,21 @@ Disallow:</code></pre>
                             </div>
                         </fieldset>
                         <button id="chess-new" class="brass" type="button">Yeni Oyun</button>
+                        <button id="match-create" type="button">Arkadaşla oyna · Oda kur</button>
+                        <div id="match-controls" hidden>
+                            <div id="match-promotion" hidden>
+                                <span>Terfi için taş seç</span>
+                                <div class="table-buttons">
+                                    <button data-promote="q">Vezir</button><button data-promote="r">Kale</button>
+                                    <button data-promote="b">Fil</button><button data-promote="n">At</button>
+                                </div>
+                            </div>
+                            <input id="match-link" aria-label="Oda bağlantısı" readonly hidden>
+                            <button id="match-copy" class="brass" hidden>Bağlantıyı kopyala</button>
+                            <button id="match-join" class="brass" hidden>Odaya katıl</button>
+                            <small id="match-note"></small>
+                            <button id="match-exit">Odadan ayrıl</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -6203,6 +6220,7 @@ Disallow:</code></pre>
     <script src="tools/chess-coach/jquery-1.12.4.min.js"></script>
     <script src="tools/chess-coach/chessboard-1.0.0.min.js"></script>
     <script src="tools/chess-coach/chess.js?v=1"></script>
+    <script src="tools/chess/room.js?v=1"></script>
     <script src="tools/chess-coach/stockfish.js"></script>
     <script src="tools/chess-coach/stockfish.asm.js"></script>
     <script src="tools/chess-coach/script.js?v=12"></script>
