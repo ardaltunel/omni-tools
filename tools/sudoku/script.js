@@ -127,6 +127,7 @@
             return;
         }
 
+        startTimer();
         focusSelectedCell();
     }
 
@@ -676,7 +677,7 @@
         state.hintsRemaining = saved.hintsRemaining;
         state.hintsUsed = saved.hintsUsed;
         state.noteMode = saved.noteMode;
-        state.paused = true;
+        state.paused = saved.paused;
         state.generating = false;
         state.status = "playing";
         state.history = saved.history.map((entry) => ({
@@ -687,7 +688,8 @@
         }));
         state.elapsedMs = saved.elapsedMs;
         state.timerStartedAt = null;
-        display.status.textContent = "Kayıtlı oyun bulundu.";
+        display.status.textContent = state.paused ? "Oyun duraklatıldı." : "Oyun devam ediyor.";
+        if (panel.classList.contains("active")) startTimer();
         render();
     }
 
