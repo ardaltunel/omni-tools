@@ -47,3 +47,16 @@ test("questions tailor the reading without leaking into later readings",()=>{
     assert.deepEqual(reading(cards,1,"   "),initial);
     assert.deepEqual(reading(cards,1,"<img onerror=alert(1)>"),initial);
 });
+
+test("the answer is direct and depends on the spread, including constructive reversals",()=>{
+    const positive=[{id:17},{id:37},{id:54,reversed:true}];
+    const difficult=[{id:17},{id:37},{id:54}];
+    const ask=cards=>reading(cards,1,"Barışacak mıyız?");
+    assert.match(ask(positive).answer,/Barışma ihtimali/);
+    assert.notEqual(ask(positive).answer,ask(difficult).answer);
+    for(const q of ["Barışır mıyız?","İş bulabilir miyim?","Beni seviyor mu?","Evlenir miyiz?",""]){
+        const r=reading(positive,1,q);
+        assert.ok(r.summary.startsWith(r.answer));
+        assert.doesNotMatch(r.summary,/\?|undefined|Kupa İkilisi/);
+    }
+});

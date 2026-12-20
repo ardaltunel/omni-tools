@@ -132,9 +132,12 @@
 .ta-portrait canvas{display:block;width:min(13cqw,17cqh,168px);margin:0 auto 18px;filter:drop-shadow(0 7px 12px #0009)}
 #tarot .ta-page h3{font:normal clamp(22px,2.25cqw,31px)/1.25 Georgia;color:#ffe4ac;margin:4px 0 9px}
 .ta-page p{font-size:clamp(15px,1.27cqw,17px);font-weight:400;color:#f0e9f5;line-height:1.6;margin:0;text-wrap:pretty}
-.ta-summary{max-width:710px;margin:0 auto 22px;padding-top:16px;border-top:1px solid #e8bf775e}
-#tarot .ta-summary h3{display:flex;align-items:center;justify-content:center;gap:16px}
-.ta-summary h3:before,.ta-summary h3:after{content:"✦";font-size:13px}
+.ta-summary{max-width:670px;margin:20px auto;padding-top:20px;border-top:1px solid #e8bf775e}
+#tarot .ta-summary h3{font-size:clamp(22px,2.4cqw,30px);line-height:1.35;text-wrap:balance;margin-bottom:16px}
+.ta-summary .ta-step{color:#ffe0ab;margin-top:14px}
+.ta-page details{margin:0 auto 20px}
+.ta-page summary{cursor:pointer;padding:10px;color:#e3cfef;list-style-position:inside}
+.ta-page summary:hover{color:#fff}
 .ta-page article:only-child{max-width:600px}
 .ta-page article:only-child canvas{width:min(19cqw,21cqh)}
 @container tarot (max-aspect-ratio: 11/10){

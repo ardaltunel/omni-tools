@@ -10,7 +10,7 @@ document.addEventListener("visibilitychange",sync);
 sync();
 
 async function init(){
-    const [{scene},{shuffle},{reading}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=2")]);
+    const [{scene},{shuffle},{reading}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=3")]);
     const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path d="'+d+'"/></svg>';
     const speaker="M11 4 5 9H2v6h3l6 5Z";
     const topics=["Genel","Aşk","Kariyer"];
@@ -179,17 +179,23 @@ async function init(){
         else if(phase==="pick")home();
         else if(phase==="show"){
             const query=question.value.trim();
-            const {entries,summary}=reading(picks,topic,query);
+            const {entries,answer,reason,step}=reading(picks,topic,query);
             result.innerHTML=`
                 <div class="ta-page">
                     <small>✦ &nbsp; ${topics[topic]} · ${total===1?"Tek kart":"Üç kart"} &nbsp; ✦</small>
-                    <h2 tabindex="-1">Açılımın</h2>
+                    <h2 tabindex="-1">Kartların mesajı</h2>
                     <blockquote hidden></blockquote>
+                    <div class="ta-summary">
+                        <h3>${answer}</h3>
+                        <p>${reason}</p>
+                        <p class="ta-step">${step}</p>
+                    </div>
+                    <details><summary>Kartların anlamlarını gör</summary>
                     <div class="ta-chapters">${entries.map(({name,position,direction,message})=>
                         `<article><div class="ta-portrait"></div><div><small>${position} · ${direction}</small>
                         <h3>${name}</h3><p>${message}</p></div></article>`).join("")}
                     </div>
-                    <div class="ta-summary"><h3>Kartların mesajı</h3><p>${summary}</p></div>
+                    </details>
                     <button type="button" class="ta-action">Yeni açılım</button>
                 </div>`;
             const quote=result.querySelector("blockquote");
