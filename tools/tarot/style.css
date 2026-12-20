@@ -159,7 +159,9 @@
 .ta-summary{max-width:670px;margin:20px auto;padding-top:20px;border-top:1px solid #e8bf775e}
 #tarot .ta-summary h3{font-size:clamp(22px,2.4cqw,30px);line-height:1.35;text-wrap:balance;margin-bottom:16px}
 .ta-summary .ta-step{color:#ffe0ab;margin-top:14px}
-.ta-page details{margin:0 auto 20px}
+.ta-page details{margin:0 auto clamp(30px,4cqh,40px)}
+.ta-page details[open]{padding-bottom:4px}
+.ta-page details[open] .ta-chapters{margin-bottom:0}
 .ta-page summary{cursor:pointer;padding:10px;color:#e3cfef;list-style-position:inside}
 .ta-page summary:hover{color:#fff}
 .ta-page article:only-child{max-width:600px}
