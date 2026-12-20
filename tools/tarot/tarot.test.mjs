@@ -36,3 +36,14 @@ test("all cards, topics, orientations and three time positions",()=>{
         assert.equal(summaries.size,3);
     }
 });
+
+test("questions tailor the reading without leaking into later readings",()=>{
+    const cards=[{id:0},{id:5,reversed:true},{id:72}];
+    const initial=reading(cards,1);
+    const relationship=reading(cards,1,"Barışacak mıyız?");
+    assert.match(relationship.summary,/döngüye/);
+    assert.match(reading(cards,2,"İŞ DEĞİŞTİRMELİ MİYİM?").summary,/yeni bir işe/i);
+    assert.match(reading(cards.slice(0,1),0,"Sınavım nasıl geçer?").summary,/tekrarla/);
+    assert.deepEqual(reading(cards,1,"   "),initial);
+    assert.deepEqual(reading(cards,1,"<img onerror=alert(1)>"),initial);
+});

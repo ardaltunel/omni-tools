@@ -10,7 +10,7 @@ document.addEventListener("visibilitychange",sync);
 sync();
 
 async function init(){
-    const [{scene},{shuffle},{reading}]=await Promise.all([import("./scene.mjs"),import("./deck.mjs"),import("./reading.mjs")]);
+    const [{scene},{shuffle},{reading}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=2")]);
     const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path d="'+d+'"/></svg>';
     const speaker="M11 4 5 9H2v6h3l6 5Z";
     const topics=["Genel","Aşk","Kariyer"];
@@ -25,7 +25,9 @@ async function init(){
         <div class="ta-topics" role="group" aria-label="Fal konusu">${topics.map((name,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+icon(signs[i])+name+'</button>').join("")}</div>
         <p class="ta-hint" role="status" hidden></p></header>
         <div class="ta-stage"><canvas aria-hidden="true"></canvas><div class="ta-hits"></div></div>
+        <div class="ta-deck" aria-label="78 kartlık deste" hidden></div>
         <div class="ta-bottom">
+            <input class="ta-question" type="text" autocomplete="off" maxlength="180" aria-label="Kartlara sorun (isteğe bağlı)" placeholder="Kartlara ne sormak istersin? (İsteğe bağlı)">
             <div class="ta-spreads" role="group" aria-label="Açılım türü">
                 <button aria-pressed="false">Tek kart</button>
                 <button aria-pressed="true">Geçmiş · Şimdi · Gelecek</button>
@@ -38,11 +40,13 @@ async function init(){
     const $=s=>root.querySelector(".ta-"+s);
     const room=$("room"),hint=$("hint"),action=$("action"),result=$("result");
     let topic=0,total=3,deck,picks=[],phase,volume=.5,audio,gain,interval,step=0,active=true;
-    const slider=root.querySelector("input"),mute=$("mute");
-    const table=scene($("stage"),select);
+    const slider=root.querySelector(".ta-sound input"),mute=$("mute");
+    const table=scene($("stage"),start);
+    const question=$("question"), spread=$("deck");
+    let origins=[];
 
     function tone(freq,duration,level,delay=0){
-        if(!audio||!volume)return;
+        if(!audio||!volume||!active)return;
         const osc=audio.createOscillator(),env=audio.createGain(),t=audio.currentTime+delay;
         osc.frequency.value=freq;
         env.gain.setValueAtTime(.0001,t);
@@ -50,18 +54,22 @@ async function init(){
         env.gain.exponentialRampToValueAtTime(.0001,t+duration);
         osc.connect(env).connect(gain);osc.start(t);osc.stop(t+duration+.02);
     }
+    // Long, overlapping soft pads. Keep every note in the same pentatonic scale.
     function chord(){
-        const base=[146.83,130.81,110,98][step++%4];
-        [1,1.5,2,3].forEach((ratio,i)=>tone(base*ratio,7,.047/(1+i*.5),i*.36));
-        tone(base*4,3,.012,1.8);
+        const progression=[[130.81,196,293.66],[110,164.81,261.63],[98,146.83,220],[110,196,329.63]];
+        const notes=progression[step++%progression.length];
+        notes.forEach((freq,i)=>{
+            tone(freq,12,.021-i*.004,i*.45);
+            tone(freq*1.003,11,.006,i*.45+.4);
+        });
     }
     function sound(){
         clearInterval(interval);
         if(audio && volume && active){
-            gain.gain.setTargetAtTime(volume,audio.currentTime,.04);
-            audio.resume();chord();interval=setInterval(chord,4800);
+            gain.gain.setTargetAtTime(volume*.46,audio.currentTime,.12);
+            audio.resume();if(!step)chord();interval=setInterval(chord,6100);
         }else audio?.suspend();
-        const on=audio&&volume;
+        const on=volume>0;
         mute.innerHTML=icon(speaker+(on?"M15 8q4 4 0 8m3-11q7 7 0 14":"M16 10l5 5m0-5-5 5"));
         mute.ariaLabel=on?"Sesi kapat":"Müziği aç";
         slider.value=Math.round(volume*100);root.querySelector("output").textContent=slider.value+"%";
@@ -76,14 +84,14 @@ async function init(){
         if(event.pointerType==="touch")mute.focus({preventScroll:true});
     });
     mute.onclick=()=>{
-        if(audio&&volume){previous=volume;volume=0}else volume=volume||previous;
-        if(audio)sound();else unlock();
+        if(volume){previous=volume;volume=0}else volume=volume||previous;
+        if(audio||!volume)sound();else unlock();
     };
     slider.oninput=()=>{
         const was=volume;volume=slider.value/100;
         if(!audio)unlock();
         else if(!was||!volume)sound();
-        else gain.gain.setTargetAtTime(volume,audio.currentTime,.035);
+        else gain.gain.setTargetAtTime(volume*.46,audio.currentTime,.09);
         root.querySelector("output").textContent=slider.value+"%";
     };
     sound();
@@ -111,6 +119,9 @@ async function init(){
     function state(value){
         phase=room.dataset.phase=value;
         $("topics").hidden=$("spreads").hidden=value!=="home";
+        question.hidden=value!=="home";
+        spread.hidden=!["pick","flip"].includes(value);
+        $("stage").hidden=!spread.hidden||value==="result";
         hint.hidden=value==="home";
         result.hidden=value!=="result";
         $("bottom").hidden=value==="result";
@@ -118,38 +129,81 @@ async function init(){
         action.textContent=({home:"Kartları karıştır",pick:"Başa dön",flip:"Kartlar açılıyor…",show:"Yorumumu oku"})[value]||"";
         room.scrollTop=0;
     }
-    function home(){result.replaceChildren();picks=[];state("home");table.deal("home")}
+    function home(){
+        if(phase==="result")question.value="";
+        result.replaceChildren();spread.replaceChildren();picks=[];origins=[];state("home");table.deal("home")}
     function count(){
-        hint.textContent=topics[topic]+"  ·  "+(total===1?"Bir kart seç":["Geçmiş","Şimdi","Gelecek"][picks.length]+" için bir kart seç")+"  ("+picks.length+"/"+total+")";
+        hint.textContent="78 kart  ·  "+(total===1?"Bir kart seç":["Geçmiş","Şimdi","Gelecek"][picks.length]+" için bir kart seç")+"  ("+picks.length+"/"+total+")";
     }
     function select(i){
-        if(phase==="home"){start();return}
-        if(phase!=="pick")return;
-        picks.push(deck[i]);table.select(i);tone(440*1.25**picks.length,.65,.065);
+        if(phase!=="pick"||spread.children[i].disabled)return;
+        const button=spread.children[i];
+        const box=button.getBoundingClientRect();
+        origins.push({left:box.x+box.width/2,top:box.y+box.height/2,w:box.width});
+        picks.push(deck[i]);
+        button.disabled=true;
+        button.textContent=picks.length;
+        tone([196,246.94,293.66][picks.length-1],1.25,.025);
         if(picks.length<total){count();return}
         state("flip");hint.textContent=topics[topic]+" · "+(total===3?"Geçmiş · Şimdi · Gelecek":"Tek kart");
         const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(()=>{
-            table.deal("show",picks);
-            picks.forEach((_,j)=>tone(392*1.25**j,1.6,.05,j*.23));
+            spread.hidden=true;
+            $("stage").hidden=false;
+            const area=$("stage").getBoundingClientRect();
+            table.deal("show",picks,origins.map(o=>({x:o.left-area.x,y:o.top-area.y,w:o.w,angle:0})));
+            picks.forEach((_,j)=>tone([130.81,196,261.63][j],2.7,.018,j*.32));
             setTimeout(()=>{state("show");action.focus({preventScroll:true})},reduced?0:850+(total-1)*230);
         },reduced?0:300);
     }
     function start(){
-        unlock();deck=shuffle();state("pick");count();table.deal("pick");
-        for(let i=0;i<7;i++)tone(190+i*21,.14,.042,i*.065);
+        if(phase!=="home")return;
+        if(volume)unlock();
+        deck=shuffle();state("pick");count();
+        spread.style.setProperty("--back","url("+table.back+")");
+        spread.replaceChildren(...deck.map((_,i)=>{
+            const btn=document.createElement("button");
+            btn.type="button";
+            btn.ariaLabel="Kart "+(i+1);
+            btn.style.setProperty("--delay",i*5+"ms");
+            btn.onclick=()=>select(i);
+            return btn;
+        }));
+        tone(146.83,2,.012);
     }
+    question.onkeydown=event=>{
+        if(event.key==="Enter"&&!event.isComposing){event.preventDefault();start()}
+    };
     action.onclick=()=>{
         if(phase==="home")start();
         else if(phase==="pick")home();
         else if(phase==="show"){
-            const {entries,summary}=reading(picks,topic);
-            result.scrollTop=0;
-            result.innerHTML=entries.map(({name,position,direction,message})=>
-                `<article><small>${position} · ${direction}</small><h3>${name}</h3><p>${message}</p></article>`).join("")+
-                `<p class="ta-summary">${summary}</p><button class="ta-action">Yeni açılım</button>`;
+            const query=question.value.trim();
+            const {entries,summary}=reading(picks,topic,query);
+            result.innerHTML=`
+                <div class="ta-page">
+                    <small>✦ &nbsp; ${topics[topic]} · ${total===1?"Tek kart":"Üç kart"} &nbsp; ✦</small>
+                    <h2 tabindex="-1">Açılımın</h2>
+                    <blockquote hidden></blockquote>
+                    <div class="ta-chapters">${entries.map(({name,position,direction,message})=>
+                        `<article><div class="ta-portrait"></div><div><small>${position} · ${direction}</small>
+                        <h3>${name}</h3><p>${message}</p></div></article>`).join("")}
+                    </div>
+                    <div class="ta-summary"><h3>Kartların mesajı</h3><p>${summary}</p></div>
+                    <button type="button" class="ta-action">Yeni açılım</button>
+                </div>`;
+            const quote=result.querySelector("blockquote");
+            quote.hidden=!query;
+            quote.textContent="“"+query+"”";
+            result.querySelectorAll(".ta-portrait").forEach((el,i)=>{
+                const face=table.face(picks[i].id);
+                if(picks[i].reversed)face.style.transform="rotate(180deg)";
+                el.append(face);
+            });
             result.querySelector("button").onclick=home;
             state("result");
+            result.scrollTop=0;
+            result.querySelector("h2").focus({preventScroll:true});
         }
     };
     home();

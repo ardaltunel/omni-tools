@@ -110,7 +110,7 @@ export function scene(stage,choose){
             const p=reduced.matches?1:Math.min(1,Math.max(0,(time-item.start)/item.duration));
             if(p<1)moving=true;
             const f=p*p*(3-2*p),air=Math.sin(Math.PI*p);
-            const lift=hover===i||item.chosen?1:0;
+            const lift=hover===i?1:0;
             item.lift=reduced.matches?lift:item.lift+(lift-item.lift)*.24;
             if(Math.abs(item.lift-lift)>.01)moving=true;
             const from=item.origin;
@@ -132,7 +132,7 @@ export function scene(stage,choose){
                 if(el.firstChild!==img && item.current!==img){el.replaceChildren(img.cloneNode());el.firstChild.getContext("2d").drawImage(img,0,0);item.current=img}
                 el.firstChild.style.transform="perspective(850px) rotateY("+Math.min(flip,Math.PI-flip)+"rad) rotate("+(reverse?180:0)+"deg)";
             }
-            return {x,y,w:width,angle,flip,z,reverse,img,order:hover===i?200:item.chosen?100+item.chosen:i};
+            return {x,y,w:width,angle,flip,z,reverse,img,order:hover===i?200:i};
         });
         if(gpu)for(const pose of poses.sort((a,b)=>a.order-b.order))gpu.draw(pose.img,pose,time);
 
@@ -141,10 +141,9 @@ export function scene(stage,choose){
     function wake(){if(active&&!frame)frame=requestAnimationFrame(render)}
     const resize=new ResizeObserver(wake);resize.observe(stage);
     canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();gpu=null;wake()});
-    function deal(next,cards=[]){
+    function deal(next,cards=[],origins=[]){
         mode=next;hover=-1;buttons.replaceChildren();gpu?.reset();
         const show=mode==="show";
-        const origins=items.filter(it=>it.chosen).sort((a,b)=>a.chosen-b.chosen).map(it=>it.last);
         items=Array.from({length:show?cards.length:11},(_,i)=>{
             const el=document.createElement(show?"div":"button");
             buttons.append(el);
@@ -162,7 +161,5 @@ export function scene(stage,choose){
     atlas.onload=()=>{
         if(mode==="show"){gpu?.reset();items.forEach(item=>item.face=paint(item.card.id,atlas));wake()}
     };
-    return {deal,select(i){
-        items[i].chosen=1+items.filter(it=>it.chosen).length;items[i].el.disabled=true;items[i].el.style.pointerEvents="none";items[i].el.style.zIndex=100+i;wake();
-    },active(value){active=value;wake()}};
+    return {deal,back:back.toDataURL(),face(id){return paint(id,atlas)},active(value){active=value;wake()}};
 }
