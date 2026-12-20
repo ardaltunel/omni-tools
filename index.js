@@ -664,6 +664,11 @@ function updatePageMetadata(tool) {
             description: "Tek sıfırlı Avrupa ruletinde sanal çiplerini yerleştir, çarkı döndür ve sonucu takip et.",
             keywords: "rulet, roulette, avrupa ruleti, tek sıfır, sanal çip, rulet çarkı, masa oyunu",
         },
+        tarot: {
+            title: "Tarot Falı | Omni Tools",
+            description: "78 kartlık desteden aşk, kariyer ve genel yaşam için tek kart veya geçmiş, şimdi ve gelecek açılımı.",
+            keywords: "tarot falı, tarot kartları, aşk, kariyer, üç kart açılımı",
+        },
         pisti: {
             title: "Pişti | Omni Tools",
             description: "Klasik Türk Pişti oyununu iki kişi veya eşli dört kişi oyna. Kartları takip eden doğal rakipler, büyük kartlar ve akıcı animasyonlar.",
