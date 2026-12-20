@@ -33,7 +33,6 @@
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
     }
-    .app-shell:has(#yuzbir-okey.active) > .sidebar { padding: 6px 12px; }
     .workspace:has(#yuzbir-okey.active) { padding: 6px; }
 }
 @media (orientation: portrait) {
@@ -1136,7 +1135,8 @@ a {
 
 .app-home-search .app-search-input {
     padding-left: 44px;
-    font-size: 15px;
+    /* Keep iOS from zooming the catalog when the search field receives focus. */
+    font-size: 16px;
 }
 
 .app-home-category-bar {
@@ -5749,11 +5749,22 @@ input[type="color"] {
 }
 
 @media (max-width: 900px) {
-    .app-shell {
-        grid-template-columns: 1fr;
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
-    .sidebar {
+    .app-shell {
+        /* Only the workspace should absorb extra height as the address bar moves. */
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        min-height: 100dvh;
+    }
+
+    .app-shell > .sidebar {
+        align-self: start;
+        min-width: 0;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
         border-right: 0;
         border-bottom: 1px solid var(--line);
     }
@@ -5888,7 +5899,6 @@ input[type="color"] {
 
 @media (max-width: 620px) {
     .workspace,
-    .sidebar,
     .tool-panel {
         padding: 16px;
     }
@@ -9599,4 +9609,6 @@ body.millionaire-modal-open {
 .brand small { margin-top:5px; color:#8596a5; font-size:11px; line-height:1.4; }
 .brand:hover .brand-mark { border-color:#80cfbd; background:#243e37; }
 .brand:focus-visible { outline:2px solid #80cfbd; outline-offset:5px; }
-@media(max-width:900px) { .brand { padding:0; border-bottom:0; margin-bottom:0; } .brand-mark { flex-basis:38px; width:38px; height:38px; border-radius:12px; font-size:22px; } }
+@media(max-width:900px) {
+    .sidebar .brand { min-height:42px; line-height:1.25; }
+    .brand { padding:0; border-bottom:0; margin-bottom:0; } .brand-mark { flex-basis:38px; width:38px; height:38px; border-radius:12px; font-size:22px; } }

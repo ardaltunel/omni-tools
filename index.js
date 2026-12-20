@@ -126,6 +126,9 @@ function activateTool(tool, options = {}) {
     const matchingNavItem = Array.from(navItems).find((item) => item.dataset.tool === tool);
     if (!matchingPanel || !matchingNavItem) return false;
 
+    // Close the mobile keyboard before hiding the focused catalog and resetting scroll.
+    if (appHome?.contains(document.activeElement)) document.activeElement.blur();
+
     navItems.forEach((item) => item.classList.toggle("active", item.dataset.tool === tool));
     panels.forEach((panel) => panel.classList.toggle("active", panel.id === tool));
     if (appHome) appHome.hidden = true;
