@@ -10,7 +10,7 @@ document.addEventListener("visibilitychange",sync);
 sync();
 
 async function init(){
-    const [{scene},{shuffle},{reading}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=3")]);
+    const [{scene},{shuffle},{reading},{fan}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=3"),import("./fan.mjs")]);
     const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path d="'+d+'"/></svg>';
     const speaker="M11 4 5 9H2v6h3l6 5Z";
     const topics=["Genel","Aşk","Kariyer"];
@@ -25,7 +25,15 @@ async function init(){
         <div class="ta-topics" role="group" aria-label="Fal konusu">${topics.map((name,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+icon(signs[i])+name+'</button>').join("")}</div>
         <p class="ta-hint" role="status" hidden></p></header>
         <div class="ta-stage"><canvas aria-hidden="true"></canvas><div class="ta-hits"></div></div>
-        <div class="ta-deck" aria-label="78 kartlık deste" hidden></div>
+        <div class="ta-deck" aria-label="78 kartlık deste" hidden>
+            <div class="ta-tray"></div>
+            <div class="ta-row"></div>
+            <div class="ta-browse">
+                <button class="ta-prev" type="button" aria-label="Önceki kartlar">${icon("M15 5l-7 7 7 7")}</button>
+                <span class="ta-meter" aria-live="polite"></span>
+                <button class="ta-next" type="button" aria-label="Sonraki kartlar">${icon("M9 5l7 7-7 7")}</button>
+            </div>
+        </div>
         <div class="ta-bottom">
             <input class="ta-question" type="text" autocomplete="off" maxlength="180" aria-label="Kartlara sorun (isteğe bağlı)" placeholder="Kartlara ne sormak istersin? (İsteğe bağlı)">
             <div class="ta-spreads" role="group" aria-label="Açılım türü">
@@ -43,7 +51,7 @@ async function init(){
     const slider=root.querySelector(".ta-sound input"),mute=$("mute");
     const table=scene($("stage"),start);
     const question=$("question"), spread=$("deck");
-    let origins=[];
+    const picker=fan(spread,table.back,select);
 
     function tone(freq,duration,level,delay=0){
         if(!audio||!volume||!active)return;
@@ -131,44 +139,32 @@ async function init(){
     }
     function home(){
         if(phase==="result")question.value="";
-        result.replaceChildren();spread.replaceChildren();picks=[];origins=[];state("home");table.deal("home")}
+        result.replaceChildren();picks=[];state("home");table.deal("home")}
     function count(){
-        hint.textContent="78 kart  ·  "+(total===1?"Bir kart seç":["Geçmiş","Şimdi","Gelecek"][picks.length]+" için bir kart seç")+"  ("+picks.length+"/"+total+")";
+        hint.textContent=(total===1?"Bir kart seç":["Geçmiş","Şimdi","Gelecek"][picks.length]+" için bir kart seç")+"  ("+picks.length+"/"+total+")";
     }
     function select(i){
-        if(phase!=="pick"||spread.children[i].disabled)return;
-        const button=spread.children[i];
-        const box=button.getBoundingClientRect();
-        origins.push({left:box.x+box.width/2,top:box.y+box.height/2,w:box.width});
+        if(phase!=="pick")return;
         picks.push(deck[i]);
-        button.disabled=true;
-        button.textContent=picks.length;
         tone([196,246.94,293.66][picks.length-1],1.25,.025);
         if(picks.length<total){count();return}
         state("flip");hint.textContent=topics[topic]+" · "+(total===3?"Geçmiş · Şimdi · Gelecek":"Tek kart");
         const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(()=>{
+            const origins=picker.origins();
             spread.hidden=true;
             $("stage").hidden=false;
             const area=$("stage").getBoundingClientRect();
-            table.deal("show",picks,origins.map(o=>({x:o.left-area.x,y:o.top-area.y,w:o.w,angle:0})));
+            table.deal("show",picks,origins.map(o=>({x:o.x-area.x,y:o.y-area.y,w:o.w,angle:0})));
             picks.forEach((_,j)=>tone([130.81,196,261.63][j],2.7,.018,j*.32));
             setTimeout(()=>{state("show");action.focus({preventScroll:true})},reduced?0:850+(total-1)*230);
-        },reduced?0:300);
+        },reduced?0:420);
     }
     function start(){
         if(phase!=="home")return;
         if(volume)unlock();
         deck=shuffle();state("pick");count();
-        spread.style.setProperty("--back","url("+table.back+")");
-        spread.replaceChildren(...deck.map((_,i)=>{
-            const btn=document.createElement("button");
-            btn.type="button";
-            btn.ariaLabel="Kart "+(i+1);
-            btn.style.setProperty("--delay",i*5+"ms");
-            btn.onclick=()=>select(i);
-            return btn;
-        }));
+        picker.open(deck.length,total);
         tone(146.83,2,.012);
     }
     question.onkeydown=event=>{
