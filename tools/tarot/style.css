@@ -100,8 +100,8 @@
 .ta-room:is([data-phase=pick],[data-phase=flip]) .ta-moon{display:none}
 #tarot :is([data-phase=pick],[data-phase=flip]) h2{font-size:clamp(26px,5cqh,50px)}
 .ta-deck{
-    --size:min(12.8cqw,16cqh);
-    display:grid;grid-template-rows:29% 59% 12%;justify-items:center;align-items:center;
+    --size:min(14.7cqw,17cqh);
+    display:grid;grid-template-rows:30% 70%;justify-items:center;align-items:center;
     width:100%;min-width:0;
 }
 .ta-tray{display:flex;justify-content:center;gap:clamp(18px,3cqw,45px);align-self:start}
@@ -113,7 +113,7 @@
 .ta-tray .filled i{background:var(--back) center/contain no-repeat;border:none;box-shadow:0 0 20px #cc914844;z-index:50}
 .ta-tray .filled i:before{content:none}
 .ta-row{display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;
-    width:100%;height:100%;padding-bottom:5cqh;cursor:grab}
+    width:100%;height:100%;padding-bottom:4cqh}
 #tarot .ta-row button{
     flex:none;position:relative;width:calc(var(--size)*.4);height:calc(var(--size)*1.745);
     z-index:var(--level);touch-action:pan-y;top:var(--offset);
@@ -137,13 +137,10 @@
 }
 #tarot .ta-row button:focus-visible{z-index:41}
 #tarot .ta-row button:focus-visible:before{transform:translateY(-8%)}
-.ta-browse{display:flex;gap:15px;align-items:center}
-.ta-meter{width:104px;color:#efd198;font:500 14px system-ui;font-variant-numeric:tabular-nums}
-#tarot .ta-browse button{width:42px;height:42px;border:1px solid #dfb97788;color:#ffdfa6;border-radius:50%;background:#22182dce}
-#tarot .ta-browse button:hover{background:#5a4236}
 @container tarot (max-width:609px){
-    .ta-deck{--size:min(27cqw,16cqh)}
-    }
+    .ta-deck{--size:min(19cqw,17cqh)}
+    #tarot .ta-row button{width:calc(var(--size)*.34)}
+}
 [data-phase=result] header{display:none}
 .ta-result{
     position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#826445 transparent;

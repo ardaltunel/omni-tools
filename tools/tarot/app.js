@@ -10,7 +10,7 @@ document.addEventListener("visibilitychange",sync);
 sync();
 
 async function init(){
-    const [{scene},{shuffle},{reading},{fan}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=3"),import("./fan.mjs")]);
+    const [{scene},{shuffle},{reading},{fan}]=await Promise.all([import("./scene.mjs?v=2"),import("./deck.mjs"),import("./reading.mjs?v=3"),import("./fan.mjs?v=2")]);
     const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path d="'+d+'"/></svg>';
     const speaker="M11 4 5 9H2v6h3l6 5Z";
     const topics=["Genel","Aşk","Kariyer"];
@@ -25,14 +25,9 @@ async function init(){
         <div class="ta-topics" role="group" aria-label="Fal konusu">${topics.map((name,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+icon(signs[i])+name+'</button>').join("")}</div>
         <p class="ta-hint" role="status" hidden></p></header>
         <div class="ta-stage"><canvas aria-hidden="true"></canvas><div class="ta-hits"></div></div>
-        <div class="ta-deck" aria-label="78 kartlık deste" hidden>
+        <div class="ta-deck" role="group" aria-label="78 karttan rastgele seçilen 11 kart" hidden>
             <div class="ta-tray"></div>
             <div class="ta-row"></div>
-            <div class="ta-browse">
-                <button class="ta-prev" type="button" aria-label="Önceki kartlar">${icon("M15 5l-7 7 7 7")}</button>
-                <span class="ta-meter" aria-live="polite"></span>
-                <button class="ta-next" type="button" aria-label="Sonraki kartlar">${icon("M9 5l7 7-7 7")}</button>
-            </div>
         </div>
         <div class="ta-bottom">
             <input class="ta-question" type="text" autocomplete="off" maxlength="180" aria-label="Kartlara sorun (isteğe bağlı)" placeholder="Kartlara ne sormak istersin? (İsteğe bağlı)">
@@ -163,7 +158,7 @@ async function init(){
     function start(){
         if(phase!=="home")return;
         if(volume)unlock();
-        deck=shuffle();state("pick");count();
+        deck=shuffle().slice(0,11);state("pick");count();
         picker.open(deck.length,total);
         tone(146.83,2,.012);
     }
