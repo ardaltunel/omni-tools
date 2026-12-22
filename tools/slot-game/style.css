@@ -1,17 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900;1000&display=swap");
+
 /* One responsive game surface. Position controls against the stage, not the page. */
 #slot-game.active{padding:0;border:0;background:none;min-height:0}
 .sugar-stage{
     container:sugar / size;isolation:isolate;position:relative;overflow:hidden;
     width:100%;height:max(480px,calc(100dvh - 56px));border-radius:18px;
     background:#92dafa url(art/sugarSky.webp) center/cover;
-    font:900 16px/1.12 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
-    color:white;text-align:center;text-shadow:0 2px #632373,0 3px 6px #5a146997;
+    font:900 16px/1.12 "Nunito","Inter",system-ui,sans-serif;
+    color:white;text-align:center;text-shadow:0 1px 2px #470d6e,0 2px 5px #48075599;
     user-select:none;-webkit-user-select:none
 }
 @media(max-width:900px){.sugar-stage{height:max(470px,calc(100dvh - 123px - env(safe-area-inset-top,0px)))}}
 @media(max-width:620px){.sugar-stage{height:max(510px,calc(100dvh - 99px - env(safe-area-inset-top,0px)))}}
 .sugar-stage:fullscreen,.sugar-stage.expanded{position:fixed;inset:0;width:100%;height:100dvh;z-index:5000;border-radius:0}
-.sugar-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 80%,#af198a26 84%,#48085fc9);pointer-events:none}
+.sugar-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 77%,#78095c8c 86%,#370553e6);pointer-events:none}
 .sugar-stage [hidden]{display:none!important}
 #slot-game button{cursor:pointer;color:inherit;font:inherit;text-shadow:inherit;touch-action:manipulation;padding:0}
 #slot-game button:focus-visible{outline:3px solid white;outline-offset:3px}
@@ -21,8 +23,8 @@
 #slot-game .slot-game-heading,.slot-game-layout,.slot-game-machine,.slot-game-controls,.slot-game-option-controls,.slot-game-sidebar,.slot-game-hud,.slot-game-bet-control,.slot-game-bet-control>div{display:contents}
 .slot-game-app{--w:min(74cqw,118cqh);--side:min(16cqw,23cqh);--left:calc((100cqw - var(--w) - var(--side) - 1.6cqw)/2);--center:calc(50% + var(--side)/2 + .8cqw);--edge:calc(var(--left) + var(--side) + 1.6cqw);--height:min(73cqh,58cqw);--top:calc(47cqh - var(--height)/2)}
 #slot-game .slot-game-heading>div:first-child{position:absolute;top:0;left:50%;transform:translateX(-50%);width:65%;height:10%;display:grid;place-items:center}
-#slot-game h2{margin:0;font:1000 min(7.2cqh,6cqw)/1 system-ui;letter-spacing:-.055em;text-transform:uppercase;color:#fff8bb;
-    -webkit-text-stroke:.11em #99247c;paint-order:stroke fill;text-shadow:0 .055em #ffb531,0 .12em #d12b91,0 .18em #811071,0 .2em .12em #60186eb3;transform:rotate(-2deg)}
+#slot-game h2{margin:0;font:1000 min(6.9cqh,6cqw)/1 "Nunito","Inter",system-ui;letter-spacing:-.025em;text-transform:uppercase;color:#fff8bb;
+    -webkit-text-stroke:.11em #99247c;paint-order:stroke fill;text-shadow:0 .055em #ffb531,0 .12em #d12b91,0 .18em #811071,0 .2em .12em #60186eb3;transform:rotate(-1deg)}
 #slot-game .slot-game-heading p,.slot-game-bet-control>span,#slot-game-bet,.slot-game-stat:nth-child(3)>small,.slot-game-spin-button strong,.slot-game-spin-button small,.slot-game-machine-head>span,.slot-game-card-kicker,.slot-game-stat.is-win small,.slot-game-auto-control>span,.slot-game-stat.is-free small,.slot-game-buy-gates{display:none}
 .slot-game-grid-frame{position:absolute;left:var(--edge);top:var(--top);width:var(--w);height:var(--height);padding:clamp(5px,1cqh,12px);
     background:repeating-linear-gradient(52deg,#ff479c 0 12px,#fff9e5 13px 23px,#ffc747 24px 36px,#fff2ce 37px 47px);
@@ -36,9 +38,11 @@
 .slot-game-symbol-art{width:92cqmin;height:92cqmin;display:block;filter:drop-shadow(0 3px 2px #651c604d)}
 .slot-gem{display:block;width:100%;height:100%;background:url(art/sugarArt.webp) 0 0/300% 300% no-repeat}
 .slot-gem-orbit{background-position:50% 0}.slot-gem-moon{background-position:100% 0}
-.slot-gem-prism{background-position:0 50%}.slot-gem-bloom{background-position:50% 50%}.slot-gem-sigil{background-position:100% 50%}
+.slot-gem-prism{background-position:0 50%}.slot-gem-bloom{background-position:50% 50%}.slot-gem-sigil{background-position:100% 50%;clip-path:inset(0 0 4%)}
+.slot-gem-moon{clip-path:inset(0 0 0 3%)}
+.slot-gem-nova{clip-path:inset(0 0 0 3%)}
 .slot-gem-rune{background-position:0 100%}.slot-gem-nova{background-position:50% 100%}.slot-gem-gateway{background-position:100% 100%}
-.is-scatter .slot-game-symbol-art{width:115cqmin;height:115cqmin;position:absolute}
+.is-scatter .slot-game-symbol-art{width:99cqmin;height:99cqmin;position:absolute}
 .slot-game-multiplier-value{display:grid;place-content:center;grid-auto-flow:column;align-items:baseline;width:75cqmin;aspect-ratio:1;border-radius:50%;font-size:27cqmin;letter-spacing:-.06em;color:#fffca9;
     background:radial-gradient(circle at 30% 16%,white,#ffb3ef 6%,transparent 15%),radial-gradient(circle at 55% 34%,#e75bff,#a41ac9 50%,#5b1084 66%,#ff8fff);border:3cqmin solid #fff1a5;box-shadow:0 3cqmin 5cqmin #87397080}
 .slot-game-multiplier-value small{font-size:.68em}
@@ -49,7 +53,13 @@
 @keyframes glitter{20%{opacity:1}100%{transform:translate(var(--particle-shift),-14cqh) rotate(140deg) scale(.1);opacity:0}}
 .is-winning .slot-game-symbol-art,.is-feature-trigger .slot-game-symbol-art{animation:jelly .42s ease-in-out both}
 @keyframes jelly{35%{transform:scale(1.25,.93) rotate(5deg);filter:drop-shadow(0 0 9px #fff) brightness(1.35)}70%{transform:scale(1.05,1.24) rotate(-4deg)}100%{transform:scale(1.1)}}
-.is-exploding .slot-game-symbol-art,.is-collected .slot-game-multiplier-value{animation:sugarPop .32s ease-out both}
+.is-collected .slot-game-multiplier-value{animation:sugarPulse .36s ease-out}
+.is-fast .is-collected .slot-game-multiplier-value{animation-duration:.14s}
+@keyframes sugarPulse{
+    0%,100%{transform:scale(1)}
+    40%{transform:scale(1.18);filter:brightness(1.3) drop-shadow(0 0 7px #ffde6f)}
+}
+.is-exploding .slot-game-symbol-art{animation:sugarPop .32s ease-out both}
 .is-exploding:after{content:"";position:absolute;width:84cqmin;aspect-ratio:1;border-radius:50%;border:5cqmin solid white;box-shadow:0 0 12px #ffe754,inset 0 0 15px gold;animation:sugarRing .32s both}
 @keyframes sugarPop{0%{transform:scale(1.1)}30%{transform:scale(1.28);filter:brightness(1.8)}100%{transform:scale(.05);opacity:0}}
 @keyframes sugarRing{from{transform:scale(.3)}to{transform:scale(1.5);opacity:0}}
@@ -64,22 +74,26 @@
     background:linear-gradient(150deg,#ff9ed9,#ff49a0 65%,#ff81cc) padding-box,repeating-linear-gradient(55deg,white 0 11px,#ff7cc6 12px 23px) border-box;
     border:clamp(4px,.9cqh,10px) solid transparent;border-radius:3cqh;
     box-shadow:inset 0 3px 4px #fff,inset 0 -5px 8px #a5086a73,0 4px #84197d99,0 7px 12px #701d6066;
-    font-size:min(2.55cqw,4.2cqh);line-height:1.06;text-transform:uppercase;color:white;
-    text-shadow:0 .08em #852171,0 .13em #651583;letter-spacing:-.04em}
+    font-size:min(2.32cqw,3.55cqh);line-height:1.15;text-transform:uppercase;color:white;
+    text-shadow:0 2px 2px #541767ad;letter-spacing:-.015em}
 #slot-game #slot-game-buy-bonus{top:var(--top)}
 #slot-game #slot-game-turbo{top:calc(var(--top) + var(--height)*.347);background:linear-gradient(150deg,#75edff,#068fe3 70%,#59cbff) padding-box,repeating-linear-gradient(55deg,white 0 11px,#5acfff 12px 23px) border-box}
 #slot-game #slot-game-turbo.is-active{background:linear-gradient(#81f9a7,#09ab90) padding-box,repeating-linear-gradient(55deg,white 0 11px,#40efbb 12px 23px) border-box}
-#slot-game #slot-game-turbo span{position:absolute;top:-.45em;font-size:1.16em}
-#slot-game #slot-game-turbo small,#slot-game #slot-game-buy-bonus small{font-size:.56em;color:#fff29a;letter-spacing:0}
+#slot-game #slot-game-turbo span{position:absolute;top:5%;font-size:.95em}
+#slot-game #slot-game-turbo small,#slot-game #slot-game-buy-bonus small{font-size:.56em;color:#fffbd6;letter-spacing:.01em;background:#41105c85;border-radius:2em;padding:.32em .65em;text-shadow:none;white-space:nowrap}
 .slot-game-bonus-symbol{display:none}
 .slot-game-info-card.is-status{top:calc(var(--top) + var(--height)*.694);background:linear-gradient(160deg,#bf69ff,#7421c8 66%,#8b28db) padding-box,linear-gradient(#edb4ff,#a472f7) border-box;
-    font-size:min(1.15cqw,2cqh);letter-spacing:0;line-height:1.2;text-transform:none;padding:.5cqw}
+    font-size:min(1.4cqw,2.1cqh);letter-spacing:0;line-height:1.2;text-transform:none;padding:.5cqw}
 .slot-game-info-card.is-status h3,.slot-game-info-card.is-status p{margin:0;font:inherit;color:white}
-.slot-game-info-card.is-status p{display:none}
+.slot-game-info-card.is-status p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.slot-game-collected span{color:#f2dfff;font-size:.9em}
+#slot-game .sugar-stage strong{font-weight:900}
+.slot-game-stat,.slot-game-collected,.slot-game-bonus-button{font-variant-numeric:tabular-nums}
 .slot-game-collected span,.slot-game-collected strong{display:block}
 .slot-game-collected strong{font-size:2.5em;color:#ffed78}
 .slot-game-collected.is-powered strong{animation:sugarRise .45s}
-.slot-game-machine-head,.slot-game-stat.is-win{position:absolute;left:48%;translate:-50% 0;width:34%;top:86%;font-size:min(2.2cqw,4cqh);text-transform:uppercase}
+.slot-game-machine-head,.slot-game-stat.is-win{position:absolute;left:48%;translate:-50% 0;width:34%;top:86%;font-size:min(2.05cqw,3.6cqh);text-transform:uppercase;text-wrap:balance}
+.slot-game-machine-head{line-height:1.05}
 .slot-game-stat.is-win{top:92%;font-size:min(1.7cqw,3.1cqh);color:#fff281}
 .slot-game-stat:first-child,.slot-game-stat:nth-child(3){position:absolute;left:11%;top:87%;font-size:min(1.6cqw,2.9cqh);display:flex;gap:.7em;align-items:center}
 .slot-game-stat:nth-child(3){top:92%}
@@ -98,7 +112,7 @@
 #slot-game #slot-game-bet-up{left:90.5%}
 .slot-game-auto-control{position:absolute;bottom:.65%;left:81%;translate:-50%;z-index:5}
 .slot-game-auto-control>div{display:flex;border:1px solid white;border-radius:40px;background:#50115ae8;align-items:center;white-space:nowrap}
-#slot-game .slot-game-auto-control button{background:none;border:0;font-size:clamp(11px,1.7cqh,17px);min-height:clamp(24px,3.6cqh,38px);padding:0 .7em}
+#slot-game .slot-game-auto-control button{background:none;border:0;font-size:clamp(12px,2cqh,18px);min-height:clamp(24px,3.6cqh,38px);padding:0 .7em}
 #slot-game-auto-count{display:flex;align-items:center;gap:3px}
 #slot-game-auto-count svg{width:1em;fill:none;stroke:white;stroke-width:2}
 #slot-game #slot-game-auto{border-left:1px solid #ffffff61}
@@ -135,19 +149,21 @@
 @container sugar (max-aspect-ratio: 11/10){
     .slot-game-app{--w:96cqw;--edge:2cqw;--height:min(48cqh,88cqw);--top:calc(46% - var(--height)/2)}
     #slot-game .slot-game-heading>div:first-child{width:100%;height:10%;left:40%}
-    #slot-game h2{font-size:min(8.7cqw,6cqh)}
+    #slot-game h2{font-size:min(8.1cqw,6cqh)}
     #slot-game #slot-game-buy-bonus,#slot-game #slot-game-turbo,.slot-game-info-card.is-status{
-        top:calc(var(--top) - 11cqh);width:30cqw;height:9cqh;left:2%;border-width:4px;border-radius:14px;gap:3px;font-size:min(4cqw,2.5cqh)}
+        top:calc(var(--top) - 11cqh);width:30cqw;height:9cqh;left:2%;border-width:4px;border-radius:14px;gap:3px;font-size:min(3.8cqw,2.5cqh)}
     #slot-game #slot-game-turbo{left:35%}
     #slot-game #slot-game-turbo span{display:none}
     .slot-game-info-card.is-status{left:68%;font-size:min(3.1cqw,1.8cqh)}
     .slot-game-collected span{display:none}
     .slot-game-collected strong{font-size:1.5em}
-    #slot-game #slot-game-buy-bonus small,#slot-game #slot-game-turbo small{font-size:.76em}
-    .slot-game-machine-head,.slot-game-stat.is-win{top:calc(48% + var(--height)/2);font-size:min(4.4cqw,2.7cqh);left:50%;width:95%}
-    .slot-game-stat.is-win{top:calc(52% + var(--height)/2);font-size:min(3.9cqw,2.4cqh)}
-    .slot-game-stat.is-free.is-active{top:auto;bottom:18%;left:50%;translate:-50%;width:max-content;font-size:12px}
-    .slot-game-stat.is-free.is-active small{display:inline;margin-left:6px}
+    #slot-game #slot-game-buy-bonus small,#slot-game #slot-game-turbo small{font-size:.72em}
+    .slot-game-machine-head,.slot-game-stat.is-win{text-shadow:0 1px 3px #350342;color:white;background:#500a68cf;width:max-content;max-width:96%;border-radius:24px;padding:.2em .9em}
+    .slot-game-machine-head,.slot-game-stat.is-win{top:calc(48% + var(--height)/2);font-size:min(4.4cqw,2.5cqh);left:50%}
+    .slot-game-stat.is-win{color:#fff28d;top:calc(52.5% + var(--height)/2);font-size:min(3.9cqw,2.2cqh)}
+    .slot-game-stat.is-free.is-active{top:calc(var(--top) - 10.6cqh);bottom:auto;left:68%;width:30%;font-size:min(3.1cqw,1.8cqh);padding:.6cqh 0;background:none;z-index:2}
+    .slot-game-stat.is-free.is-active small,.slot-game-app:has(.is-free.is-active) .is-status h3{display:none}
+    .slot-game-app:has(.is-free.is-active) .is-status{padding-top:3cqh}
     .slot-game-stat:first-child,.slot-game-stat:nth-child(3){left:4%;top:auto;bottom:11%;font-size:min(4.3cqw,3cqh);gap:5px}
     .slot-game-stat:nth-child(3){bottom:7%}
     #slot-game .slot-game-spin-button{left:71%;width:min(23cqw,13cqh);bottom:6.5%}

@@ -606,7 +606,7 @@
             if (serial !== roundSerial) return;
             await showCelebration("ÖDÜL AÇILDI", `${purchase.freeSpins} ÜCRETSİZ DÖNÜŞ`, "free");
             if (serial !== roundSerial) return;
-            setPhase("Ücretsiz dönüşler açıldı");
+            setPhase("Bonus başladı");
             setStatus("Bonus başladı", `Satın alınan ${purchase.freeSpins} ücretsiz dönüş otomatik olarak başlıyor.`);
         } catch (error) {
             console.error("Slot Game bonus presentation error:", error);
@@ -679,7 +679,7 @@
         let runningBaseWin = 0;
         for (const step of result.steps) {
             elements.cascadeCount.textContent = `Zincirleme düşüş ${step.index}`;
-            setPhase(`Zincirleme düşüş ${step.index}`, true);
+            setPhase(`Zincir ${step.index}`, true);
             runningBaseWin = engine.roundMoney(runningBaseWin + step.cascadeWin);
             elements.win.textContent = formatCredit(runningBaseWin);
             elements.winDetail.textContent = `${step.wins.map((win) => `${win.count} ${win.label}`).join(" · ")}`;
@@ -774,7 +774,7 @@
             adjustedBet = engine.reduceBetToBalance(state);
         }
         if (adjustedBet) {
-            setPhase("Bahis otomatik ayarlandı");
+            setPhase("Bahis ayarlandı");
             setStatus("Bahis bakiyene uyarlandı", `${formatCredit(adjustedBet.previousBet)} yerine ${formatCredit(adjustedBet.bet)} sanal krediyle dönüş başlatılıyor.`);
         }
         const checkpoint = structuredClone(state);
@@ -842,13 +842,13 @@
 
             if (serial !== roundSerial) return;
             if (summary.awardedFreeSpins > 0) {
-                setPhase("Ücretsiz dönüşler açıldı");
+                setPhase("Bonus başladı");
                 setStatus("Bonus başladı", `${summary.scatterCount} lolipop ${summary.awardedFreeSpins} ücretsiz dönüş kazandırdı.`);
             } else if (summary.totalWin > 0) {
-                setPhase(summary.mode === "free" ? "Ücretsiz dönüş kazancı" : "Kazandın");
+                setPhase(summary.mode === "free" ? "Bonus kazancı" : "Kazandın");
                 setStatus("Kazandın", `${result.steps.length} zincirleme düşüş sonunda ${formatCredit(summary.totalWin)} sanal kredi kazandın.`);
             } else if (summary.freeSessionEnded) {
-                setPhase("Ücretsiz dönüşler tamamlandı");
+                setPhase("Bonus bitti");
                 setStatus("Bonus bitti", `Ücretsiz dönüş serisi x${summary.accumulatedMultiplier} toplam çarpanla tamamlandı.`);
             } else {
                 setPhase("Tekrar dene");
