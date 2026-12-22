@@ -36,14 +36,14 @@
     const BONUS_BUY_FREE_SPINS = 10;
 
     const SYMBOLS = Object.freeze([
-        Object.freeze({ id: "spark", label: "Astral Kıvılcım", weight: 20, pays: Object.freeze([0.2, 0.35, 0.6, 1, 2, 5]) }),
-        Object.freeze({ id: "orbit", label: "Yörünge", weight: 17, pays: Object.freeze([0.25, 0.45, 0.75, 1.25, 2.5, 6]) }),
-        Object.freeze({ id: "moon", label: "Hilal", weight: 14, pays: Object.freeze([0.3, 0.55, 0.9, 1.5, 3, 7.5]) }),
-        Object.freeze({ id: "prism", label: "Prizma", weight: 12, pays: Object.freeze([0.4, 0.75, 1.2, 2, 4, 10]) }),
-        Object.freeze({ id: "bloom", label: "Nebula Çiçeği", weight: 10, pays: Object.freeze([0.5, 1, 1.75, 3, 6, 15]) }),
-        Object.freeze({ id: "sigil", label: "Yıldız Mührü", weight: 9, pays: Object.freeze([0.75, 1.5, 2.5, 5, 10, 25]) }),
-        Object.freeze({ id: "rune", label: "Kozmik Rün", weight: 7, pays: Object.freeze([0.35, 0.65, 1.1, 1.8, 3.5, 9]) }),
-        Object.freeze({ id: "nova", label: "Nova Çekirdeği", weight: 5, pays: Object.freeze([0.6, 1.2, 2, 4, 8, 20]) }),
+        Object.freeze({ id: "spark", label: "Muz", weight: 20, pays: Object.freeze([0.2, 0.35, 0.6, 1, 2, 5]) }),
+        Object.freeze({ id: "orbit", label: "Üzüm", weight: 17, pays: Object.freeze([0.25, 0.45, 0.75, 1.25, 2.5, 6]) }),
+        Object.freeze({ id: "moon", label: "Karpuz", weight: 14, pays: Object.freeze([0.3, 0.55, 0.9, 1.5, 3, 7.5]) }),
+        Object.freeze({ id: "prism", label: "Elma", weight: 12, pays: Object.freeze([0.4, 0.75, 1.2, 2, 4, 10]) }),
+        Object.freeze({ id: "bloom", label: "Mavi şeker", weight: 10, pays: Object.freeze([0.5, 1, 1.75, 3, 6, 15]) }),
+        Object.freeze({ id: "sigil", label: "Kalp", weight: 9, pays: Object.freeze([0.75, 1.5, 2.5, 5, 10, 25]) }),
+        Object.freeze({ id: "rune", label: "Erik", weight: 7, pays: Object.freeze([0.35, 0.65, 1.1, 1.8, 3.5, 9]) }),
+        Object.freeze({ id: "nova", label: "Mor şeker", weight: 5, pays: Object.freeze([0.6, 1.2, 2, 4, 8, 20]) }),
     ]);
 
     const SYMBOL_BY_ID = Object.freeze(Object.fromEntries(SYMBOLS.map((symbol) => [symbol.id, symbol])));

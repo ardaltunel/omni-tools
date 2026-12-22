@@ -90,10 +90,6 @@
     volumeControl.addEventListener('pointerleave', event => {
         if (event.pointerType === 'mouse' && volumeControl.contains(document.activeElement)) document.activeElement.blur();
     });
-    const audioFiles = new Map(['multiplier','win','big','mega','free','miss','toggle'].map(cue => [cue,
-        fetch(`tools/slot-game/audio/${cue}.wav`).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null)
-    ]));
-    const audioBuffers = new Map();
     let audioBus = null;
     app.addEventListener('pointerdown', () => getAudioContext(), { once: true });
     let buyModalOpen = false;
@@ -239,7 +235,6 @@
             try { audioContext = new AudioContextClass(); } catch { return null; }
             audioBus = audioContext.createGain();
             audioBus.connect(audioContext.destination);
-            audioFiles.forEach((promise, cue) => promise.then(bytes => bytes && audioContext.decodeAudioData(bytes)).then(buffer => { if (buffer) audioBuffers.set(cue,buffer); }).catch(() => {}));
         }
         audioBus.gain.setTargetAtTime(soundVolume / 100, audioContext.currentTime, .025);
         if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
@@ -259,7 +254,7 @@
         gain.gain.exponentialRampToValueAtTime(options.volume ?? 0.035, startAt + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, startAt + options.duration);
         oscillator.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(audioBus);
         oscillator.start(startAt);
         oscillator.stop(startAt + options.duration + 0.02);
         activeSounds.add(oscillator);
@@ -267,50 +262,39 @@
     }
 
     function playSound(cue, detail = 0) {
+        if (document.hidden || !document.getElementById("slot-game").classList.contains("active")) return;
         const context = getAudioContext();
         if (!context) return;
-        if (audioBuffers.has(cue)) {
-            const source = context.createBufferSource();
-            source.buffer = audioBuffers.get(cue);
-
-            source.connect(audioBus);
-            activeSounds.add(source);
-            source.onended = () => { activeSounds.delete(source); source.disconnect(); };
-            source.start();
-            return;
+        const play = (frequency, delay, duration, volume, endFrequency) =>
+            scheduleTone(context, { frequency, delay, duration, volume, endFrequency });
+        const scale = [392, 440, 523.25, 587.33, 659.25, 784];
+        function bell(hz, delay, length, level) {
+            play(hz, delay, length, level);
+            play(hz * 2, delay + .008, length * .45, level * .16);
+            play(hz, delay + .105, length * .8, level * .16);
         }
-        const tone = (frequency, delay, duration, volume = 0.035, type = "sine", endFrequency = null) => {
-            scheduleTone(context, { frequency, delay, duration, volume: volume * (soundVolume / 100), type, endFrequency });
-        };
-
         if (cue === "land") {
-            const note = [523, 587, 659, 784, 880, 1047][detail];
-            tone(note * .73, 0, .16, .023, "sine", note);
-            tone(note * 2, .015, .10, .007);
-        } else if (cue === "pop") {
-            [740, 988, 1318].forEach((note, i) => tone(note, i * .035, .14, .019, "sine", note * 1.55));
+            const note = scale[detail];
+            play(note * .62, 0, .115, .028, note);
+            play(note / 2, 0, .098, .019, 104);
         } else if (cue === "spin") {
-            tone(220, 0, .26, .018, "sine", 440);
-            tone(330, .055, .29, .012, "sine", 660);
+            play(185, 0, .32, .022, 555);
+            play(245, .06, .28, .016, 740);
+        } else if (cue === "pop") {
+            [330,494,392,587,659].forEach((hz,i) => play(hz, i * .037, .14, .022, hz * 2.1));
         } else if (cue === "cascade") {
-            const root = 392 * 2 ** (Math.min(detail, 8) / 12);
-            [1, 1.25, 1.5, 2].forEach((ratio, i) => tone(root * ratio, .048 * i, .32, .025));
-        } else if (cue === "multiplier") {
-            tone(620, 0, 0.18, 0.03, "sine");
-            tone(930, 0.08, 0.22, 0.032, "sine");
-            tone(1240, 0.16, 0.25, 0.022, "sine");
-        } else if (cue === "win") {
-            [523, 659, 784].forEach((frequency, index) => tone(frequency, index * 0.07, 0.28, 0.032, "triangle"));
-        } else if (cue === "big" || cue === "mega") {
-            const notes = cue === "mega" ? [392, 523, 659, 784, 1047] : [392, 494, 587, 784];
-            notes.forEach((frequency, index) => tone(frequency, index * 0.075, 0.34, 0.038, "triangle"));
-        } else if (cue === "free") {
-            [440, 554, 659, 880].forEach((frequency, index) => tone(frequency, index * 0.09, 0.38, 0.036, "sine"));
+            const root = scale[Math.min(detail, 5)];
+            [1,1.25,1.5].forEach((ratio,i) => bell(root * ratio, i * .07, .4, .024));
         } else if (cue === "miss") {
-            tone(210, 0, 0.16, 0.014, "triangle", 150);
-        } else if (cue === "toggle") {
-            tone(660, 0, 0.09, 0.025, "sine");
-            tone(880, 0.06, 0.12, 0.022, "sine");
+            play(246,0,.18,.01,196);
+        } else {
+            const melody = {
+                toggle: [523,659], win: [523,659,784,1047],
+                multiplier: [392,587,784,988], free: [440,523,659,784,659,1047],
+                big: [392,494,587,784,988,1175], mega: [330,392,523,659,784,1047,784,1319]
+            }[cue] || [];
+            melody.forEach((hz,i) => bell(hz, i * .093, .52, .027));
+            if (melody.length >= 4) play(melody[0]/2, 0, .72, .027);
         }
     }
 
@@ -332,7 +316,7 @@
     }
 
     function symbolLabel(cell) {
-        if (cell.kind === "scatter") return "Geçit scatter sembolü";
+        if (cell.kind === "scatter") return "Lolipop bonus sembolü";
         if (cell.kind === "multiplier") return `${cell.value} kat çarpan küresi`;
         return engine.SYMBOLS.find((symbol) => symbol.id === cell.id)?.label || "Sembol";
     }
@@ -341,7 +325,7 @@
         if (cell.kind === "multiplier") {
             return `<span class="slot-game-multiplier-value"><strong>${cell.value}</strong><small>x</small></span>`;
         }
-        return `<span class="slot-game-symbol-art">${SYMBOL_ART[cell.id] || SYMBOL_ART.spark}</span>${cell.kind === "scatter" ? '<small class="slot-game-scatter-label">GEÇİT</small>' : ""}`;
+        return `<span class="slot-game-symbol-art">${SYMBOL_ART[cell.id] || SYMBOL_ART.spark}</span>`;
     }
 
     // Keep the outgoing board separate so only the result is exposed to screen readers.
@@ -380,13 +364,13 @@
             const jewel = grid[row][col];
             const distance = incoming.has(jewel.uid) ? gaps[col] : row - starts.get(cell.dataset.uid);
             if (!(distance > 0)) return;
-            const wave = full ? 158 + col * 52 : col * 15;
+            const wave = full ? 175 + col * 48 : col * 19;
             const delay = wave + (engine.ROWS - row - 1) * 14;
             const duration = 355 + Math.sqrt(distance) * 94;
             const animation = cell.animate([
                 { transform: `translateY(-${100 * distance}%)`, easing: "cubic-bezier(.36,.02,.73,.46)" },
-                { transform: "translateY(3%) scale(1.055,.91)", offset: .65, easing: "cubic-bezier(.18,.76,.35,1)" },
-                { transform: "translateY(-7%) scale(.975,1.045)", offset: .79, easing: "ease-in-out" },
+                { transform: "translateY(3%) scale(1.09,.89)", offset: .65, easing: "cubic-bezier(.18,.76,.35,1)" },
+                { transform: "translateY(-9%) scale(.96,1.05)", offset: .79, easing: "ease-in-out" },
                 { transform: "translateY(1%) scale(1.012,.985)", offset: .92 },
                 { transform: "none" }
             ], { delay: delay * (fast ? .19 : 1), duration: duration * (fast ? .25 : 1), fill: "backwards" });
@@ -474,7 +458,7 @@
         elements.buyBonus.classList.toggle("is-unavailable", bonusUnavailable);
         elements.buyBonus.title = bonusUnavailable ? "Bu bahis için sanal bakiye yetersiz" : "10 ücretsiz dönüş ödülünü satın al";
         elements.buyConfirm.disabled = presentationBusy || !engine.canBuyBonus(state);
-        elements.autoButton.textContent = autoRemaining > 0 ? `Durdur · ${formatAutoCount(autoRemaining)}` : "Başlat";
+        elements.autoButton.textContent = autoRemaining > 0 ? `Durdur · ${formatAutoCount(autoRemaining)}` : "Otomatik";
         elements.autoButton.classList.toggle("is-active", autoRemaining > 0);
         elements.spinSubtitle.textContent = state.freeSpins > 0
             ? `${state.freeSpins} ücretsiz`
@@ -606,9 +590,9 @@
             const incomingUids = currentGrid.flat().map((cell) => cell.uid);
             elements.collected.querySelector("strong").textContent = "x1";
             elements.collected.classList.remove("is-powered");
-            elements.cascadeCount.textContent = "4 Geçit";
+            elements.cascadeCount.textContent = "4 lolipop";
             setPhase("Ödül satın alındı", true);
-            setStatus("Geçit çağrılıyor", `${formatCredit(purchase.cost)} sanal kredi karşılığında ${purchase.freeSpins} ücretsiz dönüş hazırlanıyor…`);
+            setStatus("Bonus açılıyor", `${formatCredit(purchase.cost)} sanal kredi karşılığında ${purchase.freeSpins} ücretsiz dönüş hazırlanıyor…`);
             elements.machine.classList.add("is-spinning");
             renderGrid(currentGrid, { incomingUids });
             playSound("spin");
@@ -623,7 +607,7 @@
             await showCelebration("ÖDÜL AÇILDI", `${purchase.freeSpins} ÜCRETSİZ DÖNÜŞ`, "free");
             if (serial !== roundSerial) return;
             setPhase("Ücretsiz dönüşler açıldı");
-            setStatus("Astral Geçit etkin", `Satın alınan ${purchase.freeSpins} ücretsiz dönüş otomatik olarak başlıyor.`);
+            setStatus("Bonus başladı", `Satın alınan ${purchase.freeSpins} ücretsiz dönüş otomatik olarak başlıyor.`);
         } catch (error) {
             console.error("Slot Game bonus presentation error:", error);
         } finally {
@@ -686,8 +670,8 @@
         const allInitialUids = result.initialGrid.flat().map((cell) => cell.uid);
         elements.machine.classList.add("is-spinning");
         renderGrid(result.initialGrid, { incomingUids: allInitialUids });
-        setPhase(context.mode === "free" ? "FREE SPIN" : "Dönüyor", true);
-        setStatus(context.mode === "free" ? "Kasa yeniden açılıyor" : "Yörünge hızlanıyor", "Semboller kozmik kasaya düşüyor…");
+        setPhase(context.mode === "free" ? "Ücretsiz dönüş" : "Dönüyor", true);
+        setStatus(context.mode === "free" ? "Ücretsiz dönüş" : "Dönüyor", "Şekerler düşüyor…");
         await wait(timing(1080, 245));
         if (serial !== roundSerial) return;
         elements.machine.classList.remove("is-spinning");
@@ -859,16 +843,16 @@
             if (serial !== roundSerial) return;
             if (summary.awardedFreeSpins > 0) {
                 setPhase("Ücretsiz dönüşler açıldı");
-                setStatus("Kozmik geçit etkin", `${summary.scatterCount} geçit sembolü ${summary.awardedFreeSpins} ücretsiz dönüş kazandırdı.`);
+                setStatus("Bonus başladı", `${summary.scatterCount} lolipop ${summary.awardedFreeSpins} ücretsiz dönüş kazandırdı.`);
             } else if (summary.totalWin > 0) {
                 setPhase(summary.mode === "free" ? "Ücretsiz dönüş kazancı" : "Kazandın");
-                setStatus("Kasa ışıldıyor", `${result.steps.length} zincirleme düşüş sonunda ${formatCredit(summary.totalWin)} sanal kredi kazandın.`);
+                setStatus("Kazandın", `${result.steps.length} zincirleme düşüş sonunda ${formatCredit(summary.totalWin)} sanal kredi kazandın.`);
             } else if (summary.freeSessionEnded) {
                 setPhase("Ücretsiz dönüşler tamamlandı");
-                setStatus("Geçit kapandı", `Ücretsiz dönüş serisi x${summary.accumulatedMultiplier} toplam çarpanla tamamlandı.`);
+                setStatus("Bonus bitti", `Ücretsiz dönüş serisi x${summary.accumulatedMultiplier} toplam çarpanla tamamlandı.`);
             } else {
                 setPhase("Tekrar dene");
-                setStatus("Yörünge değişti", "Bu dönüşte eşleşme yok. Yeni bir dizilim için tekrar döndür.");
+                setStatus("Eşleşme yok", "Bu dönüşte eşleşme yok. Yeni bir dizilim için tekrar döndür.");
             }
 
             if (result.capped) {
@@ -986,7 +970,7 @@
         }
         if (event.code !== "Space" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
         if (!document.getElementById("slot-game")?.classList.contains("active")) return;
-        if (buyModalOpen) return;
+        if (buyModalOpen || guide?.open) return;
         if (["BUTTON", "SELECT", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
         event.preventDefault();
         runSpin();
@@ -995,6 +979,28 @@
         if (!elements.autoCountMenu.hidden && !event.target.closest(".slot-game-auto-picker")) closeAutoCountMenu();
     });
 
+    const stage = document.querySelector(".sugar-stage");
+    const guide = document.querySelector(".sugar-help");
+    const full = document.querySelector(".sugar-full");
+    document.querySelector(".sugar-info")?.addEventListener("click", () => guide.showModal());
+    full?.addEventListener("click", async () => {
+        if (document.fullscreenElement === stage) await document.exitFullscreen();
+        else if (stage.classList.contains("expanded")) stage.classList.remove("expanded");
+        else try { await stage.requestFullscreen(); } catch { stage.classList.add("expanded"); }
+        updateFull();
+    });
+    function updateFull() {
+        const expanded = document.fullscreenElement === stage || stage.classList.contains("expanded");
+        full.setAttribute("aria-label", expanded ? "Tam ekrandan çık" : "Tam ekran");
+        full.setAttribute("aria-pressed",String(expanded));
+    }
+    document.addEventListener("fullscreenchange", updateFull);
+    document.addEventListener("keydown",event=>{
+        if(event.key==="Escape" && stage?.classList.contains("expanded") && !guide.open && !event.defaultPrevented){
+            stage.classList.remove("expanded");
+            updateFull();
+        }
+    });
     renderReferencePanels();
     renderGrid(currentGrid);
     elements.turbo.setAttribute("aria-pressed", String(turboEnabled));

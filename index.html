@@ -88,7 +88,7 @@
     <link rel="stylesheet" href="tools/roulette/style.css?v=10">
     <link rel="stylesheet" href="tools/pisti/style.css?v=10">
     <link rel="stylesheet" href="tools/spotify-stats/style.css?v=4">
-    <link rel="stylesheet" href="tools/slot-game/style.css?v=24">
+    <link rel="stylesheet" href="tools/slot-game/style.css?v=25">
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=8">
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
@@ -365,8 +365,8 @@
                     <span>Sitemap Oluşturucu</span>
                 </button>
                 <button class="nav-item" data-tool="slot-game"
-                    data-category="Oyunlar" data-search="slot game slot makinesi casino kumarhane şans oyunu çevirme makinesi arcade cascade tumble free spins bedava dönüş çarpan"
-                    data-description="Zincirleme düşüş, çarpanlar ve ücretsiz dönüşlerle özgün bir sanal slot deneyimi." type="button">
+                    data-category="Oyunlar" data-search="şeker meyve lolipop slot game slot makinesi casino kumarhane şans oyunu çevirme makinesi arcade cascade tumble free spins bedava dönüş çarpan"
+                    data-description="Meyveleri ve şekerleri eşleştir, zincirleme düşüşlerle sanal kredi kazan." type="button">
                     <span>Slot Oyunu</span>
                 </button>
                 <button class="nav-item" data-tool="spotify-stats" data-category="Medya"
@@ -545,7 +545,7 @@
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="slot-game" data-category="oyunlar" aria-label="Slot Oyunu uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">Slot Oyunu</span><small class="app-home-card-description">Zincirleme düşüş, çarpanlar ve ücretsiz dönüşlerle özgün bir sanal slot deneyimi.</small></span>
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Slot Oyunu</span><small class="app-home-card-description">Meyveleri ve şekerleri eşleştir, zincirleme düşüşlerle sanal kredi kazan.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="sudoku" data-category="oyunlar" aria-label="Sudoku uygulamasını aç">
@@ -1305,11 +1305,14 @@
             </section>
 
             <section id="slot-game" class="tool-panel slot-game-panel" aria-labelledby="slot-game-title">
-                <div class="panel-heading slot-game-heading">
+                <div class="sugar-stage">
+                <div class="slot-game-heading">
                     <div>
-                        <h2 id="slot-game-title">Astral Slot</h2>
-                        <p>6 × 5 makara · 8 veya daha fazla eş sembol · Sanal kredi</p>
+                        <h2 id="slot-game-title">Slot Oyunu</h2>
+                        <p>8 aynı sembolü topla!</p>
                     </div>
+                    <button type="button" class="sugar-info" aria-label="Oyun kuralları" aria-haspopup="dialog">i</button>
+                    <button type="button" class="sugar-full" aria-label="Tam ekran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
                     <div class="slot-game-audio-controls" aria-label="Ses ayarları">
                         <button id="slot-game-sound" class="slot-game-sound-button" type="button" aria-pressed="true" aria-label="Oyun sesini kapat"><span class="slot-game-sound-icon" aria-hidden="true">🔊</span></button>
                         <label class="slot-game-volume-control" for="slot-game-volume">
@@ -1323,9 +1326,9 @@
                 <div id="slot-game-app" class="slot-game-app" data-phase="idle">
                     <div class="slot-game-hud" aria-label="Oyun bilgileri">
                         <div class="slot-game-stat">
-                            <span>Ortak bakiye</span>
+                            <span>Bakiye</span>
                             <strong id="slot-game-balance">10.000</strong>
-                            <small>Blackjack · Rulet · Slot</small>
+                            <small>Sanal kredi</small>
                         </div>
                         <div class="slot-game-stat is-win">
                             <span>Kazanç</span>
@@ -1338,7 +1341,7 @@
                             <small>Dönüş başına</small>
                         </div>
                         <div id="slot-game-free-stat" class="slot-game-stat is-free">
-                            <span>Ücretsiz Dönüşler</span>
+                            <span>Bedava tur</span>
                             <strong id="slot-game-free-spins">0</strong>
                             <small id="slot-game-free-multiplier">Toplam çarpan x1</small>
                         </div>
@@ -1349,7 +1352,7 @@
                             <div class="slot-game-machine-head">
                                 <div>
                                     <span id="slot-game-phase-dot" class="slot-game-phase-dot" aria-hidden="true"></span>
-                                    <strong id="slot-game-phase">Hazır</strong>
+                                    <strong id="slot-game-phase">Şansını dene!</strong>
                                 </div>
                                 <span id="slot-game-cascade-count">Zincirleme düşüş 0</span>
                             </div>
@@ -1374,14 +1377,14 @@
                                 </div>
 
                                 <button id="slot-game-spin" class="slot-game-spin-button" type="button" aria-label="Dönüş başlat">
-                                    <span class="slot-game-spin-ring" aria-hidden="true"></span>
+                                    <svg viewBox="0 0 100 100" class="slot-game-spin-ring" aria-hidden="true" fill="currentColor"><path id="sugar-turn" d="M12 43A39 39 0 0 1 81 26l8-8v28H61l10-10a25 25 0 0 0-45 7Z"/><use href="#sugar-turn" transform="rotate(180 50 50)"/></svg>
                                     <strong>DÖNDÜR</strong>
                                     <small id="slot-game-spin-subtitle">Başlat</small>
                                 </button>
 
                                 <div class="slot-game-option-controls">
                                     <button id="slot-game-turbo" class="slot-game-option-button" type="button" aria-pressed="false">
-                                        <span aria-hidden="true">»</span>
+                                        <span aria-hidden="true">⚡</span>
                                         <strong>Turbo</strong>
                                         <small>Kapalı</small>
                                     </button>
@@ -1406,7 +1409,7 @@
                                     </div>
                                     <button id="slot-game-buy-bonus" class="slot-game-bonus-button" type="button">
                                         <span class="slot-game-bonus-symbol" aria-hidden="true"><i></i></span>
-                                        <strong>Ödül Al</strong>
+                                        <strong>Bonus al</strong>
                                         <small><span id="slot-game-buy-cost">5.000</span> kredi</small>
                                     </button>
                                 </div>
@@ -1416,15 +1419,20 @@
                         <aside class="slot-game-sidebar">
                             <section class="slot-game-info-card is-status" aria-labelledby="slot-game-status-title">
                                 <span class="slot-game-card-kicker">Son durum</span>
-                                <h3 id="slot-game-status-title">Kasa seni bekliyor</h3>
-                                <p id="slot-game-message" aria-live="polite">Bahsini seç ve kozmik sembolleri serbest bırak.</p>
+                                <h3 id="slot-game-status-title">Hazırsın</h3>
+                                <p id="slot-game-message" aria-live="polite">Bahsini seç ve döndür.</p>
                                 <div id="slot-game-collected" class="slot-game-collected" aria-label="Bu dönüşte toplanan çarpanlar">
                                     <span>Dönüş çarpanı</span>
                                     <strong>x1</strong>
                                 </div>
                             </section>
 
-                            <section class="slot-game-info-card" aria-labelledby="slot-game-multipliers-title">
+                            <dialog class="sugar-help" aria-labelledby="sugar-how">
+                                <form method="dialog"><button aria-label="Kapat">×</button></form>
+                                <h3 id="sugar-how">Nasıl oynanır?</h3>
+                                <p>Bu oyun yalnızca sanal kredi kullanır. Aynı sembolden ekranın herhangi bir yerinde 8 veya daha fazla bulursan kazanırsın. Bu semboller patlar, yerlerine yenileri düşer. Her yeni eşleşme kazancına eklenir.</p>
+                                <p>4 lolipop 10 ücretsiz dönüş başlatır. Bonus paketini bahsinin 50 katı sanal krediyle de açabilirsin.</p>
+                                <section class="slot-game-info-card" aria-labelledby="slot-game-multipliers-title">
                                 <div class="slot-game-card-heading">
                                     <div>
                                         <span class="slot-game-card-kicker">Güç küreleri</span>
@@ -1447,6 +1455,7 @@
                                 <div id="slot-game-paytable" class="slot-game-paytable"></div>
                             </section>
 
+                        </dialog>
                         </aside>
                     </div>
 
@@ -1454,21 +1463,22 @@
                         <button class="slot-game-buy-backdrop" type="button" aria-label="Ödül satın alma penceresini kapat" data-slot-buy-close></button>
                         <section class="slot-game-buy-dialog" role="dialog" aria-modal="true" aria-labelledby="slot-game-buy-title" tabindex="-1">
                             <div class="slot-game-buy-gates" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                            <span class="slot-game-card-kicker">Ödül Satın Alma</span>
-                            <h3 id="slot-game-buy-title">Astral Geçidi Aç</h3>
-                            <p>Doğal dönüşte 4 nadir Geçit sembolü bu modu açar. İstersen 50 kat bahis bedeliyle doğrudan 10 ücretsiz dönüş satın alabilirsin.</p>
+                            <span class="slot-game-card-kicker">Bonus paketi</span>
+                            <h3 id="slot-game-buy-title">10 ücretsiz dönüş</h3>
+                            <p>4 lolipop bu modu açar. Dilersen 50 kat bahis bedeliyle doğrudan başlayabilirsin.</p>
                             <div class="slot-game-buy-summary">
                                 <div><span>Paket</span><strong>10 Ücretsiz Dönüş</strong></div>
                                 <div><span>Toplam bedel</span><strong><span id="slot-game-buy-confirm-cost">5.000</span> kredi</strong></div>
                             </div>
                             <p class="slot-game-buy-note">Ücretsiz dönüşler boyunca güç küreleri toplam çarpana eklenmeye devam eder.</p>
                             <div class="slot-game-buy-actions">
-                                <button id="slot-game-buy-confirm" type="button">Ödülü Satın Al</button>
+                                <button id="slot-game-buy-confirm" type="button">Bonusu al</button>
                                 <button type="button" data-slot-buy-close>Vazgeç</button>
                             </div>
                         </section>
                     </div>
                 </div>
+            </div>
             </section>
 
             <section id="crypto" class="tool-panel" aria-labelledby="crypto-title">
@@ -6149,8 +6159,8 @@ Disallow:</code></pre>
     <script src="tools/spotify-stats/listenbrainz.js?v=1"></script>
     <script src="tools/spotify-stats/archive.js?v=1"></script>
     <script src="tools/spotify-stats/app.js?v=4"></script>
-    <script src="tools/slot-game/engine.js?v=6"></script>
-    <script src="tools/slot-game/app.js?v=16"></script>
+    <script src="tools/slot-game/engine.js?v=7"></script>
+    <script src="tools/slot-game/app.js?v=17"></script>
     <script src="tools/2048/script.js?v=2"></script>
     <script src="tools/wordle/script.js?v=10"></script>
     <script src="tools/wordle-finder/script.js?v=2"></script>
