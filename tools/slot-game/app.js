@@ -302,7 +302,6 @@
         const audible = soundEnabled && soundVolume > 0;
         elements.sound.setAttribute("aria-pressed", String(audible));
         elements.sound.setAttribute("aria-label", audible ? "Oyun sesini kapat" : "Oyun sesini aç");
-        elements.sound.querySelector('.slot-game-sound-icon').textContent = audible ? '🔊' : '🔇';
         elements.volume.value = String(soundVolume);
         elements.volumeValue.textContent = `${soundVolume}%`;
         elements.volume.setAttribute("aria-valuetext", `${soundVolume}%`);

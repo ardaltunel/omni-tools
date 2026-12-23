@@ -88,7 +88,7 @@
     <link rel="stylesheet" href="tools/roulette/style.css?v=10">
     <link rel="stylesheet" href="tools/pisti/style.css?v=10">
     <link rel="stylesheet" href="tools/spotify-stats/style.css?v=4">
-    <link rel="stylesheet" href="tools/slot-game/style.css?v=26">
+    <link rel="stylesheet" href="tools/slot-game/style.css?v=27">
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=8">
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
@@ -1314,7 +1314,13 @@
                     <button type="button" class="sugar-info" aria-label="Oyun kuralları" aria-haspopup="dialog">i</button>
                     <button type="button" class="sugar-full" aria-label="Tam ekran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
                     <div class="slot-game-audio-controls" aria-label="Ses ayarları">
-                        <button id="slot-game-sound" class="slot-game-sound-button" type="button" aria-pressed="true" aria-label="Oyun sesini kapat"><span class="slot-game-sound-icon" aria-hidden="true">🔊</span></button>
+                        <button id="slot-game-sound" class="slot-game-sound-button" type="button" aria-pressed="true" aria-label="Oyun sesini kapat">
+                            <svg class="slot-game-sound-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+                                <path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 5a10 10 0 0 1 0 14"/>
+                                <path class="sound-muted" d="m16 9.5 5 5m0-5-5 5"/>
+                            </svg>
+                        </button>
                         <label class="slot-game-volume-control" for="slot-game-volume">
                             <span>Ses seviyesi</span>
                             <input id="slot-game-volume" type="range" min="0" max="100" step="5" value="70" aria-label="Ses seviyesi">
@@ -6160,7 +6166,7 @@ Disallow:</code></pre>
     <script src="tools/spotify-stats/archive.js?v=1"></script>
     <script src="tools/spotify-stats/app.js?v=4"></script>
     <script src="tools/slot-game/engine.js?v=7"></script>
-    <script src="tools/slot-game/app.js?v=18"></script>
+    <script src="tools/slot-game/app.js?v=19"></script>
     <script src="tools/2048/script.js?v=2"></script>
     <script src="tools/wordle/script.js?v=10"></script>
     <script src="tools/wordle-finder/script.js?v=2"></script>
