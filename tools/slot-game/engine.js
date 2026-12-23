@@ -30,7 +30,7 @@
         200000,
         500000,
     ]);
-    const MULTIPLIER_VALUES = Object.freeze([2, 3, 5, 10, 25, 50, 100]);
+    const MULTIPLIER_VALUES = Object.freeze([2, 3, 5, 10, 25, 50, 100, 250, 500, 1000, 2500]);
     const PAYOUT_THRESHOLDS = Object.freeze([8, 10, 12]);
     const BONUS_BUY_COST_MULTIPLIER = 100;
     const BONUS_BUY_FREE_SPINS = 10;
@@ -54,7 +54,11 @@
         Object.freeze({ value: 10, weight: 6 }),
         Object.freeze({ value: 25, weight: 2 }),
         Object.freeze({ value: 50, weight: 0.8 }),
-        Object.freeze({ value: 100, weight: 0.2 }),
+        Object.freeze({ value: 100, weight: 0.16 }),
+        Object.freeze({ value: 250, weight: 0.025 }),
+        Object.freeze({ value: 500, weight: 0.01 }),
+        Object.freeze({ value: 1000, weight: 0.004 }),
+        Object.freeze({ value: 2500, weight: 0.001 }),
     ]);
 
     let cellSequence = 0;
@@ -305,8 +309,7 @@
             balance: Math.max(0, balance),
             bet,
             freeSpins: Math.max(0, Math.floor(options.freeSpins || 0)),
-            // Free Spin küreleri "x" değeri kadar eklenir. 0, henüz küre
-            // toplanmadığını; ödeme hesabında ise bunun doğal karşılığı x1'i ifade eder.
+            cycleWin: Math.max(0, Number(options.cycleWin) || 0),
             freeMultiplier: 0,
             isSpinning: false,
             lastWin: 0,
@@ -358,6 +361,7 @@
         const cost = bonusBuyCost(state.bet);
         state.balance = roundMoney(state.balance - cost);
         state.freeSpins = BONUS_BUY_FREE_SPINS;
+        state.cycleWin = 0;
         state.freeMultiplier = 0;
         state.lastWin = 0;
         state.stats.bonusBuys += 1;
@@ -383,6 +387,7 @@
             state.freeSpins -= 1;
             state.stats.freeSpinsPlayed += 1;
         } else {
+            state.cycleWin = 0;
             state.balance = roundMoney(state.balance - state.bet);
             state.stats.paidSpins += 1;
         }
@@ -396,17 +401,23 @@
         const tumbleWin = roundMoney(Math.max(0, result?.baseWin || 0));
         const landedMultiplier = Math.max(0, Math.floor(result?.multiplierTotal || 0));
         const scatterCount = Math.max(0, Math.floor(result?.maxScatterCount || 0));
-        const awardedFreeSpins = freeSpinsForScatterCount(scatterCount, context.mode);
+
         // The same lollipops survive each tumble. Pay them once per spin.
         const scatterWin = roundMoney(context.bet * scatterPayout(scatterCount));
         const baseWin = roundMoney(tumbleWin + scatterWin);
         const appliedMultiplier = context.mode === "free" ? Math.max(1, landedMultiplier) : 1;
-        const totalWin = roundMoney(baseWin * appliedMultiplier);
+        // A trigger and all its extra spins share one ceiling.
+        const ceiling = context.bet * 25000;
+        const totalWin = roundMoney(Math.min(baseWin * appliedMultiplier, Math.max(0, ceiling - state.cycleWin)));
+        state.cycleWin = roundMoney(state.cycleWin + totalWin);
+        const maxWin = state.cycleWin >= ceiling;
+        if (maxWin) state.freeSpins = 0;
         state.balance = roundMoney(state.balance + totalWin);
         state.lastWin = totalWin;
         state.stats.totalWon = roundMoney(state.stats.totalWon + totalWin);
         state.stats.biggestWin = Math.max(state.stats.biggestWin, totalWin);
 
+        const awardedFreeSpins = maxWin ? 0 : freeSpinsForScatterCount(scatterCount, context.mode);
         if (awardedFreeSpins > 0) {
             state.freeSpins += awardedFreeSpins;
             if (context.mode === "paid") state.freeMultiplier = 0;
@@ -427,6 +438,8 @@
             awardedFreeSpins,
             freeSpinsRemaining: state.freeSpins,
             freeSessionEnded,
+            cycleWin: state.cycleWin,
+            maxWin,
             balance: state.balance,
         });
     }

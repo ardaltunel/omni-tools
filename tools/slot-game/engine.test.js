@@ -181,6 +181,20 @@ test("Son ücretsiz dönüşte 3+ lolipop bonusu uzatır ve yalnızca bir kez ö
     }
 });
 
+test("Çarpanlar toplanır, bonusun tamamı 25.000 katı aşmaz", () => {
+    assert.equal(engine.createFreeSpinCell(() => 0.9999999).value, 2500);
+    const state = engine.createState({ bet: 100, freeSpins: 2, cycleWin: 2000 });
+    const first = engine.settleRound(state, { baseWin: 100, multiplierTotal: 2502 }, engine.startRound(state));
+    assert.equal(first.totalWin, 250200);
+    const last = engine.settleRound(state, { baseWin: 1000, multiplierTotal: 2500, maxScatterCount: 3 }, engine.startRound(state));
+    assert.equal(last.totalWin, 2247800);
+    assert.equal(last.cycleWin, 2500000);
+    assert.equal(last.maxWin, true);
+    assert.equal(state.freeSpins, 0);
+    engine.startRound(state);
+    assert.equal(state.cycleWin, 0);
+});
+
 test("Bonus Buy 100x bahis bedeliyle 10 Free Spins paketini güvenli biçimde açıyor", () => {
     const state = engine.createState({ balance: 15000, bet: 100 });
     assert.equal(engine.BONUS_BUY_COST_MULTIPLIER, 100);

@@ -12,6 +12,8 @@
     let walletPending = false;
     let pendingSettingsSave = false;
     let roundSerial = 0;
+    let skippedSerial = -1;
+    let finishStep = null;
     const elements = {
         autoButton: document.getElementById("slot-game-auto"),
         autoCount: document.getElementById("slot-game-auto-count"),
@@ -68,6 +70,7 @@
         bet: saved.bet,
         freeSpins: saved.freeSpins,
         freeMultiplier: saved.freeMultiplier,
+        cycleWin: saved.cycleWin,
     });
     state.lastWin = saved.lastWin;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -112,6 +115,7 @@
                 balance: Number.isFinite(value.balance) && value.balance >= 0 ? value.balance : fallback.balance,
                 bet: engine.BET_OPTIONS.includes(value.bet) ? value.bet : fallback.bet,
                 freeSpins,
+                cycleWin: Number.isFinite(value.cycleWin) ? value.cycleWin : 0,
                 freeMultiplier: 0,
                 lastWin: Number.isFinite(value.lastWin) && value.lastWin >= 0 ? value.lastWin : 0,
                 soundEnabled: typeof value.soundEnabled === "boolean" ? value.soundEnabled : true,
@@ -130,6 +134,7 @@
             bet: persisted.bet,
             freeSpins: persisted.freeSpins,
             freeMultiplier: persisted.freeMultiplier,
+            cycleWin: persisted.cycleWin,
             lastWin: persisted.lastWin,
             soundEnabled,
             soundVolume,
@@ -139,6 +144,7 @@
 
     function adoptWallet(record) {
         const restored = loadSavedState(record.snapshot);
+        finishStep?.();
         roundSerial += 1;
         window.clearTimeout(nextSpinTimer);
         nextSpinTimer = 0;
@@ -148,7 +154,7 @@
         pendingSettingsSave = false;
         Object.assign(state, engine.createState({
             balance: record.balance, bet: restored.bet,
-            freeSpins: restored.freeSpins, freeMultiplier: restored.freeMultiplier,
+            cycleWin: restored.cycleWin, freeSpins: restored.freeSpins, freeMultiplier: restored.freeMultiplier,
         }), { lastWin: restored.lastWin });
         walletRevision = record.revision;
         soundEnabled = restored.soundEnabled;
@@ -255,7 +261,7 @@
     }
 
     function playSound(cue, detail = 0) {
-        if (document.hidden || !document.getElementById("slot-game").classList.contains("active")) return;
+        if ((presentationBusy && skippedSerial === roundSerial) || document.hidden || !document.getElementById("slot-game").classList.contains("active")) return;
         const context = getAudioContext();
         if (!context) return;
         const play = (frequency, delay, duration, volume, endFrequency) =>
@@ -315,7 +321,7 @@
 
     function symbolMarkup(cell) {
         if (cell.kind === "multiplier") {
-            return `<span class="slot-game-multiplier-value"><strong>${cell.value}</strong><small>x</small></span>`;
+            return `<span class="slot-game-multiplier-value" data-digits="${String(cell.value).length}"><strong>${cell.value}</strong><small>x</small></span>`;
         }
         return `<span class="slot-game-symbol-art">${SYMBOL_ART[cell.id] || SYMBOL_ART.spark}</span>`;
     }
@@ -341,7 +347,7 @@
 
     function dropJewels(previous, grid, incoming) {
         const board = elements.grid;
-        if (reducedMotion.matches || !board.animate || !incoming.size) return;
+        if (skippedSerial === roundSerial || reducedMotion.matches || !board.animate || !incoming.size) return;
         const fast = turboEnabled;
         const full = incoming.size === engine.ROWS * engine.COLUMNS;
         const cells = Array.from(board.children);
@@ -358,12 +364,13 @@
             if (!(distance > 0)) return;
             const wave = full ? 175 + col * 48 : col * 19;
             const delay = wave + (engine.ROWS - row - 1) * 14;
-            const duration = 355 + Math.sqrt(distance) * 94;
+            const duration = 340 + Math.sqrt(distance) * 95;
+            const tilt = ((row * 7 + col * 5) % 9) - 4;
             const animation = cell.animate([
-                { transform: `translateY(-${100 * distance}%)`, easing: "cubic-bezier(.36,.02,.73,.46)" },
-                { transform: "translateY(3%) scale(1.09,.89)", offset: .65, easing: "cubic-bezier(.18,.76,.35,1)" },
-                { transform: "translateY(-9%) scale(.96,1.05)", offset: .79, easing: "ease-in-out" },
-                { transform: "translateY(1%) scale(1.012,.985)", offset: .92 },
+                { transform: `translateY(-${100 * distance}%) rotate(${tilt}deg)`, easing: "cubic-bezier(.36,.02,.73,.46)" },
+                { transform: "translateY(4%) scale(1.085,.90)", offset: .65, easing: "cubic-bezier(.18,.76,.35,1)" },
+                { transform: "translateY(-6%) scale(.98,1.035)", offset: .79, easing: "ease-in-out" },
+                { transform: "translateY(.7%) scale(1.012,.985)", offset: .92 },
                 { transform: "none" }
             ], { delay: delay * (fast ? .19 : 1), duration: duration * (fast ? .25 : 1), fill: "backwards" });
             if (full && row === engine.ROWS - 1 && (!fast || col === engine.COLUMNS - 1)) {
@@ -410,7 +417,8 @@
         elements.betHud.textContent = formatCredit(state.bet);
         elements.win.textContent = formatCredit(state.lastWin);
         elements.freeSpins.textContent = String(state.freeSpins);
-        elements.freeMultiplier.textContent = `Tur çarpanı ×${summary?.appliedMultiplier || 1}`;
+        app.classList.toggle("bonus-round", state.freeSpins > 0 || summary?.mode === "free");
+        elements.freeMultiplier.textContent = "Toplam " + formatCredit(state.cycleWin);
         elements.buyCost.textContent = formatCredit(bonusCost);
         elements.buyConfirmCost.textContent = formatCredit(bonusCost);
         elements.freeStat.classList.toggle("is-active", state.freeSpins > 0 || summary?.mode === "free");
@@ -437,7 +445,9 @@
         const betIndex = engine.BET_OPTIONS.indexOf(state.bet);
         elements.betDown.disabled = betLocked || betIndex <= 0;
         elements.betUp.disabled = betLocked || betIndex >= engine.BET_OPTIONS.length - 1;
-        elements.spin.disabled = state.isSpinning || autoRemaining > 0 || sequencePending || buyModalOpen;
+        elements.spin.disabled = !presentationBusy && (state.isSpinning || autoRemaining > 0 || sequencePending || buyModalOpen);
+        elements.spin.setAttribute("aria-label", presentationBusy ? "Animasyonu geç" : "Dönüş başlat");
+        elements.spin.classList.toggle("can-skip", presentationBusy);
         elements.autoCount.disabled = autoCountLocked;
         elements.autoCountOptions.forEach((option) => { option.disabled = autoCountLocked; });
         if (autoCountLocked) closeAutoCountMenu();
@@ -506,7 +516,54 @@
     }
 
     function wait(milliseconds) {
-        return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+        if (skippedSerial === roundSerial) return Promise.resolve();
+        return new Promise(resolve => {
+            const timer = window.setTimeout(finish, milliseconds);
+            function finish() {
+                clearTimeout(timer);
+                finishStep = null;
+                resolve();
+            }
+            finishStep = finish;
+        });
+    }
+
+    function skipPresentation() {
+        if (!presentationBusy) return;
+        skippedSerial = roundSerial;
+        finishStep?.();
+        stage.querySelectorAll(".sugar-flying").forEach(el => el.remove());
+        elements.grid.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+        elements.effects.replaceChildren();
+    }
+
+    const counterFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+    function countCredits(target, start, end, duration) {
+        if (skippedSerial === roundSerial || reducedMotion.matches || document.hidden || start === end) {
+            target.textContent = formatCredit(end);
+            return Promise.resolve();
+        }
+        return new Promise(resolve => {
+            const began = performance.now();
+            let frame;
+            const timer = setTimeout(finish, duration + 60);
+            function finish() {
+                clearTimeout(timer);
+                cancelAnimationFrame(frame);
+                target.textContent = formatCredit(end);
+                finishStep = null;
+                resolve();
+            }
+            function tick(now) {
+                const progress = Math.min(1, Math.max(0, (now - began) / duration));
+                if (progress >= 1) return finish();
+                const amount = start + (end - start) * (1 - (1 - progress) ** 2);
+                target.textContent = counterFormat.format(Math.floor(amount * 100) / 100);
+                frame = requestAnimationFrame(tick);
+            }
+            finishStep = finish;
+            tick(began);
+        });
     }
 
     function openBonusModal() {
@@ -610,6 +667,7 @@
     }
 
     function createBurst(amount = 18) {
+        if (skippedSerial === roundSerial || reducedMotion.matches) return;
         elements.effects.replaceChildren();
         const fragment = document.createDocumentFragment();
         for (let index = 0; index < amount; index += 1) {
@@ -633,26 +691,69 @@
     }
 
     function markExplodingCells(positions) {
+        if (skippedSerial === roundSerial) return;
         playSound("pop");
-        positions.forEach(({ row, column }) => {
-            elements.grid.querySelector(`[data-row="${row}"][data-column="${column}"]`)?.classList.add("is-exploding");
-        });
+        const colors = ["#ffdf31", "#956cff", "#73ee69", "#ff4b54", "#5cdfff", "#ff446a", "#f561c1", "#ee6eff"];
+        const fragment = document.createDocumentFragment();
+        for (const { row, column } of positions) {
+            const cell = elements.grid.children[row * engine.COLUMNS + column];
+            cell.classList.add("is-exploding");
+            if (reducedMotion.matches || turboEnabled) continue;
+            const color = colors[engine.SYMBOLS.findIndex(symbol => cell.classList.contains("symbol-" + symbol.id))];
+            for (let i = 0; i < 6; i++) {
+                const chip = document.createElement("b");
+                chip.className = "sugar-chip";
+                const angle = (i + row * .23 + column * .47) * Math.PI / 3;
+                const radius = 5 + i % 3;
+                chip.style.left = (column + .5) * 100 / engine.COLUMNS + "%";
+                chip.style.top = (row + .5) * 100 / engine.ROWS + "%";
+                chip.style.setProperty("--dx", Math.cos(angle) * radius + "cqmin");
+                chip.style.setProperty("--dy", Math.sin(angle) * radius + "cqmin");
+                chip.style.setProperty("--c", color || "#ff9ee3");
+                fragment.append(chip);
+            }
+        }
+        elements.effects.replaceChildren(fragment);
     }
 
-    function showCollectedMultiplier(result, context) {
-        const preview = context.mode === "free" ? Math.max(1, result.multiplierTotal) : 1;
-        elements.collected.querySelector("strong").textContent = `x${preview}`;
-        elements.collected.classList.toggle("is-powered", result.multiplierTotal > 0);
-
-        if (result.multiplierTotal > 0) {
-            playSound("multiplier");
-            result.collectedMultipliers.forEach(({ uid }) => {
-                elements.grid.querySelector(`[data-uid="${uid}"]`)?.classList.add("is-collected");
-            });
+    async function collectOrbs(result, summary, serial) {
+        if (!result.multiplierTotal || summary.mode !== "free") return;
+        const counter = elements.collected.querySelector("strong");
+        let sum = 0;
+        for (const { uid, value } of result.collectedMultipliers) {
+            const cell = elements.grid.querySelector(`[data-uid="${uid}"]`);
+            cell?.classList.add("is-collected");
+            if (cell && skippedSerial !== serial && !reducedMotion.matches) {
+                const from = cell.getBoundingClientRect();
+                const to = counter.getBoundingClientRect();
+                const dx = to.left + to.width / 2 - from.left - from.width / 2;
+                const dy = to.top + to.height / 2 - from.top - from.height / 2;
+                const orb = document.createElement("span");
+                orb.className = "sugar-flying";
+                orb.textContent = "×" + value;
+                // Move above the grid clip using stage-local coordinates.
+                const rect = stage.getBoundingClientRect();
+                stage.append(orb);
+                orb.style.left = from.left + from.width / 2 - rect.left + "px";
+                orb.style.top = from.top + from.height / 2 - rect.top + "px";
+                const flight = orb.animate([{transform:"scale(.7)"}, {transform:`translate(${dx*.48}px,${dy*.48-42}px) scale(1.16)`},
+                    {transform:`translate(${dx}px,${dy}px) scale(.55)`, opacity:0}], { duration:timing(350,90), easing:"ease-in-out" });
+                flight.onfinish = flight.oncancel = () => orb.remove();
+                playSound("multiplier");
+                await wait(timing(330,85));
+                if (serial !== roundSerial) return;
+            }
+            sum += value;
+            counter.textContent = "×" + sum;
+        }
+        elements.collected.classList.add("is-powered");
+        if (summary.baseWin > 0 && skippedSerial !== serial) {
+            setPhase(formatCredit(summary.baseWin) + " × " + sum, true);
+            await wait(timing(520,130));
         }
     }
 
-    async function animateRound(result, context, serial = roundSerial) {
+    async function animateRound(result, context, summary, serial = roundSerial) {
         const allInitialUids = result.initialGrid.flat().map((cell) => cell.uid);
         elements.machine.classList.add("is-spinning");
         renderGrid(result.initialGrid, { incomingUids: allInitialUids });
@@ -667,7 +768,12 @@
             elements.cascadeCount.textContent = `Zincirleme düşüş ${step.index}`;
             setPhase(`Zincir ${step.index}`, true);
             runningBaseWin = engine.roundMoney(runningBaseWin + step.cascadeWin);
-            elements.win.textContent = formatCredit(runningBaseWin);
+            if (skippedSerial === serial) break;
+            setStatus(step.wins.map(win => win.count + " " + win.label).join(" · "), formatCredit(step.cascadeWin));
+            const tag = document.createElement("span");
+            tag.className = "sugar-award";
+            tag.textContent = "+" + formatCredit(step.cascadeWin);
+            elements.effects.replaceChildren(tag);
             elements.winDetail.textContent = `${step.wins.map((win) => `${win.count} ${win.label}`).join(" · ")}`;
             markWinningCells(step.removedPositions);
             playSound("cascade", step.index);
@@ -675,11 +781,12 @@
             if (!reducedMotion.matches) elements.win.animate?.([
                 { scale: "1" }, { scale: "1.12", color: "#fff5b7", offset: .35 }, { scale: "1" }
             ], { duration: timing(420, 100), easing: "ease-in-out" });
-            await wait(timing(440, 115));
+            await countCredits(elements.win, runningBaseWin - step.cascadeWin, runningBaseWin, timing(505, 125));
             if (serial !== roundSerial) return;
             markExplodingCells(step.removedPositions);
             await wait(timing(375, 105));
             if (serial !== roundSerial) return;
+            elements.effects.replaceChildren();
             elements.machine.classList.remove("is-hit");
             renderGrid(step.nextGrid, { incomingUids: step.incomingUids });
             await wait(timing(730, 195));
@@ -693,26 +800,45 @@
         }
         currentGrid = result.finalGrid;
         renderGrid(currentGrid);
-        showCollectedMultiplier(result, context);
-        if (result.multiplierTotal > 0) await wait(timing(360, 80));
+        await collectOrbs(result, summary, serial);
+        if (serial !== roundSerial) return;
+        await countCredits(elements.win, runningBaseWin, summary.totalWin, timing(490, 130));
     }
 
     async function showCelebration(label, value, tier = "big", serial = roundSerial) {
+        if (skippedSerial === serial) return;
         elements.celebration.dataset.tier = tier;
         elements.celebrationLabel.textContent = label;
-        elements.celebrationValue.textContent = value;
+        const numeric = typeof value === "number";
+        elements.celebrationValue.textContent = numeric ? "0" : value;
+        elements.celebrationValue.style.setProperty("--digits", numeric ? formatCredit(value).length : value.length);
         elements.celebration.hidden = false;
         elements.celebration.classList.remove("is-visible");
         void elements.celebration.offsetWidth;
         elements.celebration.classList.add("is-visible");
-        playSound(tier === "free" ? "free" : tier);
+        playSound(tier === "epic" ? "mega" : tier);
         createBurst(tier === "mega" ? 34 : 24);
-        await wait(timing(1050, 360));
+        if (numeric && !reducedMotion.matches) {
+            for (let i = 0; i < 22; i++) {
+                const coin = document.createElement("b");
+                coin.className = "sugar-coin";
+                coin.style.left = ((i % 2 ? 79 : 1) + (i * 7) % 17) + "%";
+                coin.style.animationDelay = (i * 71) + "ms";
+                elements.effects.append(coin);
+            }
+        }
+        if (numeric) {
+            const duration = tier === "epic" ? 2700 : tier === "mega" ? 2100 : 1500;
+            await countCredits(elements.celebrationValue, 0, value, timing(duration, 430));
+            if (serial !== roundSerial) return;
+        }
+        await wait(reducedMotion.matches ? 950 : timing(1050, 360));
         if (serial !== roundSerial) return;
         elements.celebration.classList.remove("is-visible");
         await wait(timing(180, 30));
         if (serial !== roundSerial) return;
         elements.celebration.hidden = true;
+        elements.effects.replaceChildren();
     }
 
     function scheduleNextSpin(delay) {
@@ -741,6 +867,7 @@
     function syncVisibility() {
         syncWallet();
         if (!document.getElementById('slot-game').classList.contains('active') || document.hidden) {
+            skipPresentation();
             autoRemaining = 0;
             window.clearTimeout(nextSpinTimer);
             nextSpinTimer = 0;
@@ -802,11 +929,12 @@
             elements.collected.classList.remove("is-powered");
             elements.cascadeCount.textContent = "Zincirleme düşüş 0";
             updateHud();
-            await animateRound(result, context, serial);
+            await animateRound(result, context, summary, serial);
             if (serial !== roundSerial) return;
             Object.assign(state, durableRoundState);
             durableRoundState = null;
             updateHud(summary);
+            if (summary.totalWin > 0) setPhase(summary.maxWin ? "Kazanç sınırı" : "Kazandın");
 
             if (summary.awardedFreeSpins > 0) {
                 elements.grid.querySelectorAll(".is-scatter").forEach(cell => cell.classList.add("is-feature-trigger"));
@@ -817,13 +945,15 @@
             }
 
             const winRatio = summary.totalWin / context.bet;
-            if (winRatio >= 50) {
-                await showCelebration("MEGA KAZANÇ", formatCredit(summary.totalWin), "mega");
+            if (summary.maxWin || winRatio >= 100) {
+                await showCelebration(summary.maxWin ? "AZAMİ KAZANÇ" : "DEVASA KAZANÇ", summary.totalWin, "epic");
+            } else if (winRatio >= 50) {
+                await showCelebration("MEGA KAZANÇ", summary.totalWin, "mega");
             } else if (winRatio >= 20) {
-                await showCelebration("BÜYÜK KAZANÇ", formatCredit(summary.totalWin), "big");
+                await showCelebration("BÜYÜK KAZANÇ", summary.totalWin, "big");
             } else if (summary.totalWin > 0) {
                 playSound("win");
-            } else {
+            } else if (!summary.awardedFreeSpins) {
                 playSound("miss");
             }
 
@@ -843,6 +973,12 @@
                 setStatus("Eşleşme yok", "Bu dönüşte eşleşme yok. Yeni bir dizilim için tekrar döndür.");
             }
 
+            if (summary.freeSessionEnded && !summary.maxWin) {
+                await showCelebration("BONUS TOPLAMI", summary.cycleWin, "free");
+                if (serial !== roundSerial) return;
+                setPhase("Bonus bitti");
+                setStatus("Toplam " + formatCredit(summary.cycleWin), "Bonus tamamlandı.");
+            }
             if (result.capped) {
                 setStatus("Zincirleme düşüş sınırı", "Uzun zincir güvenli şekilde tamamlandı ve kazancın hesabına eklendi.");
             }
@@ -887,7 +1023,8 @@
         }
     }
 
-    elements.spin.addEventListener("click", runSpin);
+    elements.spin.addEventListener("click", () => presentationBusy ? skipPresentation() : runSpin());
+    elements.grid.parentElement.addEventListener("click", skipPresentation);
     elements.buyBonus.addEventListener("click", openBonusModal);
     elements.buyConfirm.addEventListener("click", purchaseBonus);
     elements.buyClose.forEach((button) => button.addEventListener("click", () => closeBonusModal()));
@@ -956,12 +1093,15 @@
             closeAutoCountMenu(true);
             return;
         }
-        if (event.code !== "Space" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey) return;
         if (!document.getElementById("slot-game")?.classList.contains("active")) return;
         if (buyModalOpen || guide?.open) return;
-        if (["BUTTON", "SELECT", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
+        const focus = document.activeElement;
+        if (focus !== elements.spin && (focus?.matches("button,select,input,textarea,a") || focus?.isContentEditable)) return;
         event.preventDefault();
-        runSpin();
+        if (event.repeat) return;
+        if (presentationBusy) skipPresentation();
+        else runSpin();
     });
     document.addEventListener("pointerdown", (event) => {
         if (!elements.autoCountMenu.hidden && !event.target.closest(".slot-game-auto-picker")) closeAutoCountMenu();

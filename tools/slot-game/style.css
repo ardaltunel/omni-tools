@@ -184,3 +184,46 @@
     #slot-game .sugar-full,.slot-game-audio-controls{top:0}
 }
 @media(prefers-reduced-motion:reduce){#slot-game *,#slot-game *:after{animation:none!important;transition:none!important}}
+
+/* Round presentation */
+.slot-game-multiplier-legend{flex-wrap:wrap;gap:6px 12px}
+.slot-game-multiplier-value[data-digits="3"]{font-size:22cqmin}
+.slot-game-multiplier-value[data-digits="4"]{font-size:18cqmin;background:radial-gradient(circle at 40% 20%,#fff9a4,#f98015 20%,#d32648 60%,#772284);color:white}
+.slot-game-collected strong{font-size:1.95em}
+.slot-game-spin-button.can-skip .slot-game-spin-ring{display:none}
+.slot-game-spin-button.can-skip:after{content:"";width:34%;aspect-ratio:1;border-radius:18%;background:white}
+.bonus-round .slot-game-grid-frame{box-shadow:0 0 0 3px #fff7a0,0 0 28px 7px #ff5aef}
+.bonus-round .slot-game-grid{background-color:#dd80ff;background-blend-mode:normal,normal,normal,soft-light}
+.slot-game-effects{overflow:hidden;border-radius:inherit}
+.sugar-chip{position:absolute;width:min(1.05cqw,1.75cqh);aspect-ratio:1.35;background:var(--c);border-radius:40% 70% 50% 70%;
+    box-shadow:inset 1px 2px 2px #fff9,0 0 5px white;animation:chipFlight .37s ease-out both}
+@keyframes chipFlight{0%{transform:scale(.3)}45%{transform:translate(calc(var(--dx)*.65),calc(var(--dy)*.65 - 1cqh)) rotate(100deg)}
+    100%{transform:translate(var(--dx),calc(var(--dy) + 2cqh)) rotate(280deg) scale(.2);opacity:0}}
+.sugar-award,.sugar-flying{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:10;pointer-events:none;
+    font-size:min(5cqw,7cqh);font-weight:1000;color:#fff7a1;paint-order:stroke fill;-webkit-text-stroke:.12em #902670;text-shadow:0 .09em #59145a,0 .15em .18em #6c094e}
+.sugar-award{animation:awardRise .46s ease-out both}
+@keyframes awardRise{from{transform:translateY(.5em) scale(.6)}45%{transform:scale(1.12)}to{transform:translateY(-.4em)}}
+.slot-game-celebration{--glow:#e83b99;overflow:hidden;isolation:isolate;gap:2cqh;border-radius:inherit;background:radial-gradient(ellipse,#38104ee6,#441466bb 48%,#44146666);text-align:center}
+.slot-game-celebration[data-tier=mega]{--glow:#a868ff}
+.slot-game-celebration[data-tier=epic]{--glow:#fa7026}
+.slot-game-celebration[data-tier=free]{--glow:#2387db}
+.slot-game-celebration:before{content:"";position:absolute;inset:-120%;z-index:-1;background:repeating-conic-gradient(#ffffff16 0deg,transparent 10deg 20deg);animation:sugarSpin 30s linear infinite}
+.slot-game-celebration>span{font-size:min(4.6cqw,7cqh);font-weight:1000;letter-spacing:-.025em;color:#fff4a0;
+    paint-order:stroke fill;-webkit-text-stroke:.14em #8d215c;text-shadow:0 .08em #ed8727,0 .15em #8c0853,0 0 .55em var(--glow)}
+.slot-game-celebration strong{font-variant-numeric:tabular-nums;font-size:min(7cqw,10cqh,calc(74cqw / var(--digits)),calc(117cqh / var(--digits)));line-height:1.2;
+    padding:.08em .45em;border:3px solid #ffe999;border-radius:2em;background:linear-gradient(#952589,#4f126d);box-shadow:0 .08em #bd6228,0 0 .55em var(--glow),inset 0 3px 5px #fff6;text-shadow:0 .05em #6b1a70}
+.slot-game-celebration:after{content:"Geçmek için dokun veya boşluğa bas";font-size:min(2cqw,2.3cqh);color:white;text-shadow:0 1px 4px #370345}
+.slot-game-celebration:not(.is-visible){opacity:0;transition:opacity .16s}
+@container sugar (max-aspect-ratio:11/10){
+    .slot-game-celebration>span{font-size:7cqw}
+    .slot-game-celebration:after{content:"Geçmek için dokun";font-size:3.6cqw}
+    .sugar-award,.sugar-flying{font-size:7cqw}
+    .sugar-chip{width:1.7cqw}
+}
+@media(prefers-reduced-motion:reduce){.slot-game-celebration:before{animation:none}}
+
+.slot-game-effects:has(.sugar-coin){z-index:7}
+.sugar-coin{position:absolute;top:-10%;width:min(3cqw,4cqh);aspect-ratio:1;border-radius:50%;border:2px solid #fff0a3;
+    background:radial-gradient(ellipse at 35% 26%,white,#ffe961 22%,#ffac13 53%,#c85712 64%,#ffdc38 72%);
+    box-shadow:0 2px #bc5309,0 0 7px #ffdf75;animation:coinDrop 1.34s ease-in both}
+@keyframes coinDrop{0%{transform:rotateY(0deg)}65%{opacity:.9}100%{top:108%;transform:rotateY(620deg) rotate(55deg);opacity:0}}
