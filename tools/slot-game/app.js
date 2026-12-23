@@ -93,7 +93,6 @@
     let audioBus = null;
     app.addEventListener('pointerdown', () => getAudioContext(), { once: true });
     let buyModalOpen = false;
-    let lastCompletedFreeMultiplier = 1;
 
     function loadSavedState(snapshot) {
         const fallback = {
@@ -109,17 +108,11 @@
         try {
             const value = snapshot && typeof snapshot === "object" ? snapshot : {};
             const freeSpins = Number.isInteger(value.freeSpins) && value.freeSpins >= 0 ? value.freeSpins : 0;
-            const storedMultiplier = Number.isInteger(value.freeMultiplier) && value.freeMultiplier >= 0
-                ? value.freeMultiplier
-                : fallback.freeMultiplier;
-            // v1 kayıtlarında başlangıçtaki x1 de küre toplamına katılıyordu.
-            // Devam eden eski bonuslarda değeri bir kez yeni kurala taşırız.
-            const usesLegacyMultiplier = (!Number.isInteger(value.version) || value.version < 2) && freeSpins > 0;
             return {
                 balance: Number.isFinite(value.balance) && value.balance >= 0 ? value.balance : fallback.balance,
                 bet: engine.BET_OPTIONS.includes(value.bet) ? value.bet : fallback.bet,
                 freeSpins,
-                freeMultiplier: usesLegacyMultiplier ? Math.max(0, storedMultiplier - 1) : storedMultiplier,
+                freeMultiplier: 0,
                 lastWin: Number.isFinite(value.lastWin) && value.lastWin >= 0 ? value.lastWin : 0,
                 soundEnabled: typeof value.soundEnabled === "boolean" ? value.soundEnabled : true,
                 soundVolume: Number.isFinite(value.soundVolume) ? Math.min(100, Math.max(0, Math.round(value.soundVolume / 5) * 5)) : fallback.soundVolume,
@@ -404,7 +397,7 @@
             <div class="slot-game-pay-row">
                 <span class="slot-game-pay-icon symbol-${symbol.id}">${SYMBOL_ART[symbol.id]}</span>
                 <span>${symbol.label}</span>
-                <strong>${formatCredit(symbol.pays[0])}–${formatCredit(symbol.pays[symbol.pays.length - 1])}x</strong>
+                <strong>${symbol.pays.map(formatCredit).join(" / ")}×</strong>
             </div>
         `).join("");
     }
@@ -417,11 +410,7 @@
         elements.betHud.textContent = formatCredit(state.bet);
         elements.win.textContent = formatCredit(state.lastWin);
         elements.freeSpins.textContent = String(state.freeSpins);
-        if (summary?.freeSessionEnded) lastCompletedFreeMultiplier = summary.accumulatedMultiplier;
-        const shownMultiplier = state.freeSpins > 0
-            ? Math.max(1, state.freeMultiplier)
-            : lastCompletedFreeMultiplier;
-        elements.freeMultiplier.textContent = `Toplam çarpan x${shownMultiplier}`;
+        elements.freeMultiplier.textContent = `Tur çarpanı ×${summary?.appliedMultiplier || 1}`;
         elements.buyCost.textContent = formatCredit(bonusCost);
         elements.buyConfirmCost.textContent = formatCredit(bonusCost);
         elements.freeStat.classList.toggle("is-active", state.freeSpins > 0 || summary?.mode === "free");
@@ -651,9 +640,7 @@
     }
 
     function showCollectedMultiplier(result, context) {
-        const preview = context.mode === "free"
-            ? Math.max(1, state.freeMultiplier + result.multiplierTotal)
-            : Math.max(1, result.multiplierTotal);
+        const preview = context.mode === "free" ? Math.max(1, result.multiplierTotal) : 1;
         elements.collected.querySelector("strong").textContent = `x${preview}`;
         elements.collected.classList.toggle("is-powered", result.multiplierTotal > 0);
 
@@ -790,12 +777,11 @@
         const serial = ++roundSerial;
         let roundCommitted = false;
         if (willUsePaidSpin && autoRemaining > 0) autoRemaining -= 1;
-        if (context.mode === "paid") lastCompletedFreeMultiplier = 1;
 
         try {
             const cellFactory = context.mode === "free" ? engine.createFreeSpinCell : engine.createRandomCell;
             const initialGrid = engine.createGrid(Math.random, cellFactory);
-            const result = engine.resolveCascades(initialGrid, context.bet, Math.random, { cellFactory });
+            const result = engine.resolveCascades(initialGrid, context.bet, Math.random, { cellFactory, mode: context.mode });
             durableRoundState = structuredClone(state);
             const summary = engine.settleRound(durableRoundState, result, context);
             const cost = context.mode === "paid" ? context.bet : 0;
@@ -812,8 +798,7 @@
             roundCommitted = true;
             playSound("spin");
             elements.celebration.hidden = true;
-            elements.collected.querySelector("strong").textContent = context.mode === "free"
-                ? `x${Math.max(1, state.freeMultiplier)}` : "x1";
+            elements.collected.querySelector("strong").textContent = "x1";
             elements.collected.classList.remove("is-powered");
             elements.cascadeCount.textContent = "Zincirleme düşüş 0";
             updateHud();
@@ -824,7 +809,10 @@
             updateHud(summary);
 
             if (summary.awardedFreeSpins > 0) {
-                await showCelebration("ÜCRETSİZ DÖNÜŞLER", `${summary.awardedFreeSpins} DÖNÜŞ`, "free");
+                elements.grid.querySelectorAll(".is-scatter").forEach(cell => cell.classList.add("is-feature-trigger"));
+                const extra = summary.mode === "free";
+                await showCelebration(extra ? "EK DÖNÜŞ" : "ÜCRETSİZ DÖNÜŞLER",
+                    `${extra ? "+" : ""}${summary.awardedFreeSpins} DÖNÜŞ`, "free");
                 if (serial !== roundSerial) return;
             }
 
@@ -841,14 +829,15 @@
 
             if (serial !== roundSerial) return;
             if (summary.awardedFreeSpins > 0) {
-                setPhase("Bonus başladı");
-                setStatus("Bonus başladı", `${summary.scatterCount} lolipop ${summary.awardedFreeSpins} ücretsiz dönüş kazandırdı.`);
+                const message = summary.mode === "free" ? "+5 ek dönüş" : "Bonus başladı";
+                setPhase(message);
+                setStatus(message, `${summary.scatterCount} lolipop ${summary.awardedFreeSpins} ücretsiz dönüş kazandırdı.`);
             } else if (summary.totalWin > 0) {
                 setPhase(summary.mode === "free" ? "Bonus kazancı" : "Kazandın");
                 setStatus("Kazandın", `${result.steps.length} zincirleme düşüş sonunda ${formatCredit(summary.totalWin)} sanal kredi kazandın.`);
             } else if (summary.freeSessionEnded) {
                 setPhase("Bonus bitti");
-                setStatus("Bonus bitti", `Ücretsiz dönüş serisi x${summary.accumulatedMultiplier} toplam çarpanla tamamlandı.`);
+                setStatus("Bonus bitti", "Ücretsiz dönüşler tamamlandı.");
             } else {
                 setPhase("Tekrar dene");
                 setStatus("Eşleşme yok", "Bu dönüşte eşleşme yok. Yeni bir dizilim için tekrar döndür.");

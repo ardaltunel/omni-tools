@@ -31,19 +31,19 @@
         500000,
     ]);
     const MULTIPLIER_VALUES = Object.freeze([2, 3, 5, 10, 25, 50, 100]);
-    const PAYOUT_THRESHOLDS = Object.freeze([8, 10, 12, 15, 20, 25]);
-    const BONUS_BUY_COST_MULTIPLIER = 50;
+    const PAYOUT_THRESHOLDS = Object.freeze([8, 10, 12]);
+    const BONUS_BUY_COST_MULTIPLIER = 100;
     const BONUS_BUY_FREE_SPINS = 10;
 
     const SYMBOLS = Object.freeze([
-        Object.freeze({ id: "spark", label: "Muz", weight: 20, pays: Object.freeze([0.2, 0.35, 0.6, 1, 2, 5]) }),
-        Object.freeze({ id: "orbit", label: "Üzüm", weight: 17, pays: Object.freeze([0.25, 0.45, 0.75, 1.25, 2.5, 6]) }),
-        Object.freeze({ id: "moon", label: "Karpuz", weight: 14, pays: Object.freeze([0.3, 0.55, 0.9, 1.5, 3, 7.5]) }),
-        Object.freeze({ id: "prism", label: "Elma", weight: 12, pays: Object.freeze([0.4, 0.75, 1.2, 2, 4, 10]) }),
-        Object.freeze({ id: "bloom", label: "Mavi şeker", weight: 10, pays: Object.freeze([0.5, 1, 1.75, 3, 6, 15]) }),
-        Object.freeze({ id: "sigil", label: "Kalp", weight: 9, pays: Object.freeze([0.75, 1.5, 2.5, 5, 10, 25]) }),
-        Object.freeze({ id: "rune", label: "Erik", weight: 7, pays: Object.freeze([0.35, 0.65, 1.1, 1.8, 3.5, 9]) }),
-        Object.freeze({ id: "nova", label: "Mor şeker", weight: 5, pays: Object.freeze([0.6, 1.2, 2, 4, 8, 20]) }),
+        Object.freeze({ id: "spark", label: "Muz", weight: 20, pays: Object.freeze([0.25, 0.75, 2]) }),
+        Object.freeze({ id: "orbit", label: "Üzüm", weight: 17, pays: Object.freeze([0.4, 0.9, 4]) }),
+        Object.freeze({ id: "moon", label: "Karpuz", weight: 14, pays: Object.freeze([0.5, 1, 5]) }),
+        Object.freeze({ id: "prism", label: "Elma", weight: 12, pays: Object.freeze([1, 1.5, 10]) }),
+        Object.freeze({ id: "bloom", label: "Mavi şeker", weight: 10, pays: Object.freeze([1.5, 2, 12]) }),
+        Object.freeze({ id: "sigil", label: "Kalp", weight: 9, pays: Object.freeze([10, 25, 50]) }),
+        Object.freeze({ id: "rune", label: "Erik", weight: 7, pays: Object.freeze([0.8, 1.2, 8]) }),
+        Object.freeze({ id: "nova", label: "Mor şeker", weight: 5, pays: Object.freeze([2.5, 10, 25]) }),
     ]);
 
     const SYMBOL_BY_ID = Object.freeze(Object.fromEntries(SYMBOLS.map((symbol) => [symbol.id, symbol])));
@@ -89,7 +89,7 @@
 
     function createCellWithFeatureWeights(random = Math.random, weights = {}) {
         const scatterWeight = Number.isFinite(weights.scatter) ? weights.scatter : 2.2;
-        const multiplierWeight = Number.isFinite(weights.multiplier) ? weights.multiplier : 1.6;
+        const multiplierWeight = Number.isFinite(weights.multiplier) ? weights.multiplier : 0;
         const type = weightedPick([
             { kind: "regular", weight: Math.max(0, 100 - scatterWeight - multiplierWeight) },
             { kind: "scatter", weight: scatterWeight },
@@ -225,11 +225,15 @@
         return multipliers;
     }
 
-    function freeSpinsForScatterCount(scatterCount) {
-        if (scatterCount >= 6) return 15;
-        if (scatterCount === 5) return 12;
-        if (scatterCount === 4) return 10;
-        return 0;
+    function freeSpinsForScatterCount(scatterCount, mode = "paid") {
+        if (mode === "free") return scatterCount >= 3 ? 5 : 0;
+        return scatterCount >= 4 ? BONUS_BUY_FREE_SPINS : 0;
+    }
+
+    function scatterPayout(count) {
+        if (count >= 6) return 100;
+        if (count === 5) return 5;
+        return count === 4 ? 3 : 0;
     }
 
     function resolveCascades(initialGrid, bet, random = Math.random, options = {}) {
@@ -282,7 +286,7 @@
             steps,
             baseWin,
             maxScatterCount,
-            awardedFreeSpins: freeSpinsForScatterCount(maxScatterCount),
+            awardedFreeSpins: freeSpinsForScatterCount(maxScatterCount, options.mode),
             collectedMultipliers,
             multiplierTotal,
             capped,
@@ -303,7 +307,7 @@
             freeSpins: Math.max(0, Math.floor(options.freeSpins || 0)),
             // Free Spin küreleri "x" değeri kadar eklenir. 0, henüz küre
             // toplanmadığını; ödeme hesabında ise bunun doğal karşılığı x1'i ifade eder.
-            freeMultiplier: Math.max(0, Math.floor(options.freeMultiplier || 0)),
+            freeMultiplier: 0,
             isSpinning: false,
             lastWin: 0,
             stats: {
@@ -373,7 +377,6 @@
             mode: isFreeSpin ? "free" : "paid",
             bet: state.bet,
             openingBalance: state.balance,
-            openingFreeMultiplier: state.freeMultiplier,
         });
 
         if (isFreeSpin) {
@@ -390,19 +393,14 @@
 
     function settleRound(state, result, context) {
         if (!state || !state.isSpinning || !context) return null;
-        const baseWin = roundMoney(Math.max(0, result?.baseWin || 0));
+        const tumbleWin = roundMoney(Math.max(0, result?.baseWin || 0));
         const landedMultiplier = Math.max(0, Math.floor(result?.multiplierTotal || 0));
         const scatterCount = Math.max(0, Math.floor(result?.maxScatterCount || 0));
-        const awardedFreeSpins = freeSpinsForScatterCount(scatterCount);
-
-        let appliedMultiplier = 1;
-        if (context.mode === "free") {
-            state.freeMultiplier += landedMultiplier;
-            appliedMultiplier = Math.max(1, state.freeMultiplier);
-        } else if (baseWin > 0 && landedMultiplier > 0) {
-            appliedMultiplier = landedMultiplier;
-        }
-
+        const awardedFreeSpins = freeSpinsForScatterCount(scatterCount, context.mode);
+        // The same lollipops survive each tumble. Pay them once per spin.
+        const scatterWin = roundMoney(context.bet * scatterPayout(scatterCount));
+        const baseWin = roundMoney(tumbleWin + scatterWin);
+        const appliedMultiplier = context.mode === "free" ? Math.max(1, landedMultiplier) : 1;
         const totalWin = roundMoney(baseWin * appliedMultiplier);
         state.balance = roundMoney(state.balance + totalWin);
         state.lastWin = totalWin;
@@ -414,7 +412,6 @@
             if (context.mode === "paid") state.freeMultiplier = 0;
         }
 
-        const accumulatedMultiplier = Math.max(1, state.freeMultiplier);
         const freeSessionEnded = context.mode === "free" && state.freeSpins === 0 && awardedFreeSpins === 0;
         if (freeSessionEnded) state.freeMultiplier = 0;
         state.isSpinning = false;
@@ -422,9 +419,9 @@
         return Object.freeze({
             mode: context.mode,
             baseWin,
+            scatterWin,
             landedMultiplier,
             appliedMultiplier,
-            accumulatedMultiplier,
             totalWin,
             scatterCount,
             awardedFreeSpins,

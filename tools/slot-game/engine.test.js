@@ -37,8 +37,8 @@ test("8+ aynı sembol grid'in herhangi bir yerinde kazanç oluşturuyor", () => 
     assert.equal(wins.length, 1);
     assert.equal(wins[0].symbolId, "sigil");
     assert.equal(wins[0].count, 8);
-    assert.equal(engine.calculateCascadeWin(wins, 100), 75);
-    assert.equal(engine.payoutFor("sigil", 25), 25);
+    assert.equal(engine.calculateCascadeWin(wins, 100), 1000);
+    assert.equal(engine.payoutFor("sigil", 25), 50);
     assert.equal(engine.payoutFor("sigil", 7), 0);
 });
 
@@ -87,9 +87,9 @@ test("aynı spin içinde yeni kombinasyon geldikçe cascade devam ediyor", () =>
 test("scatter sayısı 4, 5 ve 6+ için doğru Free Spins ödülünü veriyor", () => {
     assert.equal(engine.freeSpinsForScatterCount(3), 0);
     assert.equal(engine.freeSpinsForScatterCount(4), 10);
-    assert.equal(engine.freeSpinsForScatterCount(5), 12);
-    assert.equal(engine.freeSpinsForScatterCount(6), 15);
-    assert.equal(engine.freeSpinsForScatterCount(9), 15);
+    assert.equal(engine.freeSpinsForScatterCount(5), 10);
+    assert.equal(engine.freeSpinsForScatterCount(6), 10);
+    assert.equal(engine.freeSpinsForScatterCount(9), 10);
 
     const cells = [
         scatter(), scatter(), scatter(), scatter(),
@@ -98,13 +98,13 @@ test("scatter sayısı 4, 5 ve 6+ için doğru Free Spins ödülünü veriyor", 
     assert.equal(engine.countScatters(gridFromCells(cells)), 4);
 });
 
-test("Free Spins sembol havuzu Geçit ve çarpanları daha görünür üretir", () => {
+test("Çarpanlar sadece ücretsiz dönüşlerde görünür", () => {
     assert.equal(engine.createRandomCell(() => 0.955).kind, "regular");
     assert.equal(engine.createFreeSpinCell(() => 0.965).kind, "scatter");
     assert.equal(engine.createFreeSpinCell(() => 0.99).kind, "multiplier");
 });
 
-test("ücretli spin bahsi düşüyor, kazanç ve çarpan doğru bakiyeye ekleniyor", () => {
+test("Normal dönüşte çarpan uygulanmıyor", () => {
     const state = engine.createState({ balance: 10000, bet: 100 });
     const context = engine.startRound(state);
     assert.equal(context.mode, "paid");
@@ -116,9 +116,9 @@ test("ücretli spin bahsi düşüyor, kazanç ve çarpan doğru bakiyeye ekleniy
         multiplierTotal: 5,
         maxScatterCount: 0,
     }, context);
-    assert.equal(summary.appliedMultiplier, 5);
-    assert.equal(summary.totalWin, 1000);
-    assert.equal(state.balance, 10900);
+    assert.equal(summary.appliedMultiplier, 1);
+    assert.equal(summary.totalWin, 200);
+    assert.equal(state.balance, 10100);
     assert.equal(state.isSpinning, false);
 });
 
@@ -130,17 +130,17 @@ test("4 scatter ücretli spinden sonra 10 Free Spins açıyor ve ek bahis düşm
         multiplierTotal: 0,
         maxScatterCount: 4,
     }, paidContext);
-    assert.equal(state.balance, 9800);
+    assert.equal(state.balance, 10400);
     assert.equal(trigger.awardedFreeSpins, 10);
     assert.equal(state.freeSpins, 10);
 
     const freeContext = engine.startRound(state);
     assert.equal(freeContext.mode, "free");
-    assert.equal(state.balance, 9800);
+    assert.equal(state.balance, 10400);
     assert.equal(state.freeSpins, 9);
 });
 
-test("Free Spins çarpanları gerçek x değeriyle birikiyor ve seri sonunda sıfırlanıyor", () => {
+test("Ücretsiz dönüşlerde çarpan bir sonraki dönüşe taşınmıyor", () => {
     const state = engine.createState({ balance: 5000, bet: 100, freeSpins: 2, freeMultiplier: 0 });
     const firstContext = engine.startRound(state);
     const first = engine.settleRound(state, {
@@ -150,7 +150,7 @@ test("Free Spins çarpanları gerçek x değeriyle birikiyor ve seri sonunda sı
     }, firstContext);
     assert.equal(first.appliedMultiplier, 5, "5x küresi x1 tabanına fazladan eklenmemeli");
     assert.equal(first.totalWin, 500);
-    assert.equal(state.freeMultiplier, 5);
+    assert.equal(state.freeMultiplier, 0);
     assert.equal(state.balance, 5500);
 
     const secondContext = engine.startRound(state);
@@ -159,22 +159,36 @@ test("Free Spins çarpanları gerçek x değeriyle birikiyor ve seri sonunda sı
         multiplierTotal: 2,
         maxScatterCount: 0,
     }, secondContext);
-    assert.equal(second.appliedMultiplier, 7);
-    assert.equal(second.totalWin, 350);
-    assert.equal(second.accumulatedMultiplier, 7);
+    assert.equal(second.appliedMultiplier, 2);
+    assert.equal(second.totalWin, 100);
     assert.equal(second.freeSessionEnded, true);
     assert.equal(state.freeMultiplier, 0);
-    assert.equal(state.balance, 5850);
+    assert.equal(state.balance, 5600);
 });
 
-test("Bonus Buy 50x bahis bedeliyle 10 Free Spins paketini güvenli biçimde açıyor", () => {
-    const state = engine.createState({ balance: 10000, bet: 100 });
-    assert.equal(engine.BONUS_BUY_COST_MULTIPLIER, 50);
-    assert.equal(engine.bonusBuyCost(100), 5000);
+test("Son ücretsiz dönüşte 3+ lolipop bonusu uzatır ve yalnızca bir kez öder", () => {
+    for (const [count, payout] of [[2, 0], [3, 0], [4, 300], [5, 500], [6, 10000]]) {
+        const state = engine.createState({ balance: 100, bet: 100, freeSpins: 1 });
+        const context = engine.startRound(state);
+        const grid = gridFromCells(Array.from({ length: 30 }, (_, i) =>
+            i < count ? scatter() : regular(engine.SYMBOLS[i % engine.SYMBOLS.length].id)));
+        const result = engine.resolveCascades(grid, 100, Math.random, { mode: context.mode });
+        const summary = engine.settleRound(state, result, context);
+        assert.equal(result.awardedFreeSpins, count >= 3 ? 5 : 0);
+        assert.equal(state.freeSpins, result.awardedFreeSpins);
+        assert.equal(summary.freeSessionEnded, count < 3);
+        assert.equal(state.balance, 100 + payout);
+    }
+});
+
+test("Bonus Buy 100x bahis bedeliyle 10 Free Spins paketini güvenli biçimde açıyor", () => {
+    const state = engine.createState({ balance: 15000, bet: 100 });
+    assert.equal(engine.BONUS_BUY_COST_MULTIPLIER, 100);
+    assert.equal(engine.bonusBuyCost(100), 10000);
     assert.equal(engine.canBuyBonus(state), true);
 
     const purchase = engine.buyBonus(state);
-    assert.deepEqual(purchase, { cost: 5000, freeSpins: 10, balance: 5000 });
+    assert.deepEqual(purchase, { cost: 10000, freeSpins: 10, balance: 5000 });
     assert.equal(state.balance, 5000);
     assert.equal(state.freeSpins, 10);
     assert.equal(state.freeMultiplier, 0);
@@ -185,10 +199,10 @@ test("Bonus Buy 50x bahis bedeliyle 10 Free Spins paketini güvenli biçimde aç
     assert.equal(freeContext.mode, "free");
     assert.equal(state.balance, 5000, "satın alınan Free Spin ayrıca bahis düşmemeli");
 
-    const insufficient = engine.createState({ balance: 4999, bet: 100 });
+    const insufficient = engine.createState({ balance: 9999, bet: 100 });
     assert.equal(engine.canBuyBonus(insufficient), false);
     assert.equal(engine.buyBonus(insufficient), null);
-    assert.equal(insufficient.balance, 4999);
+    assert.equal(insufficient.balance, 9999);
 });
 
 test("bahis seçenekleri, yetersiz bakiye ve reset güvenli çalışıyor", () => {
@@ -273,7 +287,7 @@ test("uzun vadeli kazanma ve bonus sıklığı hedeflenen dengeli aralıkta kal�
     const freeSpinTriggerRate = freeSpinTriggers / spinCount;
     assert.ok(hitRate >= 0.44 && hitRate <= 0.52, `Kazanma sıklığı: ${hitRate}`);
     assert.ok(cascadeContinuationRate < 0.26, `Devam cascade sıklığı: ${cascadeContinuationRate}`);
-    assert.ok(multiplierLandingRate >= 0.42 && multiplierLandingRate <= 0.52, `Çarpan sıklığı: ${multiplierLandingRate}`);
+    assert.ok(multiplierLandingRate === 0, `Çarpan sıklığı: ${multiplierLandingRate}`);
     assert.ok(freeSpinTriggerRate >= 0.006 && freeSpinTriggerRate <= 0.012, `Free Spins sıklığı: ${freeSpinTriggerRate}`);
 });
 

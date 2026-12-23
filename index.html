@@ -1074,7 +1074,7 @@
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v8a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M20 12h-4a2 2 0 0 0 0 4h4M16 14h.01"/></svg>
                                             <span>Bakiye</span>
                                         </div>
-                                        <div class="roulette-wallet-amount"><strong id="roulette-balance">10.000</strong><span>kredi</span></div>
+                                        <div class="roulette-wallet-amount"><strong id="roulette-balance" title="Ortak cüzdan · Rulet, Blackjack ve Slot">10.000</strong><span>kredi</span></div>
                                     </div>
                                     <div id="roulette-chips" class="roulette-chips" role="group" aria-label="Bahis çipi seç"></div>
                                 </div>
@@ -1158,7 +1158,7 @@
                         <div class="blackjack-bankroll" aria-label="Sanal kredi bilgisi">
                             <div class="blackjack-bankroll-item">
                                 <span>BAKİYE</span>
-                                <strong id="blackjack-balance">10.000</strong>
+                                <strong id="blackjack-balance" title="ORTAK BAKİYE · Blackjack, Rulet ve Slot">10.000</strong>
                             </div>
                             <div class="blackjack-bankroll-divider" aria-hidden="true"></div>
                             <div class="blackjack-bankroll-item">
@@ -1333,7 +1333,7 @@
                     <div class="slot-game-hud" aria-label="Oyun bilgileri">
                         <div class="slot-game-stat">
                             <span>Bakiye</span>
-                            <strong id="slot-game-balance">10.000</strong>
+                            <strong id="slot-game-balance" title="Ortak bakiye · Slot, Blackjack ve Rulet">10.000</strong>
                             <small>Sanal kredi</small>
                         </div>
                         <div class="slot-game-stat is-win">
@@ -1349,7 +1349,7 @@
                         <div id="slot-game-free-stat" class="slot-game-stat is-free">
                             <span>Bedava tur</span>
                             <strong id="slot-game-free-spins">0</strong>
-                            <small id="slot-game-free-multiplier">Toplam çarpan x1</small>
+                            <small id="slot-game-free-multiplier">Tur çarpanı ×1</small>
                         </div>
                     </div>
 
@@ -1416,7 +1416,7 @@
                                     <button id="slot-game-buy-bonus" class="slot-game-bonus-button" type="button">
                                         <span class="slot-game-bonus-symbol" aria-hidden="true"><i></i></span>
                                         <strong>Bonus al</strong>
-                                        <small><span id="slot-game-buy-cost">5.000</span> kredi</small>
+                                        <small><span id="slot-game-buy-cost">10.000</span> kredi</small>
                                     </button>
                                 </div>
                             </div>
@@ -1437,7 +1437,8 @@
                                 <form method="dialog"><button aria-label="Kapat">×</button></form>
                                 <h3 id="sugar-how">Nasıl oynanır?</h3>
                                 <p>Bu oyun yalnızca sanal kredi kullanır. Aynı sembolden ekranın herhangi bir yerinde 8 veya daha fazla bulursan kazanırsın. Bu semboller patlar, yerlerine yenileri düşer. Her yeni eşleşme kazancına eklenir.</p>
-                                <p>4 lolipop 10 ücretsiz dönüş başlatır. Bonus paketini bahsinin 50 katı sanal krediyle de açabilirsin.</p>
+                                <p>Normal dönüşte en az 4 lolipop 10 ücretsiz dönüş başlatır. Bonus sırasında aynı dönüşte 3 veya daha fazla lolipop gelirse 5 ek dönüş kazanırsın.</p>
+                                <p>4, 5 veya 6+ lolipop sırasıyla bahsin 3, 5 veya 100 katını öder. Bonus paketi 100 kat sanal krediye açılır.</p>
                                 <section class="slot-game-info-card" aria-labelledby="slot-game-multipliers-title">
                                 <div class="slot-game-card-heading">
                                     <div>
@@ -1447,7 +1448,7 @@
                                     <span>Toplanır</span>
                                 </div>
                                 <div id="slot-game-multiplier-legend" class="slot-game-multiplier-legend" aria-label="Olası çarpan değerleri"></div>
-                                <p>Ücretsiz dönüşler sırasında yakalanan her küre toplam çarpana eklenir ve sonraki dönüşlere taşınır.</p>
+                                <p>Küreler yalnızca ücretsiz dönüşlerde çıkar. Aynı dönüşteki küreler toplanır ve o dönüşün toplam kazancını çarpar. Sonraki dönüşte çarpan sıfırlanır.</p>
                             </section>
 
                             <section class="slot-game-info-card" aria-labelledby="slot-game-paytable-title">
@@ -1458,6 +1459,7 @@
                                     </div>
                                     <span>Bahis x</span>
                                 </div>
+                                <p>8–9 / 10–11 / 12+ eş sembol için bahis katları</p>
                                 <div id="slot-game-paytable" class="slot-game-paytable"></div>
                             </section>
 
@@ -1471,12 +1473,12 @@
                             <div class="slot-game-buy-gates" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                             <span class="slot-game-card-kicker">Bonus paketi</span>
                             <h3 id="slot-game-buy-title">10 ücretsiz dönüş</h3>
-                            <p>4 lolipop bu modu açar. Dilersen 50 kat bahis bedeliyle doğrudan başlayabilirsin.</p>
+                            <p>En az 4 lolipop bu modu açar. Bahsinin 100 katı sanal krediyle doğrudan başlayabilirsin.</p>
                             <div class="slot-game-buy-summary">
                                 <div><span>Paket</span><strong>10 Ücretsiz Dönüş</strong></div>
-                                <div><span>Toplam bedel</span><strong><span id="slot-game-buy-confirm-cost">5.000</span> kredi</strong></div>
+                                <div><span>Toplam bedel</span><strong><span id="slot-game-buy-confirm-cost">10.000</span> kredi</strong></div>
                             </div>
-                            <p class="slot-game-buy-note">Ücretsiz dönüşler boyunca güç küreleri toplam çarpana eklenmeye devam eder.</p>
+                            <p class="slot-game-buy-note">Bonus sırasında 3 veya daha fazla lolipop 5 ek dönüş verir.</p>
                             <div class="slot-game-buy-actions">
                                 <button id="slot-game-buy-confirm" type="button">Bonusu al</button>
                                 <button type="button" data-slot-buy-close>Vazgeç</button>
@@ -6165,8 +6167,8 @@ Disallow:</code></pre>
     <script src="tools/spotify-stats/listenbrainz.js?v=1"></script>
     <script src="tools/spotify-stats/archive.js?v=1"></script>
     <script src="tools/spotify-stats/app.js?v=4"></script>
-    <script src="tools/slot-game/engine.js?v=7"></script>
-    <script src="tools/slot-game/app.js?v=19"></script>
+    <script src="tools/slot-game/engine.js?v=8"></script>
+    <script src="tools/slot-game/app.js?v=20"></script>
     <script src="tools/2048/script.js?v=2"></script>
     <script src="tools/wordle/script.js?v=10"></script>
     <script src="tools/wordle-finder/script.js?v=2"></script>
