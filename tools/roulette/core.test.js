@@ -86,7 +86,7 @@ test("crypto rejection sampling discards the biased tail and handles the complet
     assert.throws(() => core.secureRandomInt(37, {}), /Güvenli/);
 });
 
-test("bet changes, undo, clear and doubling reserve against one bankroll atomically", () => {
+test("bet changes, undo, clear and all-in reserve against one bankroll atomically", () => {
     const start = core.createState({ balance: 100 });
     const first = core.addBet(start, "red", 20);
     const second = core.addBet(first, "straight:0", 10);
@@ -97,8 +97,8 @@ test("bet changes, undo, clear and doubling reserve against one bankroll atomica
     assert.deepEqual(core.undoBet(third).bets, second.bets);
     assert.deepEqual(core.undoBet(core.undoBet(third)).bets, first.bets);
     assert.equal(core.undoBet(start), null);
-    assert.deepEqual(core.doubleBets(third).bets, { red: 50, "straight:0": 20 });
-    assert.equal(core.doubleBets(core.doubleBets(third)), null);
+    assert.deepEqual(core.allIn(third).bets, { red: 71, "straight:0": 29 });
+    assert.equal(core.allIn(core.allIn(third)), null);
     assert.equal(core.setBet(third, "black", 100), null);
     assert.deepEqual(third.bets, { red: 25, "straight:0": 10 });
     assert.deepEqual(core.clearBets(third).bets, {});
@@ -151,7 +151,7 @@ test("a spin generates once, debits exactly once, locks bets and settles inclusi
     assert.equal(core.undoBet(pending), null);
     assert.equal(core.clearBets(pending), null);
     assert.equal(core.repeatBets(pending), null);
-    assert.equal(core.doubleBets(pending), null);
+    assert.equal(core.allIn(pending), null);
 
     const settled = core.settleSpin(roundTrip(pending));
     assert.deepEqual(settled.result, { id: 1, number: 7, color: "red", bets: { "straight:7": 10, red: 20, "column:1": 5 }, stake: 35, payout: 415, net: 380, balance: 1380, winningBets: [{ id: "straight:7", amount: 10, payout: 360 }, { id: "red", amount: 20, payout: 40 }, { id: "column:1", amount: 5, payout: 15 }] });
@@ -246,4 +246,20 @@ test("empty virtual bankroll can be replenished while a spin or funded account i
     const lost = core.settleSpin(pending).state;
     assert.equal(lost.balance, 0);
     assert.equal(core.replenishBalance(roundTrip(lost)).balance, core.STARTING_BALANCE);
+});
+
+test("all-in keeps the layout, uses every credit and can be undone in one step", () => {
+    const empty = core.createState({ balance: 101 });
+    assert.equal(core.allIn(empty), null);
+    const single = core.addBet(empty, "red", 30);
+    assert.deepEqual(core.allIn(single).bets, { red: 101 });
+    const mixed = core.addBet(core.addBet(single, "black", 30), "straight:0", 30);
+    const full = core.allIn(mixed);
+    assert.deepEqual(full.bets, { red: 34, black: 34, "straight:0": 33 });
+    assert.equal(full.balance, 101);
+    assert.deepEqual(core.undoBet(full), mixed);
+    roundTrip(full);
+    const pending = core.beginSpin(full, cryptoSequence(0));
+    assert.equal(pending.balance, 0);
+    assert.equal(pending.pending.stake, 101);
 });

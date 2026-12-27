@@ -230,7 +230,8 @@
         get("clear").disabled = spinning || !core.totalBet(state);
         get("repeat").disabled = spinning || !Object.keys(state.lastBets).length
             || repeatedLayout || Object.values(state.lastBets).reduce((sum, amount) => sum + amount, 0) > state.balance;
-        get("double").disabled = spinning || !core.totalBet(state) || core.totalBet(state) * 2 > state.balance;
+        const stake = core.totalBet(state);
+        get("all-in").disabled = spinning || !stake || stake >= state.balance;
         get("refill").hidden = spinning || !wallet.canRefill();
         get("sound").disabled = walletBusy;
         get("volume").disabled = walletBusy;
@@ -628,7 +629,9 @@
     get("undo").addEventListener("click", () => changeBet(core.undoBet, "Son bahis değişikliği geri alındı."));
     get("clear").addEventListener("click", () => changeBet(core.clearBets, "Bahisler temizlendi."));
     get("repeat").addEventListener("click", () => changeBet(core.repeatBets, "Önceki turun bahisleri yerleştirildi."));
-    get("double").addEventListener("click", () => changeBet(core.doubleBets, "Bahisler ikiye katlandı."));
+    get("all-in").addEventListener("click", () => {
+        if (changeBet(core.allIn, "Tüm bakiye masada. Çarkı çevir veya geri al.")) playSound("chip");
+    });
     get("refill").addEventListener("click", async () => {
         if (walletBusy) return;
         walletBusy = true;

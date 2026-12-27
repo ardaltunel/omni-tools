@@ -170,10 +170,23 @@
         return state && sumBets(state.lastBets) ? changeBets(state, { ...state.lastBets }) : null;
     }
 
-    function doubleBets(state) {
-        if (!state) return null;
-        const doubled = Object.fromEntries(Object.entries(state.bets).map(([id, amount]) => [id, amount * 2]));
-        return readBets(doubled) && sumBets(doubled) ? changeBets(state, doubled) : null;
+    function allIn(state) {
+        const stake = totalBet(state);
+        if (!stake || state.phase !== "betting" || stake >= state.balance) return null;
+
+        // Distribute whole credits by largest remainder, breaking ties in placement order.
+        const total = BigInt(stake);
+        const bets = {};
+        const fractions = [];
+        for (const [id, amount] of Object.entries(state.bets)) {
+            const share = BigInt(amount) * BigInt(state.balance);
+            bets[id] = Number(share / total);
+            fractions.push({ id, remainder: Number(share % total) });
+        }
+        fractions.sort((a, b) => b.remainder - a.remainder);
+        const extra = state.balance - sumBets(bets);
+        for (let i = 0; i < extra; i++) bets[fractions[i].id]++;
+        return changeBets(state, bets);
     }
 
     function beginSpin(state, cryptoSource = globalThis.crypto) {
@@ -283,7 +296,7 @@
     return Object.freeze({
         STARTING_BALANCE, HISTORY_LIMIT, UNDO_LIMIT, WHEEL_ORDER, POCKETS, BET_DEFINITIONS,
         getColor, getBet, calculatePayout, secureRandomInt, createState, totalBet,
-        setBet, addBet, undoBet, clearBets, repeatBets, doubleBets,
+        setBet, addBet, undoBet, clearBets, repeatBets, allIn,
         beginSpin, settleSpin, replenishBalance, serializeState, restoreState,
     });
 });
