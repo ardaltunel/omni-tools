@@ -138,7 +138,7 @@
             days.push(row);
         }
         el('name').textContent = place.name;
-        el('meta').textContent = [date(d.time[0], {day:'numeric',month:'long'}), clock(c.time), place.device ? 'Cihaz konumu' : 'Seçilen yer'].filter(Boolean).join(' · ');
+        el('meta').textContent = [date(d.time[0], {day:'numeric',month:'long'}), clock(c.time), place.coarse ? 'Yaklaşık konum' : place.device ? 'Cihaz konumu' : 'Seçilen yer'].filter(Boolean).join(' · ');
         el('report').querySelector('.wx-hero').dataset.night = String(c.is_day === 0);
         el('now').replaceChildren(node('span', icon, 'wx-icon'), node('strong', number(c.temperature_2m, '°C')), node('span', label));
         el('stats').replaceChildren(stat('Hissedilen', number(c.apparent_temperature)), stat('Nem', percent(c.relative_humidity_2m)),
@@ -197,8 +197,13 @@
             clearTimeout(timer);
         }
     }
-    async function forecast(place) {
-        const id = begin('Tahminler alınıyor…');
+    async function forecast(place, locationId) {
+        // An initial network fix must not cancel the watch for a more accurate fix.
+        const id = locationId ?? begin('Tahminler alınıyor…');
+        if (locationId !== undefined) {
+            request?.abort();
+            status('Tahminler alınıyor…');
+        }
         const same = place === currentPlace || (place.device && currentPlace?.device &&
             place.latitude === currentPlace.latitude && place.longitude === currentPlace.longitude);
         if (!same) el('report').hidden = true;
@@ -210,12 +215,12 @@
                 current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m',
                 daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset'
             });
-            if (id !== generation) return;
+            if (id !== generation || currentPlace !== place) return;
             const count = render(place, data);
             updated = Date.now();
             status([place.warning, count < 10 ? 'Tahminler şu an yalnızca ' + count + ' gün için mevcut.' : ''].filter(Boolean).join(' '));
         } catch {
-            if (id !== generation) return;
+            if (id !== generation || currentPlace !== place) return;
             updated = Date.now();
             status(el('report').hidden ? 'Tahmin alınamadı. Bağlantını kontrol edip tekrar dene.' : 'Yenilenemedi. Önceki tahmin gösteriliyor.', true);
             const retry = node('button','Tekrar dene');
@@ -236,14 +241,15 @@
     function turkishName(value) {
         return value?.replace(/\s+(?:İli|ili|İlçesi|ilçesi|Province|District)$/u, '').trim();
     }
-    function deviceLabel(data) {
+    function deviceLabel(data, coarse) {
         if (data.countryCode !== 'TR') {
-            return placeLabel(data.city || data.locality || data.principalSubdivision, data.countryName);
+            return placeLabel(data.city || (!coarse && data.locality) || data.principalSubdivision, data.countryName);
         }
         const areas = data.localityInfo?.administrative || [];
         const at = level => turkishName(areas.find(area => Number(area.adminLevel) === level)?.name);
         const province = at(4) || turkishName(data.principalSubdivision);
         // A neighbourhood or city centre is not necessarily the district.
+        if (coarse) return province;
         return placeLabel(province, at(6)) || turkishName(data.city);
     }
     // Only fresh, permission-granted device fixes are sent for reverse lookup.
@@ -257,7 +263,7 @@
             });
             const response = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?' + params,
                 { signal: controller.signal, referrerPolicy: 'no-referrer' });
-            if (response.ok) place.name = deviceLabel(await response.json()) || place.name;
+            if (response.ok) place.name = deviceLabel(await response.json(), place.coarse) || place.name;
         } catch {
             // Keep the generic device label when the name service is unavailable.
         } finally {
@@ -266,12 +272,8 @@
         }
     }
     function locate() {
-        const id = begin('Hassas konum bekleniyor…');
+        const id = begin('Konum alınıyor…');
         const geo = navigator.geolocation;
-        if (currentPlace?.device) {
-            el('report').hidden = true;
-            currentPlace = null;
-        }
         const unavailable = message => {
             if (id !== generation) return;
             status(message + ' İlçeni arayıp seçebilirsin.' +
@@ -292,18 +294,24 @@
         function finish(error) {
             if (finished || id !== generation) return;
             stop();
-            if (error?.code === 1) return unavailable('Konum izni verilmedi.');
-            if (!best || best.accuracy > 500) {
-                return unavailable(best ? 'Konum ilçe için yeterince hassas değil. Hassas konumu açıp tekrar dene.' : 'Cihaz konumu alınamadı.');
-            }
+            if (error?.code === 1 && !best) return unavailable('Konum izni verilmedi.');
+            if (!best) return unavailable('Cihaz konumu alınamadı.');
+            if (!shown || best.accuracy <= 100 || best.accuracy < shown.accuracy / 2) showFix(best);
+        }
+        let shown;
+        function showFix(fix) {
+            shown = fix;
+            const coarse = fix.accuracy > 500;
             const place = {
-                name:'Konumum', device:true,
-                latitude:+best.latitude.toFixed(4), longitude:+best.longitude.toFixed(4),
-                warning:best.accuracy > 100 ? 'Konum yaklaşık. İlçe yanlışsa aramadan seçebilirsin.' : ''
+                name:coarse ? 'Yaklaşık konum' : 'Konumum', device:true, coarse,
+                latitude:+fix.latitude.toFixed(4), longitude:+fix.longitude.toFixed(4),
+                warning:coarse ? 'Tahmin yaklaşık konumuna ait. İlçene özel tahmin için aramadan ilçeni seç.' :
+                    fix.accuracy > 100 ? 'Konum yaklaşık. İlçe yanlışsa aramadan seçebilirsin.' : ''
             };
             el('query').value = '';
-            remember(null);
-            forecast(place);
+            el('places').replaceChildren();
+            if (!coarse) remember(null);
+            forecast(place, id);
             resolveName(place);
         }
         function sample({ coords, timestamp }) {
@@ -312,8 +320,8 @@
             if (![latitude, longitude, accuracy].every(Number.isFinite) ||
                 Math.abs(latitude) > 90 || Math.abs(longitude) > 180 || accuracy < 0) return;
             if (!best || accuracy < best.accuracy) best = { latitude, longitude, accuracy };
-            if (best.accuracy <= 100) return finish();
-            status('Daha hassas bir konum bekleniyor…');
+            if (best.accuracy <= 100 || !geo.watchPosition) return finish();
+            if (!shown || (shown.accuracy > 500 && best.accuracy <= 500)) showFix(best);
             if (!timer) timer = setTimeout(finish, 6500);
         }
         deadline = setTimeout(finish, 16000);
