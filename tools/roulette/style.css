@@ -130,11 +130,16 @@
 @keyframes rouletteFade{from{opacity:0}}
 .roulette-app[data-reveal] .roulette-status{bottom:43%;font-size:clamp(13px,1.7cqw,25px);color:#ffe6b3;white-space:normal}
 .roulette-history-section{position:absolute;top:5.5%;left:max(210px,22%);width:min(40%,calc(100% - 535px));translate:0 -50%;z-index:18;pointer-events:none}
-.roulette-history-row{display:flex;gap:7px;align-items:center;pointer-events:auto}
-.roulette-history{display:flex;gap:5px;overflow:auto;list-style:none;padding:0;margin:0;scrollbar-width:none}
+.roulette-history-row{--pocket:clamp(25px,2.9cqw,37px);--spacing:5px;--lead:7px;display:flex;gap:var(--lead);align-items:center;pointer-events:auto}
+.roulette-history{
+    /* Reserve the latest result, then fit only whole pockets in the scroll area. */
+    --step:calc(var(--pocket) + var(--spacing));
+    max-width:calc(round(down, 100% - var(--lead) - var(--pocket) + var(--spacing), var(--step)) - var(--spacing));
+    display:flex;gap:var(--spacing);overflow:auto;scroll-snap-type:x mandatory;list-style:none;padding:0;margin:0;scrollbar-width:none}
+.roulette-history>li{flex:none;scroll-snap-align:start}
 .roulette-history-row [data-color=red]{--history-pocket:#b22920}
 .roulette-history-row [data-color=green]{--history-pocket:#087344}
-.roulette-history-number{display:grid;place-items:center;width:clamp(25px,2.9cqw,37px);aspect-ratio:1;border-radius:50%;background:var(--history-pocket,#181310);border:1px solid #ffdc995c;font-size:13px}
+.roulette-history-number{display:grid;place-items:center;width:var(--pocket);aspect-ratio:1;border-radius:50%;background:var(--history-pocket,#181310);border:1px solid #ffdc995c;font-size:13px}
 .roulette-history-newest span.roulette-history-number{border:2px solid #ffdb83;color:white}
 .roulette-wagers-section{position:absolute;right:2%;top:10.5%;width:min(395px,96%);z-index:24;padding:16px;background:#101f19f7;border:1px solid #cfa769;border-radius:14px;box-shadow:0 8px 20px #0007}
 .roulette-wagers-section h3{margin:0 0 10px;color:#ffe4ad}
@@ -231,7 +236,8 @@
     .roulette-app[data-phase=spinning] .roulette-history-section{display:none}
     .roulette-header h2{font-size:21px}
     .roulette-history-section{top:10.6%;left:3%;width:59%}
-    .roulette-history-number{width:23px;font-size:11px}
+    .roulette-history-row{--pocket:23px}
+    .roulette-history-number{font-size:11px}
     .roulette-wallet{left:23%;top:4%;max-width:21%;overflow-wrap:anywhere}
     .roulette-wallet-label svg{display:none}
     #roulette-ticket{padding:4px 7px;gap:1px;flex-direction:column;font-size:10px}
