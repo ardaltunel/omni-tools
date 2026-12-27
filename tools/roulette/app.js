@@ -34,6 +34,8 @@
     let walletBalance = initialWallet.balance;
     let walletRevision = initialWallet.revision;
     let walletBusy = false;
+    let placingChip = false;
+    const queuedChips = [];
     let walletOperation = Promise.resolve();
     let state = alignBalance(core.restoreState(saved.game) || core.createState(), walletBalance);
     let selectedChip = denominations.includes(saved.chip) ? saved.chip : 25;
@@ -250,9 +252,11 @@
             const bet = core.getBet(id);
             const amount = activeBets[id] || 0;
             const marker = button.querySelector(".roulette-stake-marker");
-            button.disabled = spinning;
+            button.disabled = spinning && !placingChip;
             marker.hidden = !amount;
-            const layers = amount ? core.chipLayers(state, id) : [];
+            const { layers, count } = core.chipStack(state, id);
+            const previousCount = Number(marker.dataset.count || 0);
+            marker.dataset.count = String(count);
             marker.textContent = amount ? chipLabel(layers[0]) : "";
             if (amount && marker.style?.setProperty) {
                 const denomination = value => denominations.findLast(unit => unit <= value) || 1;
@@ -265,10 +269,19 @@
                     layer.style.setProperty("--layer", index + 1);
                     marker.append(layer);
                 });
+                if (count > 5) {
+                    const badge = document.createElement("b");
+                    badge.textContent = "×" + count;
+                    marker.append(badge);
+                }
+                if (previousCount && count > previousCount && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+                    marker.animate?.([{ transform: "translateY(-35%)" }, { transform: "translateY(4%)", offset: 0.72 },
+                        { transform: "none" }], { duration: 170, easing: "ease-out" });
+                }
             }
             button.classList.toggle("has-bet", amount > 0);
             button.classList.toggle("is-winner", Boolean(state.phase === "betting" && latest && id === `straight:${latest.number}`));
-            const description = `${button.dataset.label}, ${bet.payoutMultiplier - 1}:1${amount ? `, bahis ${format.format(amount)} kredi` : ""}`;
+            const description = `${button.dataset.label}, ${bet.payoutMultiplier - 1}:1${amount ? `, bahis ${format.format(amount)} kredi, ${count} çip` : ""}`;
             button.setAttribute("aria-label", description);
             button.title = description;
         });
@@ -340,21 +353,35 @@
         });
     }
 
-    function changeBet(update, message) {
+    function changeBet(update, message, chip = false) {
         if (walletBusy || syncSavedGame()) return false;
         const next = update(state);
         if (!next) {
             status.textContent = "Bu bahis için yeterli sanal kredi yok.";
             return false;
         }
-        save(next).then((accepted) => { if (accepted) status.textContent = message; });
+        placingChip = chip;
+        save(next).then((accepted) => {
+            if (accepted) status.textContent = message;
+            if (!chip) return;
+            placingChip = false;
+            if (!accepted || document.hidden || !panel.classList.contains("active")) queuedChips.length = 0;
+            while (queuedChips.length && !placingChip) {
+                const queued = queuedChips.shift();
+                addBet(queued.id, queued.amount);
+            }
+        });
         return true;
     }
 
     function addBet(id, amount = selectedChip) {
         if (state.phase !== "betting" || !core.getBet(id)) return false;
         const bet = core.getBet(id);
-        if (!changeBet((game) => core.addBet(game, id, amount), `${bet.label} bahsine ${format.format(amount)} kredi eklendi.`)) return false;
+        if (placingChip && walletBusy) {
+            queuedChips.push({ id, amount });
+            return true;
+        }
+        if (!changeBet((game) => core.addBet(game, id, amount), `${bet.label} bahsine ${format.format(amount)} kredi eklendi.`, true)) return false;
         playSound("chip");
         return true;
     }

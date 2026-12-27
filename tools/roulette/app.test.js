@@ -77,6 +77,7 @@ function createRenderHarness() {
     vm.runInContext(`
         let state = core.createState();
         let walletBusy = false;
+        let placingChip = false;
         let walletBalance = state.balance;
         let selectedChip = 25;
         let muted = true;
@@ -680,4 +681,24 @@ test("two 5K chips show a 5K face while the total stays 10K through spin and rep
     assert.deepEqual(core.chipLayers(core.undoBet(both), "black"), [5000]);
     const mixed = core.addBet(first, "black", 25);
     assert.deepEqual(core.chipLayers(mixed, "black"), [25, 5000]);
+});
+
+test("tall mixed piles retain their count and top faces past undo limit and repeat", () => {
+    let game = core.createState();
+    for (let i = 1; i <= 130; i++) {
+        game = core.addBet(game, "black", i % 2 ? 25 : 5);
+        game = core.restoreState(core.serializeState(game));
+        const { count, layers } = core.chipStack(game, "black");
+        assert.equal(count, i);
+        assert.equal(layers[0], i % 2 ? 25 : 5);
+        assert.equal(layers.length, Math.min(i, 12));
+    }
+    assert.equal(core.chipStack(core.undoBet(game), "black").count, 129);
+    const pending = core.beginSpin(game, draw(2));
+    const repeated = core.repeatBets(core.settleSpin(pending).state);
+    const restored = core.restoreState(core.serializeState(repeated));
+    assert.deepEqual(core.chipStack(restored, "black"), core.chipStack(game, "black"));
+    const next = core.addBet(restored, "black", 100);
+    assert.equal(core.chipStack(next, "black").count, 131);
+    assert.equal(core.chipStack(core.addBet(core.clearBets(next), "black", 5), "black").count, 1);
 });

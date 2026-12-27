@@ -142,16 +142,19 @@
 .roulette-result-pin{
     --pin:clamp(13px,min(1.72cqw,3.3dvh),40px);
     display:none;position:absolute;pointer-events:none;left:50%;top:50%;z-index:7;
-    width:var(--pin);height:calc(var(--pin)*2.1);translate:-50% -50%;transform-origin:50% 90%;
-    border-radius:50% 50% 42% 42% / 28% 28% 14% 14%;
-    background:linear-gradient(transparent 78%,#411b0466 80%,#ffea99 84%,#743309 90%,#371300),
-        linear-gradient(90deg,#57300f,#ac5f13 12%,#ffe187 25%,#fff6b5 32%,#cb811e 49%,#723306 78%,#d79a42 94%,#502409);
-    box-shadow:inset 0 0 0 1px #4a210796,2px 4px 3px #190b0599;
+    width:var(--pin);translate:-50% -50%;transform-origin:50% 90%;
+    height:calc(var(--pin)*2.55);
+    filter:drop-shadow(1px 2px 1px #27100099) drop-shadow(2px 4px 3px #17090366);
+    background:
+        linear-gradient(transparent 37%,#552409 38%,#fff3b2 40%,transparent 43% 81%,#552409aa 85%,#321204 87%,#e7a943 90%,#fff1ab 92%,transparent 95%,#4e2006),
+        linear-gradient(90deg,#562509,#af6217 12%,#ffcd59 23%,#fff8c5 31%,#eab040 43%,#a76016 61%,#6b310b 78%,#efae40 91%,#592407) center bottom/100% 63% no-repeat;
+    border-radius:0 0 48% 48% / 0 0 8% 8%;
 }
 .roulette-result-pin:before{
-    content:"";position:absolute;inset:-3% -2% 59%;border-radius:50%;
-    background:radial-gradient(ellipse at 34% 21%,#fffce7 3%,#ffe892 15%,#dc9429 39%,#8c4609 58%,#542408 72%,#d79130 84%);
-    box-shadow:0 1px 0 #ffe595,0 3px 1px #4f2307
+    content:"";position:absolute;inset:0 7% 62%;border-radius:50% 50% 8% 8% / 91% 91% 6% 6%;
+    background:radial-gradient(ellipse at 32% 30%,#fff7da 0%,#ffcc99 10%,transparent 31%),
+        linear-gradient(90deg,#65200e,#e67839 18%,#ffc082 32%,#da622c 50%,#70210c 78%,#ec8c4f 96%);
+    box-shadow:inset 0 -1px 1px #421304,0 1px #ffdf94
 }
 .roulette-result-pin:after{
     content:"";position:absolute;inset:42% 9% 20%;border-radius:20%;
@@ -295,13 +298,18 @@
 }
 .roulette-stake-marker{
     --diameter:clamp(22px,min(3.1cqw,5.4dvh),60px);
-    --rise:clamp(3px,.46cqw,9px);
-    position:absolute;z-index:3;left:50%;top:50%;translate:-50% calc(-50% - var(--stack)*var(--rise));
+    --rise:min(calc(var(--diameter)*.136),calc(var(--diameter)*.58 / max(1,var(--stack))));
+    position:absolute;z-index:3;left:50%;top:50%;translate:-50% calc(-50% - var(--stack)*var(--rise)*.64 - 1px);
     width:var(--diameter);aspect-ratio:1;pointer-events:none;display:grid;place-items:center;
     color:#fff8dc;font:900 max(8px,calc(var(--diameter)*var(--label-size)))/1 system-ui;text-shadow:0 1px 2px black;
     filter:drop-shadow(2px 4px 2px #110704a6);animation:rouletteDrop .21s ease-out
 }
-.roulette-stake-marker>i{position:absolute;inset:-1px;translate:0 calc(var(--layer)*var(--rise));rotate:calc(var(--layer)*13deg);z-index:calc(-1 - var(--layer))}
+.roulette-stake-marker>i{position:absolute;inset:-1px;translate:0 calc(var(--layer)*var(--rise));z-index:calc(-1 - var(--layer))}
+.roulette-stake-marker>b{
+    position:absolute;top:0;right:0;translate:35% -28%;padding:.18em .36em;border-radius:1em;
+    font:800 clamp(9px,.8cqw,14px)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;
+    color:#fff4cf;background:#271c16;border:1px solid #f3c879;box-shadow:0 1px 3px #16090099
+}
 .roulette-table-bet.has-bet{z-index:4}
 .roulette-table[data-orientation=portrait] .roulette-table-bet.has-bet .roulette-stake-marker{--label-size:.32}
 /* Keep the chip anchored to the bet center and the outside label readable beside it. */
@@ -363,7 +371,8 @@
     .roulette-bet-actions{left:3%;width:62%;bottom:7%}
     .roulette-bet-actions .roulette-button{font-size:12px;min-height:clamp(29px,5dvh,46px)}
     .roulette-spin,.roulette-refill{width:29%;right:3%;bottom:7%}
-    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:2px}
+    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:min(2px,calc(5px / max(1,var(--stack))))}
+    .roulette-stake-marker>b{top:50%;right:auto;left:100%;translate:0 -36%;padding:1px 2px;font-size:8px}
     .roulette-app[data-reveal] .roulette-status{bottom:24.5%;padding:5px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.roulette-app *,.roulette-app *:after{transition:none!important;animation:none!important}}
