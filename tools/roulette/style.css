@@ -40,7 +40,6 @@
 .roulette-app button:disabled { opacity: 0.46; cursor: default; }
 .roulette-app button:focus-visible,.roulette-app input:focus-visible { outline: 2px solid #f5db9f; outline-offset: 3px; }
 .roulette-volume-control { position: relative; z-index: 20; flex: 0 0 auto; }
-#roulette-total { float: right; color: var(--roulette-gold); font: 600 14px system-ui,sans-serif; }
 .roulette-sound[data-muted="true"] .waves, .roulette-sound[data-muted="false"] .mute { display: none; }
 .roulette-sound { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 19px; }
 .roulette-sound[data-muted="true"] { color: #a7b6af; }
@@ -75,15 +74,10 @@
 
 #roulette .roulette-button{background:#180e0a99;border:1px solid #f8ce8680;color:#ffedca}
 #roulette .roulette-button:enabled:hover{background:#865128;border-color:#ffe2ac}
-#roulette #roulette-ticket{
-    position:relative;margin-right:auto;flex-direction:column;align-items:flex-start;
-    gap:1px;padding:5px 34px 5px 14px;border:0;border-left:3px solid #ffdc89;border-radius:2px;
-    background:linear-gradient(95deg,#120d09cf,#160e0870);color:#fff4dc;font-size:13px
+#roulette-total{
+    margin-right:auto;color:#ffdf9e;font:800 clamp(15px,1.45cqw,24px)/1.2 system-ui;
+    font-variant-numeric:tabular-nums;text-shadow:0 2px 3px #140903;overflow-wrap:anywhere;max-width:19%;
 }
-#roulette #roulette-ticket:after{content:"";position:absolute;right:13px;top:40%;width:7px;height:7px;border:solid #ffdd96;border-width:0 2px 2px 0;transform:rotate(45deg)}
-#roulette #roulette-ticket[aria-expanded=true]:after{transform:rotate(225deg);top:47%}
-#roulette #roulette-ticket:is(:hover,[aria-expanded=true]){background:#170e0acc}
-#roulette-total{font:800 clamp(15px,1.3cqw,24px)/1.12 system-ui;color:#ffdb90}
 .roulette-workspace,.roulette-wheel-panel,.roulette-betting-panel,.roulette-bet-section,.roulette-bankroll-tray{display:contents}
 .roulette-wheel-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.125; filter: drop-shadow(0 9px 8px #00100880); border-radius: 18px; outline: none; cursor: grab; touch-action: none; user-select: none; }
 .roulette-wheel-canvas[data-interaction="dragging"] { cursor: grabbing; }
@@ -178,15 +172,6 @@
 .roulette-history-row [data-color=green]{--history-pocket:#087344}
 .roulette-history-number{display:grid;place-items:center;width:var(--pocket);aspect-ratio:1;border-radius:50%;background:var(--history-pocket,#181310);border:1px solid #ffdc995c;font-size:13px}
 .roulette-history-newest span.roulette-history-number{border:2px solid #ffdb83;color:white}
-.roulette-wagers-section{position:absolute;left:2%;top:10.5%;width:min(395px,96%);z-index:24;padding:16px;background:#101f19f7;border:1px solid #cfa769;border-radius:14px;box-shadow:0 8px 20px #0007}
-.roulette-wagers-section h3{margin:0 0 10px;color:#ffe4ad}
-.roulette-wagers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 268px; overflow-y: auto; scrollbar-width: thin; }
-.roulette-wager { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 32px 32px; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border: 1px solid var(--roulette-line); border-radius: 7px; background: #1d2a23; }
-.roulette-wager-label { min-width: 0; color: #e2e8dc; font-size: 12px; overflow-wrap: anywhere; }
-.roulette-wager small { color: var(--roulette-muted); font-size: 10px; }
-.roulette-wager-amount { color: #f3d49f; font-size: 13px; font-variant-numeric: tabular-nums; }
-.roulette-wager button { min-width: 32px; min-height: 34px; padding: 0; border: 1px solid #4b5c4d; border-radius: 6px; background: #28382c; color: #f3e7cf; font-size: 18px; cursor: pointer; touch-action: manipulation; }
-.roulette-wager button:hover:not(:disabled) { border-color: #e4c58d; }
 
 
 
@@ -293,7 +278,6 @@
     .roulette-bet-actions{width:24%}
     .roulette-table-scroll{left:10%;top:max(16%,calc(46% - 28cqw));bottom:max(23%,calc(54% - 28cqw))}
     .roulette-header .roulette-sound{width:36px;height:36px;min-height:36px}
-    #roulette #roulette-ticket{padding:4px 28px 4px 8px;gap:0}
     .roulette-wheel-stage{transform:translate(-50%,-50%) translateX(-53cqw) scale(.18)}
     .roulette-bet-preview{font-size:11px}
 }
@@ -305,8 +289,7 @@
     .roulette-history-number{font-size:11px}
     .roulette-wallet{left:42%;top:4%;max-width:27%;overflow-wrap:anywhere}
     .roulette-wallet-label svg{display:none}
-    #roulette #roulette-ticket{padding:3px 24px 3px 7px;gap:1px;font-size:11px}
-    #roulette-total{font-size:12px}
+    #roulette-total{font-size:14px;max-width:39%}
     .roulette-header .roulette-sound{width:35px;min-height:35px;height:35px}
     .roulette-app:before{height:8%}
     .roulette-app:after{height:24%}
@@ -331,7 +314,6 @@
     .roulette-bet-actions{left:3%;width:62%;bottom:7%}
     .roulette-bet-actions .roulette-button{font-size:12px;min-height:clamp(29px,5dvh,46px)}
     .roulette-spin,.roulette-refill{width:29%;right:3%;bottom:7%}
-    .roulette-wagers-section{top:8%}
     .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:1.25px}
     .roulette-app[data-reveal] .roulette-status{bottom:24.5%;padding:5px;font-size:12px}
 }

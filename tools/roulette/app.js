@@ -21,7 +21,6 @@
     const app = get("app");
     const table = get("table");
     const chips = get("chips");
-    const wagers = get("wagers");
     const status = get("status");
     const wallet = window.OmniGameWallet;
     const denominations = [1, 5, 25, 50, 100, 500, 1000, 5000, 10000];
@@ -272,7 +271,6 @@
             button.setAttribute("aria-label", description);
             button.title = description;
         });
-        renderWagers(activeBets, spinning);
         renderHistory();
         highlightBet(null);
     }
@@ -284,37 +282,6 @@
         get("sound").dataset.muted = String(muted || soundVolume === 0);
         get("volume").value = String(Math.round(soundVolume * 100));
         get("volume-value").textContent = `%${get("volume").value}`;
-    }
-
-    function renderWagers(bets, spinning) {
-        const rows = Object.entries(bets).map(([id, amount]) => {
-            const bet = core.getBet(id);
-            const row = document.createElement("li");
-            const name = document.createElement("span");
-            const value = document.createElement("strong");
-            const odds = document.createElement("small");
-            row.className = "roulette-wager";
-            row.dataset.betId = id;
-            name.className = "roulette-wager-label";
-            name.textContent = bet.label;
-            value.className = "roulette-wager-amount";
-            value.textContent = format.format(amount);
-            odds.textContent = `${bet.payoutMultiplier - 1}:1`;
-            row.append(name, odds, value);
-            for (const [action, symbol] of [["minus", "−"], ["plus", "+"]]) {
-                const button = document.createElement("button");
-                button.type = "button";
-                button.dataset.action = action;
-                button.dataset.betId = id;
-                button.textContent = symbol;
-                button.disabled = spinning || (action === "plus" && core.totalBet(state) + selectedChip > state.balance);
-                button.setAttribute("aria-label", `${bet.label} bahsini ${selectedChip} kredi ${action === "plus" ? "artır" : "azalt"}`);
-                row.append(button);
-            }
-            return row;
-        });
-        wagers.replaceChildren(...rows);
-        get("empty-bets").hidden = rows.length > 0;
     }
 
     function renderHistory() {
@@ -402,7 +369,6 @@
         const number = state.pending.number;
         const token = ++spinToken;
         delete app.dataset.reveal;
-        setLedger(false);
         status.textContent = "Bahisler kapandı. Çark ve top dönüyor…";
         render();
         if (panel.classList.contains("active") && !document.hidden && !motion.matches) audio.startSpin();
@@ -613,16 +579,6 @@
             if (target.tabIndex === 0) target.focus({ preventScroll: true });
         });
     });
-    wagers.addEventListener("click", (event) => {
-        const button = event.target.closest("button[data-action]");
-        if (!button || state.phase !== "betting") return;
-        const id = button.dataset.betId;
-        const previous = state.bets[id] || 0;
-        const amount = button.dataset.action === "plus" ? previous + selectedChip : Math.max(0, previous - selectedChip);
-        changeBet((game) => core.setBet(game, id, amount), `${core.getBet(id).label} bahsi güncellendi.`);
-    });
-    wagers.addEventListener("pointerover", (event) => highlightBet(event.target.closest(".roulette-wager")?.dataset.betId));
-    wagers.addEventListener("pointerleave", () => highlightBet(null));
     get("spin").addEventListener("click", spin);
     get("undo").addEventListener("click", () => changeBet(core.undoBet, "Son bahis değişikliği geri alındı."));
     get("clear").addEventListener("click", () => changeBet(core.clearBets, "Bahisler temizlendi."));
@@ -661,14 +617,6 @@
     get("volume").closest(".roulette-volume-control").addEventListener("pointerleave", (event) => {
         if (event.pointerType === "mouse" && event.currentTarget.contains(document.activeElement)) document.activeElement.blur();
     });
-    function setLedger(open) {
-        get("ledger").hidden = !open;
-        get("ticket").setAttribute("aria-expanded", String(open));
-    }
-    get("ticket").addEventListener("click", () => setLedger(get("ledger").hidden));
-    document.addEventListener("pointerdown", event => {
-        if (!get("ledger").hidden && !event.target.closest("#roulette-ticket,#roulette-ledger")) setLedger(false);
-    });
     function updateFull() {
         const active = document.fullscreenElement === app || app.classList.contains("expanded");
         get("full").title = active ? "Tam ekrandan çık" : "Tam ekran";
@@ -684,8 +632,8 @@
     document.addEventListener("fullscreenchange", updateFull);
     document.addEventListener("keydown", event => {
         if (!panel.classList.contains("active") || event.key !== "Escape") return;
-        if (!get("ledger").hidden) { setLedger(false); get("ticket").focus(); }
-        else { app.classList.remove("expanded"); updateFull(); }
+        app.classList.remove("expanded");
+        updateFull();
     });
     window.addEventListener("blur", cancelDrag);
     window.addEventListener("pagehide", cancelDrag);

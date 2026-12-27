@@ -64,7 +64,6 @@ function createRenderHarness() {
         app: get("app"),
         table: get("table"),
         chips: get("chips"),
-        wagers: get("wagers"),
         denominations: [1, 5, 25, 50, 100, 500, 1000, 5000, 10000],
         colors: { red: "Kırmızı", black: "Siyah", green: "Yeşil" },
         format: new Intl.NumberFormat("tr-TR"),
@@ -73,7 +72,7 @@ function createRenderHarness() {
         wallet: { canRefill: () => false },
         panel: { classList: { contains: () => true } },
     });
-    const functions = ["buildTable", "chipLabel", "buildChips", "render", "renderWagers", "renderHistory", "highlightBet"]
+    const functions = ["buildTable", "chipLabel", "buildChips", "render", "renderHistory", "highlightBet"]
         .map(readAppFunction).join("\n");
     vm.runInContext(`
         let state = core.createState();
@@ -298,7 +297,7 @@ test("winner highlighting stays stable across chip selections, zero results and 
         assert.equal(app.get("table").querySelectorAll(".is-covered").length, 0);
         assert.equal(app.current().balance, 10000);
         assert.equal(core.totalBet(app.current()), 0);
-        assert.equal(app.get("wagers").children.length, 0);
+        assert.equal(app.get("total").textContent, "0 kredi");
         assert.deepEqual(app.get("chips").querySelectorAll(".is-selected").map((button) => Number(button.dataset.rouletteChip)), [chip]);
     }
 
