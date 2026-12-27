@@ -1,0 +1,65 @@
+.wx-wrap{max-width:1120px;margin:auto;--wx-line:#ffffff20;--wx-muted:#b4c4d2;--wx-mint:#85e3d0;color:#f5faff}
+.wx-wrap [hidden]{display:none!important}
+.wx-wrap :is(h2,h3,p){margin:0;overflow-wrap:anywhere}
+.wx-head,#wx-search,#wx-now,.wx-wrap footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.wx-wrap button,#wx-query{border-radius:12px;padding:10px 16px;min-height:44px;color:inherit;background:#ffffff09;border:1px solid var(--wx-line);font:600 14px system-ui;cursor:pointer}
+.wx-wrap button:hover,.wx-wrap summary:hover{background:#ffffff12}
+.wx-wrap :focus-visible{outline:2px solid var(--wx-mint);outline-offset:2px}
+#wx-location{display:flex;gap:8px;align-items:center;color:var(--wx-mint)}
+#wx-search{margin-top:20px}
+#wx-query{flex:1;min-width:0;background:#0e161e;font-size:16px;font-weight:400;cursor:text}
+#wx-search button{background:var(--wx-mint);color:#0a2c2c;padding-inline:26px}
+.wx-wrap :is(#wx-status,.wx-note,footer,#wx-meta){font-size:13px;color:var(--wx-muted);line-height:1.55}
+#wx-status:not(:empty),.wx-note{padding-block:12px}
+#wx-status[data-error=true]{color:#ffbf90}
+#wx-places{display:grid;gap:6px;max-height:270px;overflow:auto}
+#wx-places button{text-align:left}
+.wx-hero{margin-top:16px;border-radius:20px;border:1px solid var(--wx-line);padding:clamp(16px,3vw,32px);background:radial-gradient(ellipse at 90% 0%,#23938b60,transparent 65%),linear-gradient(125deg,#193451,#0a1929)}
+.wx-hero[data-night=true]{background:radial-gradient(ellipse at 85% 0%,#54469266,transparent 65%),linear-gradient(125deg,#162541,#0c1322)}
+.wx-head h3{font-size:clamp(21px,2.5vw,30px)}
+#wx-meta{margin-top:4px}
+#wx-now{justify-content:flex-start;flex-wrap:wrap;margin:20px 0;gap:14px;font-size:18px}
+#wx-now strong{font-size:clamp(42px,6vw,70px);line-height:1;letter-spacing:-.055em}
+#wx-now .wx-icon{font-size:clamp(40px,5vw,64px)}
+.wx-icon{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:23px;text-align:center}
+#wx-stats,.wx-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;border-top:1px solid var(--wx-line);padding-top:16px}
+.wx-stat{display:grid;gap:5px;color:var(--wx-muted);font-size:13px}
+.wx-stat b{color:#fff;font-size:16px;font-variant-numeric:tabular-nums}
+.wx-heading{padding:24px 0 14px}
+#wx-days{border:1px solid var(--wx-line);border-radius:16px;overflow:hidden}
+#wx-days details+details{border-top:1px solid var(--wx-line)}
+#wx-days summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1.2fr 32px 2fr 60px 1.6fr 12px;align-items:center;gap:12px;padding:14px 18px;font-variant-numeric:tabular-nums;font-size:14px}
+#wx-days summary:focus-visible{outline-offset:-3px}
+#wx-days summary::-webkit-details-marker{display:none}
+#wx-days summary:after{content:"⌄";color:var(--wx-mint)}
+#wx-days [open] summary:after{transform:rotate(180deg)}
+#wx-days [open]{background:#16303766}
+#wx-days small{display:block;color:var(--wx-muted);font-size:12px}
+.wx-rain{color:#91d7ff;text-align:right}
+.wx-range{display:flex;align-items:center;gap:8px;justify-content:end}
+.wx-range span{color:var(--wx-muted)}
+.wx-range i{position:relative;height:5px;border-radius:4px;background:#ffffff16;flex:1}
+.wx-range i:before{content:"";position:absolute;inset:0 var(--end) 0 var(--start);min-width:3px;background:linear-gradient(90deg,#77cdf5,#ffd28c);border-radius:4px}
+.wx-detail{margin:0 18px;padding-bottom:16px}
+.wx-wrap footer{flex-wrap:wrap;justify-content:flex-start;gap:6px;padding-top:12px}
+.wx-wrap a{color:var(--wx-mint)}
+.wx-wrap footer a:last-child{margin-left:auto}
+@media(max-width:760px){
+.wx-wrap .wx-head h2{font-size:21px}
+#wx-stats,.wx-detail{grid-template-columns:1fr 1fr}
+#wx-days summary{grid-template-columns:1fr 28px 45px 74px 10px;gap:5px;padding:12px 9px;font-size:13px}
+.wx-range{gap:5px}
+.wx-condition,.wx-range i{display:none}
+.wx-wrap footer a:last-child{margin-left:0}
+#wx-now{gap:9px;font-size:15px}
+#wx-location,#wx-refresh{padding-inline:10px}
+}
+@media(max-width:420px){
+.wx-wrap .wx-head h2{font-size:18px}
+.wx-wrap .wx-head,#wx-search{gap:7px}
+#wx-location{font-size:13px;padding-inline:7px}
+#wx-search button{padding-inline:15px}
+#wx-days summary{grid-template-columns:minmax(0,1fr) 24px 34px 66px 9px;gap:3px;padding-inline:6px;font-size:12px}
+#wx-days summary b{overflow-wrap:anywhere}
+.wx-icon{font-size:19px}
+}

@@ -1,213 +1,189 @@
-const weatherPanel = document.getElementById('weather-app');
-const container = weatherPanel.querySelector('.weather-app');
-const search = weatherPanel.querySelector('.search-box button');
-const currentLocationButton = weatherPanel.querySelector('.location-button');
-const searchInput = weatherPanel.querySelector('.search-box input');
-const weatherBox = weatherPanel.querySelector('.weather-box');
-const weatherDetails = weatherPanel.querySelector('.weather-details');
-const error404 = weatherPanel.querySelector('.not-found');
-const statusMessage = weatherPanel.querySelector('.status-message');
-let weatherInitialized = false;
-
-const APIKey = 'ae478550c05405047fe1265293b32522';
-
-const weatherImages = {
-    Clear: 'tools/weather-app/images/clear.png',
-    Rain: 'tools/weather-app/images/rain.png',
-    Drizzle: 'tools/weather-app/images/rain.png',
-    Thunderstorm: 'tools/weather-app/images/rain.png',
-    Snow: 'tools/weather-app/images/snow.png',
-    Clouds: 'tools/weather-app/images/cloud.svg',
-    Mist: 'tools/weather-app/images/mist.png',
-    Smoke: 'tools/weather-app/images/mist.png',
-    Haze: 'tools/weather-app/images/mist.png',
-    Dust: 'tools/weather-app/images/mist.png',
-    Fog: 'tools/weather-app/images/mist.png',
-    Sand: 'tools/weather-app/images/mist.png',
-    Ash: 'tools/weather-app/images/mist.png',
-    Squall: 'tools/weather-app/images/mist.png',
-    Tornado: 'tools/weather-app/images/mist.png'
-};
-
-const setStatus = (message = '', isError = false) => {
-    statusMessage.textContent = message;
-    statusMessage.classList.toggle('error', isError);
-};
-
-const setLoading = (isLoading) => {
-    container.classList.toggle('is-loading', isLoading);
-    search.disabled = isLoading;
-    currentLocationButton.disabled = isLoading;
-};
-
-const showError = (message) => {
-    weatherBox.classList.remove('fadeIn');
-    weatherDetails.classList.remove('fadeIn');
-    container.classList.remove('has-weather');
-    weatherBox.style.display = 'none';
-    weatherDetails.style.display = 'none';
-    error404.style.display = 'block';
-    error404.classList.add('fadeIn');
-    setStatus(message, true);
-};
-
-const getDisplayLocation = (weather, geoLocation) => {
-    const name = geoLocation && geoLocation.name ? geoLocation.name : weather.name;
-    const country = geoLocation && geoLocation.country ? geoLocation.country : weather.sys.country;
-    const state = geoLocation && geoLocation.state && geoLocation.state !== name ? `, ${geoLocation.state}` : '';
-
-    return `${name}${state}${country ? `, ${country}` : ''}`;
-};
-
-const showWeather = (json, geoLocation) => {
-    if (String(json.cod) !== '200') {
-        showError('Lütfen geçerli bir şehir veya bölge yazın.');
-        return;
+(() => {
+    'use strict';
+    const panel = document.getElementById('weather-app');
+    if (!panel) return;
+    const el = id => document.getElementById('wx-' + id);
+    const node = (tag, text, cls) => {
+        const n = document.createElement(tag);
+        if (text != null) n.textContent = text;
+        if (cls) n.className = cls;
+        return n;
+    };
+    const number = (n, unit = '°') => Number.isFinite(n) ? Math.round(n) + unit : '—';
+    const percent = n => Number.isFinite(n) ? '%' + Math.round(n) : '—';
+    const clock = iso => iso?.slice(11, 16) || '—';
+    const date = (day, options) => new Date(day + 'T12:00:00Z').toLocaleDateString('tr-TR', { ...options, timeZone: 'UTC' });
+    function condition(code, night = false) {
+        if (code === 0) return [night ? '🌙' : '☀️', 'Açık'];
+        if (code === 1 || code === 2) return [night ? '☁️' : '⛅', code === 1 ? 'Az bulutlu' : 'Parçalı bulutlu'];
+        if (code === 3) return ['☁️', 'Kapalı'];
+        if ([45,48].includes(code)) return ['🌫️', 'Sisli'];
+        if ([56,57,66,67].includes(code)) return ['🌧️', 'Donan yağış'];
+        if ([51,53,55].includes(code)) return ['🌦️', 'Çisenti'];
+        if ([61,63,65].includes(code)) return ['🌧️', code === 65 ? 'Kuvvetli yağmur' : 'Yağmurlu'];
+        if ([71,73,75,77,85,86].includes(code)) return ['❄️', 'Kar yağışlı'];
+        if ([80,81,82].includes(code)) return ['🌦️', 'Sağanak yağış'];
+        if ([95,96,99].includes(code)) return ['⛈️', 'Gök gürültülü sağanak'];
+        return ['—', 'Durum verisi yok'];
     }
-
-    error404.style.display = 'none';
-    error404.classList.remove('fadeIn');
-    setStatus();
-
-    const image = weatherPanel.querySelector('.weather-box img');
-    const locationName = weatherPanel.querySelector('.weather-box .location-name');
-    const temperature = weatherPanel.querySelector('.weather-box .temperature');
-    const description = weatherPanel.querySelector('.weather-box .description');
-    const feelsLike = weatherPanel.querySelector('.weather-details .feels-like span');
-    const humidity = weatherPanel.querySelector('.weather-details .humidity span');
-    const wind = weatherPanel.querySelector('.weather-details .wind span');
-    const weatherMain = json.weather[0].main;
-
-    image.src = weatherImages[weatherMain] || 'tools/weather-app/images/cloud.svg';
-    image.alt = json.weather[0].description;
-    locationName.textContent = getDisplayLocation(json, geoLocation);
-    temperature.innerHTML = `${Math.round(json.main.temp)}<span>&deg;C</span>`;
-    description.textContent = json.weather[0].description;
-    feelsLike.textContent = `${Math.round(json.main.feels_like)}\u00B0C`;
-    humidity.textContent = `${json.main.humidity}%`;
-    wind.textContent = `${Math.round(json.wind.speed * 3.6)} km/sa`;
-
-    weatherBox.style.display = 'block';
-    weatherDetails.style.display = 'grid';
-    weatherBox.classList.add('fadeIn');
-    weatherDetails.classList.add('fadeIn');
-    container.classList.add('has-weather');
-};
-
-const fetchWeather = async (url, geoUrl = null) => {
-    setLoading(true);
-    setStatus('Hava durumu alınıyor...');
-
-    try {
-        const [weatherResponse, geoResponse] = await Promise.all([
-            fetch(url),
-            geoUrl ? fetch(geoUrl) : Promise.resolve(null)
-        ]);
-        const json = await weatherResponse.json();
-        const geoJson = geoResponse ? await geoResponse.json() : null;
-        const geoLocation = Array.isArray(geoJson) && geoJson.length ? geoJson[0] : null;
-
-        showWeather(json, geoLocation);
-    } catch (error) {
-        showError('Bağlantı kurulamadı. Birazdan tekrar deneyin.');
-    } finally {
-        setLoading(false);
+    function stat(label, value) {
+        const box = node('div', label, 'wx-stat');
+        box.append(node('b', value));
+        return box;
     }
-};
-
-const searchByCity = () => {
-    const city = searchInput.value.trim();
-
-    if (!city) {
-        setStatus('Bir şehir adı yazabilir veya konum butonunu kullanabilirsiniz.', true);
-        searchInput.focus();
-        return;
-    }
-
-    fetchWeather(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&lang=tr&appid=${APIKey}`);
-};
-
-const searchByCoordinates = (latitude, longitude) => {
-    const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&lang=tr&appid=${APIKey}`;
-    const geoUrl = `https://api.openweathermap.org/geo/1.0/reverse?lat=${latitude}&lon=${longitude}&limit=1&appid=${APIKey}`;
-
-    fetchWeather(weatherUrl, geoUrl);
-};
-
-const searchByIpLocation = async () => {
-    setLoading(true);
-    setStatus('Konum alınıyor...');
-
-    try {
-        const response = await fetch('https://ipwho.is/?fields=success,message,city,region,country_code,latitude,longitude');
-        const location = await response.json();
-
-        if (!location.success || !location.latitude || !location.longitude) {
-            throw new Error(location.message || 'Konum bulunamadı');
+    function render(place, data) {
+        const { current: c, daily: d } = data;
+        if (!Number.isFinite(c?.temperature_2m) || !d?.time?.length || !d.temperature_2m_min || !d.temperature_2m_max) {
+            throw new Error('Eksik hava verisi');
         }
-
-        const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&units=metric&lang=tr&appid=${APIKey}`;
-        const geoLocation = {
-            name: location.city,
-            state: location.region,
-            country: location.country_code
-        };
-        const weatherResponse = await fetch(weatherUrl);
-        const weather = await weatherResponse.json();
-
-        showWeather(weather, geoLocation);
-    } catch (error) {
-        setStatus('Konum alınamadı. Konum adıyla arama yapabilirsiniz.', true);
-    } finally {
-        setLoading(false);
-    }
-};
-
-const searchByBrowserLocation = () => {
-    if (!navigator.geolocation) {
-        searchByIpLocation();
-        return;
-    }
-
-    setLoading(true);
-    setStatus('Konum izni bekleniyor...');
-
-    navigator.geolocation.getCurrentPosition(
-        ({ coords }) => searchByCoordinates(coords.latitude, coords.longitude),
-        () => {
-            setLoading(false);
-            searchByIpLocation();
-        },
-        {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 0
+        const low = d.temperature_2m_min, high = d.temperature_2m_max;
+        const min = Math.min(...low.filter(Number.isFinite)), max = Math.max(...high.filter(Number.isFinite));
+        const [icon, label] = condition(c.weather_code, c.is_day === 0);
+        const days = [];
+        for (let i = 1; i < Math.min(11, d.time.length); i++) {
+            const [symbol, description] = condition(d.weather_code?.[i]);
+            const row = node('details'), title = node('summary');
+            const dayLabel = i === 1 ? 'Yarın' : date(d.time[i], { weekday: 'long' });
+            const name = node('b', dayLabel);
+            name.append(node('small', date(d.time[i], { day: 'numeric', month: 'short' })));
+            const rain = percent(d.precipitation_probability_max?.[i]);
+            const range = node('div', null, 'wx-range');
+            range.append(node('span', number(low[i])));
+            if (Number.isFinite(low[i]) && Number.isFinite(high[i])) {
+                const bar = node('i');
+                bar.style.setProperty('--start', (low[i] - min) * 100 / (max - min || 1) + '%');
+                bar.style.setProperty('--end', (max - high[i]) * 100 / (max - min || 1) + '%');
+                range.append(bar);
+            }
+            range.append(node('b', number(high[i])));
+            title.append(name, node('span', symbol, 'wx-icon'), node('span', description, 'wx-condition'), node('span', rain, 'wx-rain'), range);
+            title.setAttribute('aria-label', [dayLabel, date(d.time[i], { day:'numeric', month:'long' }), description, 'Yağış olasılığı ' + rain, 'En düşük ' + number(low[i]), 'En yüksek ' + number(high[i])].join(', '));
+            const details = node('div', null, 'wx-detail');
+            details.append(stat('Hava', description), stat('Yağış olasılığı', rain), stat('En yüksek rüzgâr', number(d.wind_speed_10m_max?.[i], ' km/sa')),
+                stat('Gün doğumu', clock(d.sunrise?.[i])), stat('Gün batımı', clock(d.sunset?.[i])));
+            row.append(title, details);
+            days.push(row);
         }
-    );
-};
-
-const useCurrentLocation = () => {
-    searchByBrowserLocation();
-};
-
-search.addEventListener('click', searchByCity);
-currentLocationButton.addEventListener('click', useCurrentLocation);
-searchInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-        searchByCity();
+        el('name').textContent = place.name;
+        el('meta').textContent = [place.info, date(d.time[0], {day:'numeric',month:'long'}), clock(c.time), data.timezone].filter(Boolean).join(' · ');
+        el('report').querySelector('.wx-hero').dataset.night = String(c.is_day === 0);
+        el('now').replaceChildren(node('span', icon, 'wx-icon'), node('strong', number(c.temperature_2m, '°C')), node('span', label));
+        el('stats').replaceChildren(stat('Hissedilen', number(c.apparent_temperature)), stat('Nem', percent(c.relative_humidity_2m)),
+            stat('Rüzgâr', number(c.wind_speed_10m, ' km/sa')), stat('Bugün min / maks', number(low[0]) + ' / ' + number(high[0])),
+            stat('Yağış olasılığı', percent(d.precipitation_probability_max?.[0])));
+        el('days').replaceChildren(...days);
+        el('report').hidden = false;
+        return days.length;
     }
-});
 
-const initWeatherApp = () => {
-    if (weatherInitialized) return;
-    weatherInitialized = true;
-    localStorage.removeItem('lastWeatherLocation');
-    searchInput.value = '';
-    searchByBrowserLocation();
-};
-
-document.addEventListener('tool-activated', (event) => {
-    if (event.detail?.tool === 'weather-app') {
-        initWeatherApp();
+    let generation = 0, request, currentPlace, updated = 0, started = false;
+    function status(message, error = false) {
+        el('status').textContent = message;
+        el('status').dataset.error = String(error);
     }
-});
+    function begin(message) {
+        request?.abort();
+        el('places').replaceChildren();
+        status(message);
+        return ++generation;
+    }
+    async function json(endpoint, params) {
+        const controller = new AbortController();
+        request = controller;
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+            const response = await fetch(endpoint + '?' + new URLSearchParams(params), { signal: controller.signal, referrerPolicy: 'no-referrer' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return await response.json();
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    async function forecast(place) {
+        const id = begin('Tahminler alınıyor…');
+        const same = place === currentPlace || (place.device && currentPlace?.device &&
+            place.latitude === currentPlace.latitude && place.longitude === currentPlace.longitude);
+        if (!same) el('report').hidden = true;
+        currentPlace = place;
+        try {
+            const data = await json('https://api.open-meteo.com/v1/forecast', {
+                latitude: place.latitude, longitude: place.longitude, timezone:'auto', forecast_days:11,
+                current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m',
+                daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset'
+            });
+            if (id !== generation) return;
+            const count = render(place, data);
+            updated = Date.now();
+            status([place.warning, count < 10 ? 'Tahminler şu an yalnızca ' + count + ' gün için mevcut.' : ''].filter(Boolean).join(' '));
+        } catch {
+            if (id !== generation) return;
+            updated = Date.now();
+            status(el('report').hidden ? 'Tahmin alınamadı. Bağlantını kontrol edip tekrar dene.' : 'Yenilenemedi. Önceki tahmin gösteriliyor.', true);
+            const retry = node('button','Tekrar dene');
+            retry.onclick = () => forecast(place);
+            el('places').append(retry);
+        }
+    }
+    function locate() {
+        const id = begin('Cihaz konumu bekleniyor…');
+        if (!navigator.geolocation) return status('Cihaz konumu desteklenmiyor. Şehir veya ilçe ara.', true);
+        navigator.geolocation.getCurrentPosition(({coords}) => {
+            if (id !== generation) return;
+            const radius = Math.round(coords.accuracy);
+            const latitude = +coords.latitude.toFixed(4), longitude = +coords.longitude.toFixed(4);
+            el('query').value = '';
+            forecast({ name:'Konumum', device:true, latitude, longitude,
+                info: latitude.toFixed(3) + ', ' + longitude.toFixed(3) + ' · ±' + number(radius, ' m'),
+                warning: radius > 1000 ? 'Konum yaklaşık. Hassas konumu açıp yeniden dene veya ilçeni ara.' : '' });
+        }, err => {
+            if (id === generation) status((err.code === 1 ? 'Konum izni verilmedi.' : 'Cihaz konumu alınamadı.') +
+                (el('report').hidden ? ' Şehir veya ilçe adıyla arayabilirsin.' : ' Önceki konum gösteriliyor.'), true);
+        }, { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
+    }
+    async function search(event) {
+        event.preventDefault();
+        const name = el('query').value.trim();
+        const id = begin('Yerler aranıyor…');
+        if (name.length < 2) return status('En az iki harf yaz.', true);
+        try {
+            const data = await json('https://geocoding-api.open-meteo.com/v1/search', { name, language:'tr', count:20 });
+            if (id !== generation) return;
+            const results = (data.results || []).filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
+            results.sort((a,b) => Number(b.country_code === 'TR') - Number(a.country_code === 'TR'));
+            if (!results.length) return status('Konum bulunamadı. İlçe veya il adıyla tekrar dene.', true);
+            status('Tahminini görmek istediğin yeri seç.');
+            for (const p of results) {
+                const label = [...new Set([p.name,p.admin2,p.admin1,p.country].filter(Boolean))].join(', ');
+                const button = node('button', label + ' · ' + p.latitude.toFixed(2) + ', ' + p.longitude.toFixed(2));
+                button.onclick = () => {
+                    el('query').value = p.name;
+                    forecast({ name:label, latitude:p.latitude, longitude:p.longitude });
+                };
+                el('places').append(button);
+            }
+        } catch {
+            if (id === generation) status('Yer araması yapılamadı. Biraz sonra tekrar dene.', true);
+        }
+    }
+    el('search').addEventListener('submit', search);
+    el('query').addEventListener('input', () => begin(''));
+    el('location').onclick = locate;
+    el('refresh').onclick = () => currentPlace?.device ? locate() : forecast(currentPlace);
+    function refreshIfStale() {
+        if (currentPlace && Date.now() - updated > 900000 && !el('report').hidden &&
+            !el('places').childElementCount && !document.hidden && panel.classList.contains('active') &&
+            document.activeElement !== el('query') && !el('status').textContent.endsWith('…')) {
+            forecast(currentPlace);
+        }
+    }
+    function activate() {
+        if (!started) {
+            started = true;
+            locate();
+        } else refreshIfStale();
+    }
+    document.addEventListener('visibilitychange', refreshIfStale);
+    setInterval(refreshIfStale, 60000);
+    document.addEventListener('tool-activated', e => { if (e.detail?.tool === 'weather-app') activate(); });
+    if (panel.classList.contains('active')) activate();
+})();

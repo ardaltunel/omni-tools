@@ -67,6 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Mukta:wght@500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="tools/chess-coach/chessboard-1.0.0.min.css">
     <link rel="stylesheet" href="style.css?v=113">
+    <link rel="stylesheet" href="tools/weather-app/forecast.css?v=1">
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=5">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=9">
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=3">
@@ -225,8 +226,8 @@
                     <span>Gradient Oluşturucu</span>
                 </button>
                 <button class="nav-item" data-tool="weather-app" data-category="Hava Durumu"
-                    data-search="weather app hava durumu tahmin meteoroloji sıcaklık derece yağmur kar rüzgar nem şehir günlük güncel forecast"
-                    data-description="Şehirlerin güncel hava durumunu görüntüle." type="button">
+                    data-search="weather app hava durumu tahmin meteoroloji sıcaklık derece yağmur kar rüzgar nem şehir ilçe günlük güncel 10 günlük forecast"
+                    data-description="Konumuna göre bugünü ve sonraki 10 günü gör." type="button">
                     <span>Hava Durumu</span>
                 </button>
                 <button class="nav-item" data-tool="typing" data-category="Verimlilik"
@@ -814,7 +815,7 @@
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="weather-app" data-category="gunluk" aria-label="Hava Durumu uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">Hava Durumu</span><small class="app-home-card-description">Şehirlerin güncel hava durumunu görüntüle.</small></span>
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Hava Durumu</span><small class="app-home-card-description">Konumuna göre bugünü ve sonraki 10 günü gör.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="crypto" data-category="gunluk" aria-label="Kripto Kurları uygulamasını aç">
@@ -3735,97 +3736,34 @@ Disallow:</code></pre>
             </section>
 
             <section id="weather-app" class="tool-panel" aria-labelledby="weather-title">
-                <div class="panel-heading">
-                    <div>
+                <div class="wx-wrap">
+                    <div class="wx-head">
                         <h2 id="weather-title">Hava Durumu</h2>
-                        <p>Şehir veya mevcut konuma göre anlık hava durumunu göster.</p>
+                        <button type="button" id="wx-location">
+                            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4"/></svg>
+                            Konumum
+                        </button>
                     </div>
-                </div>
-                <div class="weather-layout">
-                    <div class="weather-app">
-                        <div class="app-header">
-                            <div>
-                                <p class="eyebrow">Weather Now</p>
-                                <h3>Hava Durumu</h3>
-                            </div>
-                            <button class="location-button" type="button" aria-label="Mevcut konumu kullan">Konumum</button>
+                    <form id="wx-search" role="search">
+                        <input id="wx-query" type="search" placeholder="Şehir veya ilçe ara" aria-label="Şehir veya ilçe" maxlength="100" autocomplete="off" required>
+                        <button type="submit">Ara</button>
+                    </form>
+                    <p id="wx-status" role="status" aria-live="polite">Şehir veya ilçe ara ya da Konumum’a dokun.</p>
+                    <div id="wx-places"></div>
+                    <div id="wx-report" hidden>
+                        <div class="wx-hero">
+                            <div class="wx-head"><h3 id="wx-name"></h3><button type="button" id="wx-refresh">Yenile</button></div>
+                            <p id="wx-meta"></p>
+                            <div id="wx-now"></div>
+                            <div id="wx-stats"></div>
                         </div>
-
-                        <div class="search-box">
-                            <input type="text" placeholder="Konum ara" autocomplete="off" spellcheck="false">
-                            <button type="button" aria-label="Hava durumunu ara">Ara</button>
-                        </div>
-
-                        <p class="status-message"></p>
-
-                        <div class="not-found">
-                            <img src="tools/weather-app/images/404.png" alt="">
-                            <p>Konum bulunamadı</p>
-                        </div>
-
-                        <div class="weather-box">
-                            <img src="" alt="">
-                            <p class="location-name"></p>
-                            <p class="temperature"></p>
-                            <p class="description"></p>
-                        </div>
-
-                        <div class="weather-details">
-                            <div class="feels-like">
-                                <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M14 14.76V5a4 4 0 0 0-8 0v9.76a6 6 0 1 0 8 0Z" />
-                                    <path d="M10 5v10" />
-                                    <path d="M10 18h.01" />
-                                </svg>
-                                <div class="text">
-                                    <span></span>
-                                    <p>Hissedilen</p>
-                                </div>
-                            </div>
-                            <div class="humidity">
-                                <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M12 3.5S6 10 6 14a6 6 0 0 0 12 0c0-4-6-10.5-6-10.5Z" />
-                                    <path d="M9 14a3 3 0 0 0 3 3" />
-                                </svg>
-                                <div class="text">
-                                    <span></span>
-                                    <p>Nem</p>
-                                </div>
-                            </div>
-                            <div class="wind">
-                                <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M3 8h12a3 3 0 1 0-3-3" />
-                                    <path d="M3 13h16" />
-                                    <path d="M3 18h10a3 3 0 1 1-3 3" />
-                                </svg>
-                                <div class="text">
-                                    <span></span>
-                                    <p>Rüzgar</p>
-                                </div>
-                            </div>
-                        </div>
+                        <h3 class="wx-heading">Önümüzdeki 10 gün</h3>
+                        <div id="wx-days"></div>
+                        <p class="wx-note">Günlere dokunarak ayrıntıları açabilirsin. Saatler seçilen konuma aittir. İleri tarihlerde tahminler daha sık değişebilir.</p>
                     </div>
-                    <aside class="weather-side">
-                        <div class="weather-side-head">
-                            <span>Anlık hava</span>
-                            <strong>Konum veya şehir adıyla sorgula.</strong>
-                        </div>
-                        <div class="weather-flow" aria-label="Hava Durumu işlem akışı">
-                            <div>
-                                <span>01</span>
-                                <p>Panel açılınca arama için hazır bekler.</p>
-                            </div>
-                            <div>
-                                <span>02</span>
-                                <p>Şehir adı yazarak manuel arama yapabilirsin.</p>
-                            </div>
-                            <div>
-                                <span>03</span>
-                                <p>Sıcaklık, hissedilen değer, nem ve rüzgar tek kartta güncellenir.</p>
-                            </div>
-                        </div>
-                        <p class="weather-source">Veriler OpenWeather API üzerinden alınır.</p>
-                    </aside>
+                    <footer>Model tahmini · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Konum arama · GeoNames
+                        <a href="https://mgm.gov.tr/tahmin/turkiye.aspx" target="_blank" rel="noopener">MGM 5 günlük tahmin ↗</a>
+                    </footer>
                 </div>
             </section>
 
@@ -6169,7 +6107,7 @@ Disallow:</code></pre>
     <script src="tools/2048/script.js?v=2"></script>
     <script src="tools/wordle/script.js?v=10"></script>
     <script src="tools/wordle-finder/script.js?v=2"></script>
-    <script src="tools/weather-app/script.js?v=4"></script>
+    <script src="tools/weather-app/script.js?v=5"></script>
     <script src="tools/translate/core.js?v=1"></script>
     <script src="tools/translate/ocr.js?v=2"></script>
     <script src="tools/translate/image.js?v=1"></script>
