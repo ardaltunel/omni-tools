@@ -153,7 +153,7 @@
             const color = core.getColor(number);
             const pocket = color === "red" ? "#981421" : color === "green" ? "#00693c" : "#101010";
             const label = color === "red" ? "#cc1222" : color === "green" ? "#07804b" : "#111113";
-            sector(context, start + 0.001, end - 0.001, radius * 0.681, radius * 0.807, label);
+            sector(context, start + 0.004, end - 0.004, radius * 0.681, radius * 0.807, label);
             sector(context, start + 0.002, end - 0.002, radius * 0.551, radius * 0.673, pocket);
             context.beginPath();
             context.moveTo(Math.cos(start) * radius * 0.548, Math.sin(start) * radius * 0.548);
@@ -171,7 +171,7 @@
             context.translate(Math.cos(angle) * radius * 0.748, Math.sin(angle) * radius * 0.748);
             context.rotate(angle + Math.PI / 2);
             context.fillStyle = "#fff4dd";
-            context.font = `bold ${radius * 0.064}px Arial, sans-serif`;
+            context.font = `bold ${radius * 0.077}px Arial, sans-serif`;
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(String(number), 0, 0);
@@ -180,12 +180,12 @@
         ring(context, radius * 0.684, radius * 0.672, "#dfc680");
         ring(context, radius * 0.552, radius * 0.54, "#ab8d4a");
         circle(context, radius * .541, radial(context, radius * .541, [
-            [0,"#180804"],[.42,"#3a0e05"],[.56,"#792305"],[.66,"#361005"],
-            [.7,"#631e08"],[.91,"#9c3e13"],[.97,"#441303"],[1,"#1a0601"]
+            [0,"#180804"],[.42,"#3a0e05"],[.56,"#972616"],[.66,"#752412"],
+            [.7,"#ad331c"],[.91,"#d34a23"],[.97,"#441303"],[1,"#1a0601"]
         ],0,0));
         veneer(context, radius, .27, .54, 1450);
-        for (let i = 0; i < 24; i++) {
-            sector(context, i*TAU/24, (i+.5)*TAU/24, .34*radius, .504*radius, "#26070028");
+        for (let i = 0; i < 10; i++) {
+            sector(context, i*TAU/10, i*TAU/10 + .009, .22*radius, .504*radius, "#e69e5f88");
         }
         return texture;
     }
@@ -248,7 +248,7 @@
         ring(ctx, r*.805, r*.68, "#00000010");
         ring(ctx, r*.674, r*.548, radial(ctx,r*.674,[[.80,"#000c"],[.87,"#0002"],[.94,"#0000"],[1,"#0009"]],0,0));
         ring(ctx, r*.548, r*.313, lacquer(ctx));
-        for (const scale of [.54,.505,.353,.321]) ring(ctx,r*scale,r*(scale-.009),brass);
+        for (const scale of [.54,.505,.321]) ring(ctx,r*scale,r*(scale-.009),brass);
 
         // The turret stands above the rotor. Project each shaft end separately
         // so the nearer pair occludes the column as the cross turns.
@@ -267,8 +267,8 @@
             circle(ctx,w,radial(ctx,w,[[0,"#fff9cf"],[.23,"#f5bb64"],[.48,"#915020"],[.72,"#4d2309"],[.9,"#ffce73"],[1,"#512401"]],-.08,-.13),metal(ctx,0,0,w,w*.1),r*.006);
             ctx.restore();
         }
-        tier(.024,.267,.028);
-        tier(.052,.223,.02);
+        tier(.024,.185,.028);
+        tier(.052,.169,.02);
         tier(.085,.158,.032);
         tier(.165,.091,.085);
         const arms = [];
@@ -559,8 +559,8 @@
             if (!bounds.width || !bounds.height) return;
             if (drag && (bounds.width !== width || bounds.height !== height)) cancelManual();
             ratio = Math.min(view.devicePixelRatio || 1, 2.5);
-            width = bounds.width;
-            height = bounds.height;
+            width = canvas.clientWidth || bounds.width;
+            height = canvas.clientHeight || bounds.height;
             canvas.width = Math.round(width * ratio);
             canvas.height = Math.round(height * ratio);
             backdrop.width = canvas.width;

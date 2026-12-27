@@ -49,6 +49,12 @@
     let currentLayout = null;
     let focusedBet = "straight:0";
     const tableButtons = buildTable();
+    const farEdge = table.ownerDocument?.createElement("i");
+    if (farEdge) {
+        farEdge.className = "roulette-far-edge";
+        farEdge.setAttribute("aria-hidden", "true");
+        table.append(farEdge);
+    }
     buildChips();
     applyTableLayout();
     const tableObserver = new ResizeObserver(applyTableLayout);
@@ -150,7 +156,7 @@
     }
 
     function applyTableLayout() {
-        const width = table.getBoundingClientRect().width;
+        const width = table.clientWidth || table.getBoundingClientRect().width;
         if (!width) return;
         const orientation = width < 510 ? "portrait" : "landscape";
         if (currentLayout?.orientation === orientation) return;
@@ -171,9 +177,18 @@
     function betAtPoint(event) {
         if (!currentLayout) return null;
         const bounds = table.getBoundingClientRect();
-        return layout.hitTest(currentLayout,
-            (event.clientX - bounds.left) / bounds.width * currentLayout.width,
-            (event.clientY - bounds.top) / bounds.height * currentLayout.height)?.id || null;
+        let x = (event.clientX - bounds.left) / bounds.width;
+        let y = (event.clientY - bounds.top) / bounds.height;
+        // The projected row width grows linearly from the far rail to the near rail.
+        // Measure the actual corners so zoom, CSS breakpoints and reduced motion agree.
+        if (currentLayout.orientation === "landscape" && farEdge) {
+            const ratio = farEdge.getBoundingClientRect().width / bounds.width;
+            const width = ratio + y * (1 - ratio);
+            if (!(width > 0)) return null;
+            x = .5 + (x - .5) / width;
+            y /= width;
+        }
+        return layout.hitTest(currentLayout, x * currentLayout.width, y * currentLayout.height)?.id || null;
     }
 
     function chipLabel(amount) {
@@ -198,7 +213,7 @@
         wheel.setInteractive(!spinning && panel.classList.contains("active") && !document.hidden);
         app.dataset.phase = state.phase;
         get("balance").textContent = format.format(walletBalance);
-        get("total").textContent = core.totalBet(state) ? `${format.format(core.totalBet(state))} kredi` : "";
+        get("total").textContent = format.format(state.pending?.stake ?? core.totalBet(state)) + " kredi";
         const latest = state.history[0];
         const repeatedLayout = Object.keys(state.lastBets).length === Object.keys(state.bets).length
             && Object.entries(state.lastBets).every(([id, amount]) => state.bets[id] === amount);
@@ -228,6 +243,13 @@
             button.disabled = spinning;
             marker.hidden = !amount;
             marker.textContent = chipLabel(amount);
+            if (amount && marker.style?.setProperty) {
+                const unit = denominations.slice().reverse().find(value => value <= amount) || 1;
+                const depth = Math.min(9, 1 + state.undoStack.filter(entry => (entry[id] || 0) < amount && entry[id]).length);
+                marker.dataset.rouletteChip = unit;
+                marker.style.setProperty("--stack", depth * 2 + "px");
+                marker.style.setProperty("--label-size", Math.min(0.34, 1.3 / marker.textContent.length));
+            }
             button.classList.toggle("has-bet", amount > 0);
             button.classList.toggle("is-winner", Boolean(!spinning && latest && id === `straight:${latest.number}`));
             const description = `${button.dataset.label}, ${bet.payoutMultiplier - 1}:1${amount ? `, bahis ${format.format(amount)} kredi` : ""}`;
@@ -363,6 +385,8 @@
         const pendingId = state.pending.id;
         const number = state.pending.number;
         const token = ++spinToken;
+        delete app.dataset.reveal;
+        setLedger(false);
         status.textContent = "Bahisler kapandı. Çark ve top dönüyor…";
         render();
         if (panel.classList.contains("active") && !document.hidden && !motion.matches) audio.startSpin();
@@ -393,7 +417,11 @@
         if (!(await save(settlement.state, settlement.result.payout))) return;
         get("wheel").setAttribute("aria-label", `Rulet çarkı. Sonuç ${number}, ${colors[core.getColor(number)]}.`);
         const result = settlement.result;
-        status.textContent = `Ödeme ${format.format(result.payout)} kredi. Net ${result.net >= 0 ? "+" : "−"}${format.format(Math.abs(result.net))}.`;
+        status.textContent = `${number} · ${colors[core.getColor(number)]} · Ödeme ${format.format(result.payout)} kredi. Net ${result.net >= 0 ? "+" : "−"}${format.format(Math.abs(result.net))}.`;
+        if (app.animate && !motion.matches) {
+            app.dataset.reveal = "true";
+            window.setTimeout(() => { if (token === spinToken) delete app.dataset.reveal; }, 2300);
+        }
         playSound(result.net > 0 ? "win" : "lose");
     }
 
@@ -413,10 +441,7 @@
             save(next, -next.pending.stake, next.pending.stake).then((accepted) => {
                 if (!accepted) return;
                 animatePending();
-                const bounds = get("wheel").getBoundingClientRect();
-                if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-                    get("wheel").scrollIntoView({ behavior: motion.matches ? "auto" : "smooth", block: "center" });
-                }
+                if (app.getBoundingClientRect?.().top < -60) app.scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
             });
             return true;
         } catch {
@@ -455,7 +480,7 @@
             ghost.style.height = `${drag.height}px`;
             // A query container establishes a containing block for fixed descendants.
             // Keep the live chip in the viewport, outside the app's query containers.
-            document.body.append(ghost);
+            (document.fullscreenElement === app || app.classList.contains("expanded") ? app : document.body).append(ghost);
             drag.ghost = ghost;
             drag.button.classList.add("is-dragging");
         }
@@ -619,6 +644,32 @@
     get("volume").addEventListener("change", () => playSound("chip"));
     get("volume").closest(".roulette-volume-control").addEventListener("pointerleave", (event) => {
         if (event.pointerType === "mouse" && event.currentTarget.contains(document.activeElement)) document.activeElement.blur();
+    });
+    function setLedger(open) {
+        get("ledger").hidden = !open;
+        get("ticket").setAttribute("aria-expanded", String(open));
+    }
+    get("ticket").addEventListener("click", () => setLedger(get("ledger").hidden));
+    document.addEventListener("pointerdown", event => {
+        if (!get("ledger").hidden && !event.target.closest("#roulette-ticket,#roulette-ledger")) setLedger(false);
+    });
+    function updateFull() {
+        const active = document.fullscreenElement === app || app.classList.contains("expanded");
+        get("full").title = active ? "Tam ekrandan çık" : "Tam ekran";
+        get("full").setAttribute("aria-label", get("full").title);
+        get("full").setAttribute("aria-pressed", String(active));
+    }
+    get("full").addEventListener("click", async () => {
+        if (document.fullscreenElement === app) await document.exitFullscreen();
+        else if (app.classList.contains("expanded")) app.classList.remove("expanded");
+        else try { await app.requestFullscreen(); } catch { app.classList.add("expanded"); }
+        updateFull();
+    });
+    document.addEventListener("fullscreenchange", updateFull);
+    document.addEventListener("keydown", event => {
+        if (!panel.classList.contains("active") || event.key !== "Escape") return;
+        if (!get("ledger").hidden) { setLedger(false); get("ticket").focus(); }
+        else { app.classList.remove("expanded"); updateFull(); }
     });
     window.addEventListener("blur", cancelDrag);
     window.addEventListener("pagehide", cancelDrag);
