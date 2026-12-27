@@ -138,7 +138,7 @@
             days.push(row);
         }
         el('name').textContent = place.name;
-        el('meta').textContent = [date(d.time[0], {day:'numeric',month:'long'}), clock(c.time)].filter(Boolean).join(' · ');
+        el('meta').textContent = [date(d.time[0], {day:'numeric',month:'long'}), clock(c.time), place.device ? 'Cihaz konumu' : 'Seçilen yer'].filter(Boolean).join(' · ');
         el('report').querySelector('.wx-hero').dataset.night = String(c.is_day === 0);
         el('now').replaceChildren(node('span', icon, 'wx-icon'), node('strong', number(c.temperature_2m, '°C')), node('span', label));
         el('stats').replaceChildren(stat('Hissedilen', number(c.apparent_temperature)), stat('Nem', percent(c.relative_humidity_2m)),
@@ -155,11 +155,31 @@
     }
 
     let generation = 0, request, currentPlace, updated = 0, started = false;
+    let stopLocation = null;
+    const preferenceKey = 'omni.weather.selectedPlace';
+    function preferredPlace() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(preferenceKey));
+            if (saved && typeof saved.name === 'string' && saved.name.trim() &&
+                Number.isFinite(saved.latitude) && Math.abs(saved.latitude) <= 90 &&
+                Number.isFinite(saved.longitude) && Math.abs(saved.longitude) <= 180) {
+                return { name:saved.name, latitude:saved.latitude, longitude:saved.longitude };
+            }
+        } catch { /* Storage can be disabled in private windows. */ }
+        return null;
+    }
+    function remember(place) {
+        try {
+            if (place) localStorage.setItem(preferenceKey, JSON.stringify(place));
+            else localStorage.removeItem(preferenceKey);
+        } catch { /* Weather still works without storage. */ }
+    }
     function status(message, error = false) {
         el('status').textContent = message;
         el('status').dataset.error = String(error);
     }
     function begin(message) {
+        stopLocation?.();
         request?.abort();
         el('places').replaceChildren();
         status(message);
@@ -223,8 +243,8 @@
         const areas = data.localityInfo?.administrative || [];
         const at = level => turkishName(areas.find(area => Number(area.adminLevel) === level)?.name);
         const province = at(4) || turkishName(data.principalSubdivision);
-        const district = at(6) || turkishName(data.locality);
-        return placeLabel(province, district || turkishName(data.city));
+        // A neighbourhood or city centre is not necessarily the district.
+        return placeLabel(province, at(6)) || turkishName(data.city);
     }
     // Only fresh, permission-granted device fixes are sent for reverse lookup.
     // Forecast requests run independently so slow place resolution never blocks the weather.
@@ -246,21 +266,66 @@
         }
     }
     function locate() {
-        const id = begin('Cihaz konumu bekleniyor…');
-        if (!navigator.geolocation) return status('Cihaz konumu desteklenmiyor. Şehir veya ilçe ara.', true);
-        navigator.geolocation.getCurrentPosition(({coords}) => {
+        const id = begin('Hassas konum bekleniyor…');
+        const geo = navigator.geolocation;
+        if (currentPlace?.device) {
+            el('report').hidden = true;
+            currentPlace = null;
+        }
+        const unavailable = message => {
             if (id !== generation) return;
-            const radius = Math.round(coords.accuracy);
-            const latitude = +coords.latitude.toFixed(4), longitude = +coords.longitude.toFixed(4);
+            status(message + ' İlçeni arayıp seçebilirsin.' +
+                (el('report').hidden ? '' : ' Önceki seçimin gösteriliyor.'), true);
+        };
+        if (!geo) return unavailable('Cihaz konumu desteklenmiyor.');
+
+        // A browser can deliver a network estimate before a precise fix.
+        let watchId, timer, deadline, finished = false, best;
+        const stop = () => {
+            finished = true;
+            clearTimeout(timer);
+            clearTimeout(deadline);
+            if (watchId != null) geo.clearWatch(watchId);
+            stopLocation = null;
+        };
+        stopLocation = stop;
+        function finish(error) {
+            if (finished || id !== generation) return;
+            stop();
+            if (error?.code === 1) return unavailable('Konum izni verilmedi.');
+            if (!best || best.accuracy > 500) {
+                return unavailable(best ? 'Konum ilçe için yeterince hassas değil. Hassas konumu açıp tekrar dene.' : 'Cihaz konumu alınamadı.');
+            }
+            const place = {
+                name:'Konumum', device:true,
+                latitude:+best.latitude.toFixed(4), longitude:+best.longitude.toFixed(4),
+                warning:best.accuracy > 100 ? 'Konum yaklaşık. İlçe yanlışsa aramadan seçebilirsin.' : ''
+            };
             el('query').value = '';
-            const place = { name:'Konumum', device:true, latitude, longitude,
-                warning: radius > 1000 ? 'Konum yaklaşık. Hassas konumu açıp yeniden dene veya ilçeni ara.' : '' };
+            remember(null);
             forecast(place);
             resolveName(place);
-        }, err => {
-            if (id === generation) status((err.code === 1 ? 'Konum izni verilmedi.' : 'Cihaz konumu alınamadı.') +
-                (el('report').hidden ? ' Şehir veya ilçe adıyla arayabilirsin.' : ' Önceki konum gösteriliyor.'), true);
-        }, { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
+        }
+        function sample({ coords, timestamp }) {
+            if (finished || id !== generation || timestamp < Date.now() - 30000) return;
+            const { latitude, longitude, accuracy } = coords;
+            if (![latitude, longitude, accuracy].every(Number.isFinite) ||
+                Math.abs(latitude) > 90 || Math.abs(longitude) > 180 || accuracy < 0) return;
+            if (!best || accuracy < best.accuracy) best = { latitude, longitude, accuracy };
+            if (best.accuracy <= 100) return finish();
+            status('Daha hassas bir konum bekleniyor…');
+            if (!timer) timer = setTimeout(finish, 6500);
+        }
+        deadline = setTimeout(finish, 16000);
+        const options = { enableHighAccuracy:true, maximumAge:0, timeout:15000 };
+        try {
+            if (geo.watchPosition) {
+                watchId = geo.watchPosition(sample, finish, options);
+                if (finished && watchId != null) geo.clearWatch(watchId);
+            } else {
+                geo.getCurrentPosition(sample, finish, options);
+            }
+        } catch { finish(); }
     }
     async function search(event) {
         event.preventDefault();
@@ -281,7 +346,9 @@
                 const button = node('button', label);
                 button.onclick = () => {
                     el('query').value = p.name;
-                    forecast({ name:label, latitude:p.latitude, longitude:p.longitude });
+                    const place = { name:label, latitude:p.latitude, longitude:p.longitude };
+                    remember(place);
+                    forecast(place);
                 };
                 el('places').append(button);
             }
@@ -303,8 +370,11 @@
     function activate() {
         if (!started) {
             started = true;
-            locate();
-        } else refreshIfStale();
+            const place = preferredPlace();
+            if (place) forecast(place);
+            else locate();
+        } else if (currentPlace?.device && Date.now() - updated > 900000 && !el('places').childElementCount && !stopLocation) locate();
+        else refreshIfStale();
     }
     document.addEventListener('visibilitychange', refreshIfStale);
     setInterval(refreshIfStale, 60000);
