@@ -364,7 +364,7 @@
         const spot = currentLayout?.spots.find((candidate) => candidate.id === id);
         get("bet-preview").textContent = bet
             ? `${spot?.label || bet.label} · ${bet.payoutMultiplier - 1}:1 · ${format.format(selectedChip)} kredi`
-            : "Çizgiler ikili, kesişimler dörtlü bahis içindir.";
+            : "İç çizgilerde 2 veya 4, dış çizgide 3 veya 6 sayı.";
         tableButtons.forEach((button) => {
             const straight = core.getBet(button.dataset.betId);
             button.classList.toggle("is-covered", straight.type === "straight" && numbers.includes(straight.numbers[0]));

@@ -46,7 +46,7 @@ test("table bounds contain all cell and junction targets at their recommended as
             }
         }
     }
-    assert.deepEqual([createLayout("portrait").width, createLayout("portrait").height], [3.6, 17]);
+    assert.deepEqual([createLayout("portrait").width, createLayout("portrait").height], [3.25, 17]);
     assert.deepEqual([createLayout().width, createLayout().height], [14, 4.5]);
 });
 
@@ -113,12 +113,12 @@ test("all 22 corner wagers occupy the shared corner of their four cells", () => 
 
 test("all zero splits, trios and the first four retain distinct boundary targets", () => {
     const zeroTargets = [
-        ["split:0-1", 1.1, 1, 1, 2.5],
-        ["split:0-2", 2.1, 1, 1, 1.5],
-        ["split:0-3", 3.1, 1, 1, 0.5],
-        ["trio:0-1-2", 1.6, 1, 1, 2],
-        ["trio:0-2-3", 2.6, 1, 1, 1],
-        ["firstfour:0-1-2-3", 0.6, 1, 1, 3],
+        ["split:0-1", 0.75, 1, 1, 2.5],
+        ["split:0-2", 1.75, 1, 1, 1.5],
+        ["split:0-3", 2.75, 1, 1, 0.5],
+        ["trio:0-1-2", 1.25, 1, 1, 2],
+        ["trio:0-2-3", 2.25, 1, 1, 1],
+        ["firstfour:0-1-2-3", 0.25, 1, 1, 3],
     ];
     for (const orientation of orientations) {
         const layout = createLayout(orientation);
@@ -142,7 +142,7 @@ test("street and six-line targets follow the edge of the numbers while outside c
             const children = bet.numbers.map((number) => spots.get(`straight:${number}`));
             const spot = spots.get(bet.id);
             if (orientation === "portrait") {
-                almostEqual(spot.x, 0.3);
+                almostEqual(spot.x, children[0].x - children[0].width / 2);
                 almostEqual(spot.y, children.reduce((sum, child) => sum + child.y, 0) / children.length);
             } else {
                 almostEqual(spot.y, 3);

@@ -7,7 +7,7 @@
 })(typeof globalThis === "undefined" ? window : globalThis, function rouletteLayoutFactory(core) {
     "use strict";
 
-    const STREET_RAIL = 0.6;
+    const STREET_RAIL = 0.25;
     const JUNCTION_SIZE = 20;
     const OUTSIDE_ORDER = ["low", "even", "red", "black", "odd", "high"];
     const TYPE_LABELS = Object.freeze({
@@ -65,7 +65,7 @@
         }
         const center = meanCenter(bet.numbers, portrait);
         if (bet.type === "street" || bet.type === "sixline") {
-            return portrait ? { x: STREET_RAIL / 2, y: center.y } : { x: center.x, y: 3 };
+            return portrait ? { x: STREET_RAIL, y: center.y } : { x: center.x, y: 3 };
         }
         return center;
     }
@@ -81,7 +81,7 @@
     function createLayout(orientation = "landscape") {
         if (!["landscape", "portrait"].includes(orientation)) throw new RangeError("Geçerli bir rulet masa yönü gerekli.");
         const portrait = orientation === "portrait";
-        const width = portrait ? 3.6 : 14;
+        const width = portrait ? 3 + STREET_RAIL : 14;
         const height = portrait ? 17 : 4.5;
         const unitWidth = portrait ? 70 : 44;
         const unitHeight = portrait ? 44 : 48;
