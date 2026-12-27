@@ -283,13 +283,13 @@
 }
 .roulette-stake-marker{
     --diameter:clamp(22px,min(3.1cqw,5.4dvh),60px);
-    --rise:clamp(2px,.31cqw,6px);
+    --rise:clamp(3px,.46cqw,9px);
     position:absolute;z-index:3;left:50%;top:50%;translate:-50% calc(-50% - var(--stack)*var(--rise));
     width:var(--diameter);aspect-ratio:1;pointer-events:none;display:grid;place-items:center;
     color:#fff8dc;font:900 max(8px,calc(var(--diameter)*var(--label-size)))/1 system-ui;text-shadow:0 1px 2px black;
     filter:drop-shadow(2px 4px 2px #110704a6);animation:rouletteDrop .21s ease-out
 }
-.roulette-stake-marker>i{position:absolute;inset:-1px;translate:0 calc(var(--layer)*var(--rise));z-index:calc(-1 - var(--layer))}
+.roulette-stake-marker>i{position:absolute;inset:-1px;translate:0 calc(var(--layer)*var(--rise));rotate:calc(var(--layer)*13deg);z-index:calc(-1 - var(--layer))}
 .roulette-table-bet.has-bet{z-index:4}
 .roulette-table[data-orientation=portrait] .roulette-table-bet.has-bet .roulette-stake-marker{--label-size:.32}
 /* Keep the chip anchored to the bet center and the outside label readable beside it. */
@@ -350,7 +350,7 @@
     .roulette-bet-actions{left:3%;width:62%;bottom:7%}
     .roulette-bet-actions .roulette-button{font-size:12px;min-height:clamp(29px,5dvh,46px)}
     .roulette-spin,.roulette-refill{width:29%;right:3%;bottom:7%}
-    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:1.25px}
+    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:2px}
     .roulette-app[data-reveal] .roulette-status{bottom:24.5%;padding:5px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.roulette-app *,.roulette-app *:after{transition:none!important;animation:none!important}}

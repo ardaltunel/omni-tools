@@ -63,7 +63,8 @@
         const available = Math.floor(balance);
         const bets = !game.pending && core.totalBet(game) > available ? {} : game.bets;
         const undoStack = game.undoStack.filter((entry) => Object.values(entry).reduce((sum, amount) => sum + amount, 0) <= available);
-        return { ...game, balance: available, bets, undoStack };
+        const repeatIndex = game.repeatIndex < 0 ? -1 : undoStack.indexOf(game.undoStack[game.repeatIndex]);
+        return { ...game, balance: available, bets, undoStack, repeatIndex };
     }
 
     function save(next = state, delta = 0, required = Math.max(0, -delta)) {
@@ -251,18 +252,9 @@
             const marker = button.querySelector(".roulette-stake-marker");
             button.disabled = spinning;
             marker.hidden = !amount;
-            marker.textContent = chipLabel(amount);
+            const layers = amount ? core.chipLayers(state, id) : [];
+            marker.textContent = amount ? chipLabel(layers[0]) : "";
             if (amount && marker.style?.setProperty) {
-                // Walk changes for this spot only. A stake on another number adds no layer.
-                const layers = [];
-                let remaining = amount;
-                for (let i = state.undoStack.length - 1; i >= 0 && remaining && layers.length < 6; i--) {
-                    const before = state.undoStack[i][id] || 0;
-                    if (before > remaining) break;
-                    if (before < remaining) layers.push(remaining - before);
-                    remaining = before;
-                }
-                if (remaining && layers.length < 6) layers.push(remaining);
                 const denomination = value => denominations.findLast(unit => unit <= value) || 1;
                 marker.dataset.rouletteChip = denomination(layers[0]);
                 marker.style.setProperty("--stack", String(layers.length - 1));

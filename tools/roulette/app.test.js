@@ -662,3 +662,22 @@ test("dış harcama karşılanamayan bahisleri ve eski geri alma tutarlarını t
     assert.ok(core.restoreState(app.snapshot().game));
     assert.equal(app.wallet.read("roulette").balance, 100);
 });
+
+test("two 5K chips show a 5K face while the total stays 10K through spin and repeat", () => {
+    const app = createRenderHarness();
+    const first = core.addBet(core.createState(), "black", 5000);
+    const both = core.addBet(first, "black", 5000);
+    const pending = core.beginSpin(both, draw(2));
+    const repeat = core.repeatBets(core.settleSpin(pending).state);
+    for (const game of [both, pending, repeat]) {
+        const restored = core.restoreState(core.serializeState(game));
+        app.setGame(restored);
+        const cell = app.get("table").children.find(button => button.dataset.betId === "black");
+        assert.equal(cell.querySelector(".roulette-stake-marker").textContent, "5K");
+        assert.deepEqual(core.chipLayers(restored, "black"), [5000, 5000]);
+        assert.equal(app.get("total").textContent, "10.000 kredi");
+    }
+    assert.deepEqual(core.chipLayers(core.undoBet(both), "black"), [5000]);
+    const mixed = core.addBet(first, "black", 25);
+    assert.deepEqual(core.chipLayers(mixed, "black"), [25, 5000]);
+});

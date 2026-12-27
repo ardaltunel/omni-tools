@@ -125,6 +125,8 @@
             balance: isMoney(options.balance) ? options.balance : STARTING_BALANCE,
             bets: {},
             lastBets: {},
+            lastLayers: {},
+            repeatIndex: -1,
             undoStack: [],
             phase: "betting",
             pending: null,
@@ -139,7 +141,9 @@
 
     function changeBets(state, bets) {
         if (!state || state.phase !== "betting" || !bets || sumBets(bets) > state.balance || sameBets(state.bets, bets)) return null;
-        return { ...state, bets, undoStack: [...state.undoStack, { ...state.bets }].slice(-UNDO_LIMIT) };
+        const undoStack = [...state.undoStack, { ...state.bets }].slice(-UNDO_LIMIT);
+        const shift = state.undoStack.length === UNDO_LIMIT ? 1 : 0;
+        return { ...state, bets, undoStack, repeatIndex: Math.max(-1, state.repeatIndex - shift) };
     }
 
     function setBet(state, id, amount) {
@@ -159,7 +163,7 @@
     function undoBet(state) {
         if (!state || state.phase !== "betting" || !state.undoStack.length) return null;
         const bets = state.undoStack[state.undoStack.length - 1];
-        return { ...state, bets: { ...bets }, undoStack: state.undoStack.slice(0, -1) };
+        return { ...state, bets: { ...bets }, repeatIndex: state.repeatIndex === state.undoStack.length - 1 ? -1 : state.repeatIndex, undoStack: state.undoStack.slice(0, -1) };
     }
 
     function clearBets(state) {
@@ -167,7 +171,8 @@
     }
 
     function repeatBets(state) {
-        return state && sumBets(state.lastBets) ? changeBets(state, { ...state.lastBets }) : null;
+        const next = state && sumBets(state.lastBets) ? changeBets(state, { ...state.lastBets }) : null;
+        return next && { ...next, repeatIndex: next.undoStack.length - 1 };
     }
 
     function allIn(state) {
@@ -189,6 +194,25 @@
         return changeBets(state, bets);
     }
 
+    // Only the six visible faces are needed. Payouts always use the separate bet totals.
+    function chipLayers(state, id) {
+        const layers = [];
+        let amount = state.bets[id] || 0;
+        for (let i = state.undoStack.length - 1; i >= 0 && amount && layers.length < 6; i--) {
+            const before = state.undoStack[i][id] || 0;
+            if (i === state.repeatIndex || before > amount) break;
+            if (before === amount) continue;
+            layers.push(amount - before);
+            amount = before;
+        }
+        if (amount && layers.length < 6) {
+            const saved = state.lastLayers?.[id];
+            if (saved && amount === state.lastBets[id]) layers.push(...saved.slice(0, 6 - layers.length));
+            else layers.push(amount);
+        }
+        return layers;
+    }
+
     function beginSpin(state, cryptoSource = globalThis.crypto) {
         if (!state || state.phase !== "betting" || !totalBet(state) || totalBet(state) > state.balance
             || !Number.isSafeInteger(state.nextSpinId + 1)) return null;
@@ -202,6 +226,8 @@
             balance,
             bets: { ...state.bets },
             lastBets: { ...state.bets },
+            lastLayers: Object.fromEntries(Object.keys(state.bets).map(id => [id, chipLayers(state, id)])),
+            repeatIndex: -1,
             undoStack: [],
             phase: "spinning",
             pending: { id: state.nextSpinId, number, bets: { ...state.bets }, stake },
@@ -228,7 +254,7 @@
 
     function replenishBalance(state) {
         if (!state || state.phase !== "betting" || state.balance >= 1 || totalBet(state)) return null;
-        return { ...state, balance: STARTING_BALANCE, undoStack: [] };
+        return { ...state, balance: STARTING_BALANCE, repeatIndex: -1, undoStack: [] };
     }
 
     function serializeState(state) {
@@ -237,6 +263,8 @@
             balance: state.balance,
             bets: { ...state.bets },
             lastBets: { ...state.lastBets },
+            lastLayers: Object.fromEntries(Object.entries(state.lastLayers).map(([id, chips]) => [id, [...chips]])),
+            repeatIndex: state.repeatIndex,
             undoStack: state.undoStack.map((bets) => ({ ...bets })),
             phase: state.phase,
             pending: state.pending ? { ...state.pending, bets: { ...state.pending.bets } } : null,
@@ -290,13 +318,23 @@
             pending = { id: value.id, number: value.number, bets: pendingBets, stake: value.stake };
         } else if (snapshot.pending !== null || sumBets(bets) > snapshot.balance) return null;
         if (undoStack.some((entry) => sumBets(entry) > snapshot.balance)) return null;
-        return { balance: snapshot.balance, bets, lastBets, undoStack, phase: snapshot.phase, pending, history, nextSpinId: snapshot.nextSpinId };
+        const lastLayers = {};
+        for (const [id, amount] of Object.entries(lastBets)) {
+            const layers = snapshot.lastLayers?.[id];
+            if (Array.isArray(layers) && layers.length > 0 && layers.length <= 6 &&
+                layers.every(value => isMoney(value) && value > 0) && sumBets(layers) <= amount) {
+                lastLayers[id] = [...layers];
+            }
+        }
+        const repeatIndex = Number.isInteger(snapshot.repeatIndex) && snapshot.repeatIndex >= 0 &&
+            snapshot.repeatIndex < undoStack.length ? snapshot.repeatIndex : -1;
+        return { balance: snapshot.balance, bets, lastBets, lastLayers, repeatIndex, undoStack, phase: snapshot.phase, pending, history, nextSpinId: snapshot.nextSpinId };
     }
 
     return Object.freeze({
         STARTING_BALANCE, HISTORY_LIMIT, UNDO_LIMIT, WHEEL_ORDER, POCKETS, BET_DEFINITIONS,
         getColor, getBet, calculatePayout, secureRandomInt, createState, totalBet,
         setBet, addBet, undoBet, clearBets, repeatBets, allIn,
-        beginSpin, settleSpin, replenishBalance, serializeState, restoreState,
+        chipLayers, beginSpin, settleSpin, replenishBalance, serializeState, restoreState,
     });
 });
