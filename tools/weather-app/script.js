@@ -65,7 +65,7 @@
             days.push(row);
         }
         el('name').textContent = place.name;
-        el('meta').textContent = [place.info, date(d.time[0], {day:'numeric',month:'long'}), clock(c.time), data.timezone].filter(Boolean).join(' · ');
+        el('meta').textContent = [date(d.time[0], {day:'numeric',month:'long'}), clock(c.time)].filter(Boolean).join(' · ');
         el('report').querySelector('.wx-hero').dataset.night = String(c.is_day === 0);
         el('now').replaceChildren(node('span', icon, 'wx-icon'), node('strong', number(c.temperature_2m, '°C')), node('span', label));
         el('stats').replaceChildren(stat('Hissedilen', number(c.apparent_temperature)), stat('Nem', percent(c.relative_humidity_2m)),
@@ -124,6 +124,48 @@
             el('places').append(retry);
         }
     }
+    function placeLabel(...parts) {
+        const unique = new Map();
+        for (const part of parts) {
+            const name = part?.trim();
+            if (!name) continue;
+            const key = name.toLocaleLowerCase('tr-TR').replaceAll('ı', 'i');
+            if (!unique.has(key)) unique.set(key, name);
+        }
+        return [...unique.values()].join(' · ');
+    }
+    function turkishName(value) {
+        return value?.replace(/\s+(?:İli|ili|İlçesi|ilçesi|Province|District)$/u, '').trim();
+    }
+    function deviceLabel(data) {
+        if (data.countryCode !== 'TR') {
+            return placeLabel(data.city || data.locality || data.principalSubdivision, data.countryName);
+        }
+        const areas = data.localityInfo?.administrative || [];
+        const at = level => turkishName(areas.find(area => Number(area.adminLevel) === level)?.name);
+        const province = at(4) || turkishName(data.principalSubdivision);
+        const district = at(6) || turkishName(data.locality);
+        return placeLabel(province, district || turkishName(data.city));
+    }
+    // Only fresh, permission-granted device fixes are sent for reverse lookup.
+    // Forecast requests run independently so slow place resolution never blocks the weather.
+    async function resolveName(place) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6500);
+        try {
+            const params = new URLSearchParams({
+                latitude: place.latitude, longitude: place.longitude, localityLanguage: 'tr'
+            });
+            const response = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?' + params,
+                { signal: controller.signal, referrerPolicy: 'no-referrer' });
+            if (response.ok) place.name = deviceLabel(await response.json()) || place.name;
+        } catch {
+            // Keep the generic device label when the name service is unavailable.
+        } finally {
+            clearTimeout(timer);
+            if (currentPlace === place && !el('report').hidden) el('name').textContent = place.name;
+        }
+    }
     function locate() {
         const id = begin('Cihaz konumu bekleniyor…');
         if (!navigator.geolocation) return status('Cihaz konumu desteklenmiyor. Şehir veya ilçe ara.', true);
@@ -132,9 +174,10 @@
             const radius = Math.round(coords.accuracy);
             const latitude = +coords.latitude.toFixed(4), longitude = +coords.longitude.toFixed(4);
             el('query').value = '';
-            forecast({ name:'Konumum', device:true, latitude, longitude,
-                info: latitude.toFixed(3) + ', ' + longitude.toFixed(3) + ' · ±' + number(radius, ' m'),
-                warning: radius > 1000 ? 'Konum yaklaşık. Hassas konumu açıp yeniden dene veya ilçeni ara.' : '' });
+            const place = { name:'Konumum', device:true, latitude, longitude,
+                warning: radius > 1000 ? 'Konum yaklaşık. Hassas konumu açıp yeniden dene veya ilçeni ara.' : '' };
+            forecast(place);
+            resolveName(place);
         }, err => {
             if (id === generation) status((err.code === 1 ? 'Konum izni verilmedi.' : 'Cihaz konumu alınamadı.') +
                 (el('report').hidden ? ' Şehir veya ilçe adıyla arayabilirsin.' : ' Önceki konum gösteriliyor.'), true);
@@ -153,8 +196,10 @@
             if (!results.length) return status('Konum bulunamadı. İlçe veya il adıyla tekrar dene.', true);
             status('Tahminini görmek istediğin yeri seç.');
             for (const p of results) {
-                const label = [...new Set([p.name,p.admin2,p.admin1,p.country].filter(Boolean))].join(', ');
-                const button = node('button', label + ' · ' + p.latitude.toFixed(2) + ', ' + p.longitude.toFixed(2));
+                const label = p.country_code === 'TR'
+                    ? placeLabel(turkishName(p.admin1), turkishName(p.admin2), turkishName(p.name))
+                    : placeLabel(p.name, p.admin1, p.country);
+                const button = node('button', label);
                 button.onclick = () => {
                     el('query').value = p.name;
                     forecast({ name:label, latitude:p.latitude, longitude:p.longitude });
