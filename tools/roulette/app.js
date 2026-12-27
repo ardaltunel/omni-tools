@@ -158,7 +158,8 @@
     function applyTableLayout() {
         const width = table.clientWidth || table.getBoundingClientRect().width;
         if (!width) return;
-        const orientation = width < 510 ? "portrait" : "landscape";
+        // Match the CSS container, independent of the table insets.
+        const orientation = (app.clientWidth || width) <= 590 ? "portrait" : "landscape";
         if (currentLayout?.orientation === orientation) return;
         cancelDrag();
         currentLayout = layout.createLayout(orientation);
@@ -244,11 +245,26 @@
             marker.hidden = !amount;
             marker.textContent = chipLabel(amount);
             if (amount && marker.style?.setProperty) {
-                const unit = denominations.slice().reverse().find(value => value <= amount) || 1;
-                const depth = Math.min(9, 1 + state.undoStack.filter(entry => (entry[id] || 0) < amount && entry[id]).length);
-                marker.dataset.rouletteChip = unit;
-                marker.style.setProperty("--stack", depth * 2 + "px");
-                marker.style.setProperty("--label-size", Math.min(0.34, 1.3 / marker.textContent.length));
+                // Walk changes for this spot only. A stake on another number adds no layer.
+                const layers = [];
+                let remaining = amount;
+                for (let i = state.undoStack.length - 1; i >= 0 && remaining && layers.length < 6; i--) {
+                    const before = state.undoStack[i][id] || 0;
+                    if (before > remaining) break;
+                    if (before < remaining) layers.push(remaining - before);
+                    remaining = before;
+                }
+                if (remaining && layers.length < 6) layers.push(remaining);
+                const denomination = value => denominations.findLast(unit => unit <= value) || 1;
+                marker.dataset.rouletteChip = denomination(layers[0]);
+                marker.style.setProperty("--stack", String(layers.length - 1));
+                marker.style.setProperty("--label-size", Math.min(0.31, 1.12 / marker.textContent.length));
+                layers.slice(1).forEach((value, index) => {
+                    const layer = document.createElement("i");
+                    layer.dataset.rouletteChip = denomination(value);
+                    layer.style.setProperty("--layer", index + 1);
+                    marker.append(layer);
+                });
             }
             button.classList.toggle("has-bet", amount > 0);
             button.classList.toggle("is-winner", Boolean(!spinning && latest && id === `straight:${latest.number}`));

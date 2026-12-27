@@ -48,12 +48,13 @@
         if (bet.type === "dozen") {
             return portrait
                 ? { x: STREET_RAIL + group + 0.5, y: 14.5, width: 1, height: 1 }
-                : { x: group * 4 + 3, y: 4.1, width: 4, height: 1 };
+                : { x: group * 4 + 3, y: 3.375, width: 4, height: 0.75 };
         }
         const outside = OUTSIDE_ORDER.indexOf(bet.id);
+        const slot = bet.id === "black" ? 2 : bet.id === "red" ? 3 : outside;
         return portrait
             ? { x: STREET_RAIL + outside % 3 + 0.5, y: 15.5 + Math.floor(outside / 3), width: 1, height: 1 }
-            : { x: outside * 2 + 2, y: 5.1, width: 2, height: 1 };
+            : { x: slot * 2 + 2, y: 4.125, width: 2, height: 0.75 };
     }
 
     function junctionPosition(bet, portrait) {
@@ -64,7 +65,7 @@
         }
         const center = meanCenter(bet.numbers, portrait);
         if (bet.type === "street" || bet.type === "sixline") {
-            return portrait ? { x: STREET_RAIL / 2, y: center.y } : { x: center.x, y: 3 + STREET_RAIL / 2 };
+            return portrait ? { x: STREET_RAIL / 2, y: center.y } : { x: center.x, y: 3 };
         }
         return center;
     }
@@ -81,7 +82,7 @@
         if (!["landscape", "portrait"].includes(orientation)) throw new RangeError("Geçerli bir rulet masa yönü gerekli.");
         const portrait = orientation === "portrait";
         const width = portrait ? 3.6 : 14;
-        const height = portrait ? 17 : 5.6;
+        const height = portrait ? 17 : 4.5;
         const unitWidth = portrait ? 70 : 44;
         const unitHeight = portrait ? 44 : 48;
         const spots = core.BET_DEFINITIONS.map((bet) => {

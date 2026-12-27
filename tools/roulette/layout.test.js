@@ -47,7 +47,7 @@ test("table bounds contain all cell and junction targets at their recommended as
         }
     }
     assert.deepEqual([createLayout("portrait").width, createLayout("portrait").height], [3.6, 17]);
-    assert.deepEqual([createLayout().width, createLayout().height], [14, 5.6]);
+    assert.deepEqual([createLayout().width, createLayout().height], [14, 4.5]);
 });
 
 test("individual cells and the 108 junction hit rectangles have no peer overlap", () => {
@@ -132,7 +132,7 @@ test("all zero splits, trios and the first four retain distinct boundary targets
     }
 });
 
-test("street and six-line targets use the side rail while outside cells preserve number coverage", () => {
+test("street and six-line targets follow the edge of the numbers while outside cells preserve number coverage", () => {
     for (const orientation of orientations) {
         const layout = createLayout(orientation);
         const spots = mapSpots(layout);
@@ -145,7 +145,10 @@ test("street and six-line targets use the side rail while outside cells preserve
                 almostEqual(spot.x, 0.3);
                 almostEqual(spot.y, children.reduce((sum, child) => sum + child.y, 0) / children.length);
             } else {
-                almostEqual(spot.y, 3.3);
+                almostEqual(spot.y, 3);
+                const dozen = spots.get("dozen:1");
+                almostEqual(spot.y, dozen.y - dozen.height / 2);
+                almostEqual(spot.y, children[0].y + children[0].height / 2);
                 almostEqual(spot.x, children.reduce((sum, child) => sum + child.x, 0) / children.length);
             }
         }
