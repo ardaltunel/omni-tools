@@ -91,8 +91,8 @@
     transform:translate(-50%,-50%) translateX(-52cqw) scale(.21);transition:transform .8s cubic-bezier(.45,0,.15,1);
     filter:drop-shadow(0 10px 9px #10060088)
 }
-.roulette-app[data-phase=spinning] .roulette-wheel-stage{transform:translate(-50%,-49%) scale(1.05)}
-.roulette-app[data-phase=spinning] .roulette-table-scroll{transform:translate(64%,0) scale(.89);opacity:.23;pointer-events:none}
+.roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{transform:translate(-50%,-49%) scale(1.05)}
+.roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-table-scroll{transform:translate(64%,0) scale(.89);opacity:.23;pointer-events:none}
 .roulette-table-scroll{position:absolute;inset:13.4% 5.8% 21.6% 7.8%;transition:transform .8s cubic-bezier(.45,0,.15,1),opacity .58s}
 .roulette-table{position:relative;isolation:isolate;width:100%;height:100%;transform:perspective(max(90cqw,96dvh)) rotateX(24deg);transform-origin:50% 50%;transform-style:flat}
 .roulette-far-edge{position:absolute;inset:0 0 auto;height:0;pointer-events:none}
@@ -132,8 +132,43 @@
     background:linear-gradient(120deg,#ffeba719,transparent 65%,#18080040),var(--dye);
     font-size:0;padding:0;width:52%;height:70%;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%)
 }
-.roulette-table-bet.is-winner{background:#ffcd4459;box-shadow:inset 0 0 0 2px #ffe990,inset 0 0 16px #ffde7d}
-.roulette-table-bet.is-winner:after{content:"";position:absolute;top:-6%;right:4%;width:22%;height:51%;background:radial-gradient(ellipse 50% 27% at 46% 21%,#fffdd8 2%,#fccc53 30%,#ae6416 70%,#653709 89%,transparent 100%),linear-gradient(90deg,#673008,#fac05a 26%,#ffda78 34%,#955310 76%,#f3b14d);border-radius:50% 50% 38% 38%;box-shadow:2px 4px 3px #210b008c;animation:rouletteDrop .42s ease-out}
+.roulette-table-bet:is(.is-winner,.is-landing){background:#ffcd4459;box-shadow:inset 0 0 0 2px #ffe990,inset 0 0 16px #ffde7d}
+.roulette-app[data-result-stage] .roulette-status{
+    bottom:14.6%;padding:2px;color:#ffe7aa;font:800 clamp(17px,2.15cqw,33px)/1.15 system-ui
+}
+.roulette-table-bet.is-landing{z-index:8}
+.roulette-table-bet.is-landing>.roulette-stake-marker{opacity:0;transition:opacity .25s}
+.roulette-result-pin{
+    --pin:clamp(13px,min(1.72cqw,3.3dvh),40px);
+    display:none;position:absolute;pointer-events:none;left:50%;top:50%;z-index:7;
+    width:var(--pin);height:calc(var(--pin)*2.1);translate:-50% -50%;transform-origin:50% 90%;
+    border-radius:50% 50% 42% 42% / 28% 28% 14% 14%;
+    background:linear-gradient(transparent 78%,#411b0466 80%,#ffea99 84%,#743309 90%,#371300),
+        linear-gradient(90deg,#57300f,#ac5f13 12%,#ffe187 25%,#fff6b5 32%,#cb811e 49%,#723306 78%,#d79a42 94%,#502409);
+    box-shadow:inset 0 0 0 1px #4a210796,2px 4px 3px #190b0599;
+}
+.roulette-result-pin:before{
+    content:"";position:absolute;inset:-3% -2% 59%;border-radius:50%;
+    background:radial-gradient(ellipse at 34% 21%,#fffce7 3%,#ffe892 15%,#dc9429 39%,#8c4609 58%,#542408 72%,#d79130 84%);
+    box-shadow:0 1px 0 #ffe595,0 3px 1px #4f2307
+}
+.roulette-result-pin:after{
+    content:"";position:absolute;inset:42% 9% 20%;border-radius:20%;
+    background:linear-gradient(110deg,transparent 32%,#fff8d680 50%,transparent 68%) 110% 0/280% 100%
+}
+.is-winner:not(.has-bet)>.roulette-result-pin,.is-landing>.roulette-result-pin{display:block}
+.is-landing>.roulette-result-pin{animation:roulettePinFall .64s both}
+.is-landing>.roulette-result-pin:after{animation:rouletteGlint .38s .3s both}
+@keyframes rouletteGlint{to{background-position:0 0}}
+@keyframes roulettePinFall{
+    0%{transform:translateY(-38dvh) rotate(-9deg);opacity:0;animation-timing-function:cubic-bezier(.35,0,.78,.45)}
+    8%{opacity:1}
+    59%{transform:translateY(0) rotate(1deg);animation-timing-function:ease-out}
+    72%{transform:translateY(-22%) rotate(4deg);animation-timing-function:ease-in}
+    85%{transform:translateY(0) rotate(-2deg);animation-timing-function:ease-out}
+    92%{transform:translateY(-5%) rotate(-1deg)}
+    100%{transform:none;opacity:1}
+}
 @keyframes rouletteDrop{from{transform:translateY(-95%);opacity:0}70%{transform:translateY(8%)}}
 .roulette-junction{
     z-index:3;border:0;border-radius:50%;background:transparent;box-shadow:none
@@ -159,7 +194,7 @@
 .roulette-app:is([data-phase=spinning],[data-reveal]) .roulette-bet-preview{display:none}
 .roulette-app:is([data-phase=spinning],[data-reveal]) .roulette-status{z-index:10;background:linear-gradient(90deg,transparent,#130f0bea 26% 74%,transparent);padding:12px;animation:rouletteFade .4s}
 @keyframes rouletteFade{from{opacity:0}}
-.roulette-app[data-reveal] .roulette-status{bottom:43%;font-size:clamp(13px,1.7cqw,25px);color:#ffe6b3;white-space:normal}
+.roulette-app[data-reveal] .roulette-status{bottom:14.7%;padding:3px;font-size:clamp(13px,1.45cqw,22px);color:#ffe6b3;white-space:normal}
 .roulette-history-section{position:absolute;top:5.5%;left:max(210px,22%);width:min(40%,calc(100% - 535px));translate:0 -50%;z-index:18;pointer-events:none}
 .roulette-history-row{--pocket:clamp(25px,2.9cqw,37px);--spacing:5px;--lead:7px;display:flex;gap:var(--lead);align-items:center;pointer-events:auto}
 .roulette-history{
@@ -302,10 +337,11 @@
     .roulette-table[data-orientation=portrait] .roulette-table-bet:not(.roulette-junction){font:800 min(4.2cqw,2.1dvh)/1 system-ui}
     .roulette-table-bet[data-bet-type=straight]:not([data-color=green]):before{inset:6% 12%;border-radius:50px}
     
-    .roulette-table-bet.is-winner:after{height:90%;width:12%}
+    .roulette-result-pin{--pin:clamp(8px,1.16dvh,14px);translate:-50% -50%}
+    .roulette-app[data-result-stage] .roulette-status{bottom:25%;font-size:17px}
     .roulette-wheel-stage{top:11%;left:83%;transform:translate(-50%,-50%) scale(.09)}
-    .roulette-app[data-phase=spinning] .roulette-wheel-stage{transform:translate(calc(-50% - 33cqw),calc(-50% + 28dvh)) scale(1)}
-    .roulette-app[data-phase=spinning] .roulette-table-scroll{opacity:.07}
+    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{transform:translate(calc(-50% - 33cqw),calc(-50% + 28dvh)) scale(1)}
+    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-table-scroll{opacity:.07}
     .roulette-bet-preview{top:auto;bottom:26.5%;font-size:10px;line-height:1.1}
     .roulette-status{bottom:24.4%;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .roulette-chips{left:3%;right:3%;justify-content:space-between;bottom:19%;gap:3px;overflow:auto;padding:8px 5px;scrollbar-width:none}

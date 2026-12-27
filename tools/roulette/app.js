@@ -96,6 +96,8 @@
 
     function adoptSavedGame(restored, snapshot) {
         spinToken += 1;
+        clearResultStage();
+        delete app.dataset.reveal;
         audio.stopSpin();
         wheel.cancel();
         cancelDrag();
@@ -149,6 +151,12 @@
             marker.hidden = true;
             marker.setAttribute("aria-hidden", "true");
             button.append(label, marker);
+            if (spot.type === "straight") {
+                const pin = document.createElement("span");
+                pin.className = "roulette-result-pin";
+                pin.setAttribute("aria-hidden", "true");
+                button.append(pin);
+            }
             table.append(button);
             return button;
         });
@@ -266,7 +274,7 @@
                 });
             }
             button.classList.toggle("has-bet", amount > 0);
-            button.classList.toggle("is-winner", Boolean(!spinning && latest && id === `straight:${latest.number}`));
+            button.classList.toggle("is-winner", Boolean(state.phase === "betting" && latest && id === `straight:${latest.number}`));
             const description = `${button.dataset.label}, ${bet.payoutMultiplier - 1}:1${amount ? `, bahis ${format.format(amount)} kredi` : ""}`;
             button.setAttribute("aria-label", description);
             button.title = description;
@@ -363,6 +371,33 @@
         audio.play(kind);
     }
 
+    function clearResultStage() {
+        delete app.dataset.resultStage;
+        table.querySelector?.(".is-landing")?.classList.remove("is-landing");
+    }
+
+    async function presentResult(number, token) {
+        const visible = () => token === spinToken && !document.hidden &&
+            panel.classList.contains("active") && !motion.matches;
+        if (!app.animate || !visible()) return;
+        const target = tableButtons.find(button => button.dataset.betId === `straight:${number}`);
+        app.dataset.resultStage = "pocket";
+        status.textContent = `${number} · ${colors[core.getColor(number)]}`;
+        await new Promise(resolve => window.setTimeout(resolve, 1050));
+        if (!visible()) return;
+
+        // Follow the actual camera transition, even when the viewport changes mid-spin.
+        app.dataset.resultStage = "return";
+        const camera = app.querySelector(".roulette-table-scroll");
+        await Promise.allSettled(camera.getAnimations().map(animation => animation.finished));
+        if (!visible()) return;
+
+        app.dataset.resultStage = "drop";
+        target.classList.add("is-landing");
+        const pin = target.querySelector(".roulette-result-pin");
+        await Promise.allSettled(pin.getAnimations().map(animation => animation.finished));
+    }
+
     async function animatePending() {
         if (!state.pending) return;
         const pendingId = state.pending.id;
@@ -393,10 +428,20 @@
         await walletOperation;
         if (token !== spinToken || finished?.cancelled || state.pending?.id !== pendingId) return;
         audio.stopSpin();
-        if (syncSavedGame()) return;
+        try {
+            await presentResult(number, token);
+        } catch {
+            // Visual effects must never prevent settlement.
+        }
+        if (token !== spinToken || state.pending?.id !== pendingId) return;
+        await walletOperation;
+        if (token !== spinToken || syncSavedGame()) return;
         const settlement = core.settleSpin(state);
         if (!settlement) return;
-        if (!(await save(settlement.state, settlement.result.payout))) return;
+        const accepted = await save(settlement.state, settlement.result.payout);
+        if (token !== spinToken) return;
+        clearResultStage();
+        if (!accepted) return;
         get("wheel").setAttribute("aria-label", `Rulet çarkı. Sonuç ${number}, ${colors[core.getColor(number)]}.`);
         const result = settlement.result;
         status.textContent = `${number} · ${colors[core.getColor(number)]} · Ödeme ${format.format(result.payout)} kredi. Net ${result.net >= 0 ? "+" : "−"}${format.format(Math.abs(result.net))}.`;
@@ -645,7 +690,7 @@
             cancelDrag();
             audio.stopSpin();
         }
-        else if (panel.classList.contains("active") && state.phase === "spinning" && !motion.matches) audio.startSpin();
+        else if (panel.classList.contains("active") && state.phase === "spinning" && !app.dataset.resultStage && !motion.matches) audio.startSpin();
     });
     new MutationObserver(() => {
         if (panel.classList.contains("active")) syncSavedGame();
@@ -653,7 +698,7 @@
         if (!panel.classList.contains("active")) {
             cancelDrag();
             audio.stopSpin();
-        } else if (state.phase === "spinning" && !motion.matches) audio.startSpin();
+        } else if (state.phase === "spinning" && !app.dataset.resultStage && !motion.matches) audio.startSpin();
     })
         .observe(panel, { attributes: true, attributeFilter: ["class"] });
 
