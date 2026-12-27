@@ -31,6 +31,66 @@
         box.append(node('b', value));
         return box;
     }
+    function hourlyStrip(data, day) {
+        const section = node('div', null, 'wx-hourly');
+        const head = node('div', null, 'wx-hour-head');
+        const title = node('h4', day ? 'Saatlik tahmin' : 'Önümüzdeki 24 saat');
+        const list = node('div', null, 'wx-hours');
+        list.tabIndex = 0;
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-label', day ? date(day, { day:'numeric', month:'long' }) + ' saatlik tahmin' : title.textContent);
+        head.append(title);
+        if (!day || day === data.daily.time[0]) {
+            const switcher = node('button', day ? '24 saat' : 'Bugün', 'wx-switch');
+            switcher.type = 'button';
+            switcher.onclick = () => {
+                const mode = day ? '' : data.daily.time[0];
+                el('hourly').dataset.day = mode;
+                el('hourly').replaceChildren(hourlyStrip(data, mode));
+                el('hourly').querySelector('.wx-switch')?.focus({ preventScroll:true });
+            };
+            head.append(switcher);
+            if (day) title.textContent = 'Bugün';
+        }
+        section.append(head, list);
+        const { hourly: h, current: c } = data;
+        const now = c.time?.slice(0, 13);
+        const times = h?.time || [];
+        const first = day ? times.findIndex(t => t.startsWith(day + 'T')) : times.findIndex(t => t.slice(0, 13) >= now);
+        if (first < 0) {
+            section.replaceChildren(head, node('p', 'Saatlik tahmin şu an mevcut değil.', 'wx-note'));
+            return section;
+        }
+        for (let i = first; i < times.length; i++) {
+            const time = times[i];
+            if (day ? !time.startsWith(day + 'T') : i >= first + 24) break;
+            const live = !day && i === first && time.slice(0, 13) === now;
+            const [icon, description] = condition(live ? c.weather_code : h.weather_code?.[i],
+                (live ? c.is_day : h.is_day?.[i]) === 0);
+            const temperature = number(live ? c.temperature_2m : h.temperature_2m?.[i]);
+            const rain = percent(h.precipitation_probability?.[i]);
+            const tile = node('div', null, 'wx-hour');
+            const label = live ? 'Şimdi' : clock(time);
+            const symbol = node('span', icon, 'wx-icon');
+            symbol.setAttribute('role', 'img');
+            symbol.setAttribute('aria-label', description);
+            const chance = node('span', rain, 'wx-rain');
+            chance.setAttribute('aria-label', 'Yağış olasılığı ' + rain);
+            if (!day && !live && label === '00:00') tile.dataset.midnight = 'true';
+            tile.title = description + ' · Yağış olasılığı ' + rain;
+            tile.append(node('span', label), symbol, node('b', temperature), chance);
+            list.append(tile);
+        }
+        for (const direction of [-1, 1]) {
+            const arrow = node('button', direction < 0 ? '‹' : '›');
+            arrow.type = 'button';
+            arrow.setAttribute('aria-label', direction < 0 ? 'Önceki saatler' : 'Sonraki saatler');
+            arrow.onclick = () => list.scrollBy({ left: direction * list.clientWidth * .8, behavior:'smooth' });
+            head.append(arrow);
+        }
+        return section;
+    }
+
     function render(place, data) {
         const { current: c, daily: d } = data;
         if (!Number.isFinite(c?.temperature_2m) || !d?.time?.length || !d.temperature_2m_min || !d.temperature_2m_max) {
@@ -40,6 +100,10 @@
         const min = Math.min(...low.filter(Number.isFinite)), max = Math.max(...high.filter(Number.isFinite));
         const [icon, label] = condition(c.weather_code, c.is_day === 0);
         const days = [];
+        const keep = !el('report').hidden;
+        const opened = keep ? [...el('days').children].filter(row => row.open).map(row => row.dataset.day) : [];
+        const offset = keep && el('hourly').dataset.date === d.time[0] ? el('hourly').querySelector('.wx-hours')?.scrollLeft : 0;
+        el('hourly').dataset.date = d.time[0];
         for (let i = 1; i < Math.min(11, d.time.length); i++) {
             const [symbol, description] = condition(d.weather_code?.[i]);
             const row = node('details'), title = node('summary');
@@ -61,7 +125,16 @@
             const details = node('div', null, 'wx-detail');
             details.append(stat('Hava', description), stat('Yağış olasılığı', rain), stat('En yüksek rüzgâr', number(d.wind_speed_10m_max?.[i], ' km/sa')),
                 stat('Gün doğumu', clock(d.sunrise?.[i])), stat('Gün batımı', clock(d.sunset?.[i])));
+            row.dataset.day = d.time[i];
             row.append(title, details);
+            const expand = () => {
+                if (row.open && !row.querySelector('.wx-hourly')) row.append(hourlyStrip(data, d.time[i]));
+            };
+            row.addEventListener('toggle', expand);
+            if (opened.includes(d.time[i])) {
+                row.open = true;
+                expand();
+            }
             days.push(row);
         }
         el('name').textContent = place.name;
@@ -71,6 +144,11 @@
         el('stats').replaceChildren(stat('Hissedilen', number(c.apparent_temperature)), stat('Nem', percent(c.relative_humidity_2m)),
             stat('Rüzgâr', number(c.wind_speed_10m, ' km/sa')), stat('Bugün min / maks', number(low[0]) + ' / ' + number(high[0])),
             stat('Yağış olasılığı', percent(d.precipitation_probability_max?.[0])));
+        const selected = keep && el('hourly').dataset.day === d.time[0] ? d.time[0] : '';
+        el('hourly').dataset.day = selected;
+        el('hourly').replaceChildren(hourlyStrip(data, selected));
+        const strip = el('hourly').querySelector('.wx-hours');
+        if (strip && offset) strip.scrollLeft = offset;
         el('days').replaceChildren(...days);
         el('report').hidden = false;
         return days.length;
@@ -108,6 +186,7 @@
         try {
             const data = await json('https://api.open-meteo.com/v1/forecast', {
                 latitude: place.latitude, longitude: place.longitude, timezone:'auto', forecast_days:11,
+                hourly:'temperature_2m,weather_code,precipitation_probability,is_day',
                 current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m',
                 daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset'
             });
