@@ -262,7 +262,7 @@
     content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:inherit
 }
 .roulette-stake-marker{
-    --diameter:clamp(24px,min(3.7cqw,6.4dvh),72px);
+    --diameter:clamp(22px,min(3.1cqw,5.4dvh),60px);
     --rise:clamp(2px,.31cqw,6px);
     position:absolute;z-index:3;left:50%;top:50%;translate:-50% calc(-50% - var(--stack)*var(--rise));
     width:var(--diameter);aspect-ratio:1;pointer-events:none;display:grid;place-items:center;
@@ -271,8 +271,15 @@
 }
 .roulette-stake-marker>i{position:absolute;inset:-1px;translate:0 calc(var(--layer)*var(--rise));z-index:calc(-1 - var(--layer))}
 .roulette-table-bet.has-bet{z-index:4}
-.roulette-table-bet.has-bet:not(.roulette-junction):not([data-bet-type=straight]):not([data-bet-type=column]) .roulette-stake-marker{left:78%}
 .roulette-table[data-orientation=portrait] .roulette-table-bet.has-bet .roulette-stake-marker{--label-size:.32}
+/* Keep the chip anchored to the bet center and the outside label readable beside it. */
+.roulette-table-bet.has-bet:is([data-bet-type=dozen],[data-bet-id=low],[data-bet-id=even],[data-bet-id=odd],[data-bet-id=high])>span:first-child{
+    position:absolute;left:17%;translate:-50% 0;font-size:min(1.35cqw,2.6dvh);white-space:nowrap
+}
+.roulette-table-bet.has-bet[data-bet-type=dozen]>span:first-child{left:25%;font-size:min(2cqw,3.4dvh)}
+.roulette-table[data-orientation=portrait] .roulette-table-bet.has-bet:not(.roulette-junction):not([data-bet-type=straight]):not([data-bet-type=column])>span:first-child{
+    left:20%;font-size:clamp(9px,2.6cqw,12px)
+}
 .roulette-junction.has-bet{z-index:6}
 @media(max-width:900px){#roulette .roulette-app{height:max(565px,calc(100dvh - 120px))}}
 @container roulette-app (max-width:850px){
@@ -325,8 +332,7 @@
     .roulette-bet-actions .roulette-button{font-size:12px;min-height:clamp(29px,5dvh,46px)}
     .roulette-spin,.roulette-refill{width:29%;right:3%;bottom:7%}
     .roulette-wagers-section{top:8%}
-    .roulette-stake-marker{--diameter:min(23px,2.9dvh);--rise:1.25px}
+    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:1.25px}
     .roulette-app[data-reveal] .roulette-status{bottom:24.5%;padding:5px;font-size:12px}
-    .roulette-table-bet.has-bet:not(.roulette-junction) .roulette-stake-marker{left:74%}
 }
 @media(prefers-reduced-motion:reduce){.roulette-app *,.roulette-app *:after{transition:none!important;animation:none!important}}
