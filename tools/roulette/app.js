@@ -48,6 +48,9 @@
     let ignoreChipClick = false;
     let tickTime = 0;
     let currentLayout = null;
+    let classic = false;
+    const mode = get("layout-mode");
+    const moreChips = get("more-chips");
     let focusedBet = "straight:0";
     const tableButtons = buildTable();
     const farEdge = table.ownerDocument?.createElement("i");
@@ -57,6 +60,25 @@
         table.append(farEdge);
     }
     buildChips();
+    mode?.addEventListener("click", () => {
+        classic = !classic;
+        applyTableLayout();
+    });
+    moreChips?.addEventListener("click", () => {
+        app.classList.toggle("high-chips", !app.classList.contains("high-chips"));
+        updateChipPage();
+    });
+
+    function updateChipPage() {
+        if (!moreChips) return;
+        const high = app.classList.contains("high-chips");
+        const hiddenSelection = high !== (selectedChip >= 500);
+        moreChips.textContent = (high ? "1–100" : "500+") + (hiddenSelection ? "\n✓ " + chipLabel(selectedChip) : "");
+        moreChips.classList.toggle("is-selected", hiddenSelection);
+        moreChips.setAttribute("aria-label", high ? "Küçük çipleri göster" : "Büyük çipleri göster");
+    }
+    app.classList.toggle("high-chips", selectedChip >= 500);
+    updateChipPage();
     applyTableLayout();
     const tableObserver = new ResizeObserver(applyTableLayout);
     tableObserver.observe(table);
@@ -106,6 +128,7 @@
         cancelDrag();
         state = restored;
         selectedChip = denominations.includes(snapshot.chip) ? snapshot.chip : selectedChip;
+        app.classList.toggle("high-chips", selectedChip >= 500);
         muted = snapshot.muted === true;
         soundVolume = Number.isFinite(snapshot.volume) ? Math.max(0, Math.min(1, snapshot.volume)) : soundVolume;
         audio.setMuted(muted);
@@ -165,19 +188,58 @@
         });
     }
 
+    // Keep direct taps separate from the precise line/corner targets of the classic table.
+    function compactLayout() {
+        const outside = ["low", "even", "black", "red", "odd", "high"];
+        const spots = layout.createLayout("portrait").spots.filter(spot => spot.kind === "cell").map(spot => {
+            const index = spot.numbers[0] - 1;
+            const group = Number(spot.id.split(":")[1]) - 1;
+            let col, row, width;
+            if (spot.type === "straight" && index >= 0) {
+                col = index % 6; row = 1 + Math.floor(index / 6); width = 1;
+            } else if (spot.type === "straight") {
+                col = 0; row = 0; width = 1.5;
+            } else if (spot.type === "column") {
+                col = (group + 1) * 1.5; row = 0; width = 1.5;
+            } else if (spot.type === "dozen") {
+                col = group * 2; row = 7; width = 2;
+            } else {
+                col = outside.indexOf(spot.id); row = 8; width = 1;
+            }
+            return { ...spot, x: col + width / 2, y: row + .5, width, height: 1,
+                shortLabel: spot.type === "column" ? `${group + 1}. sütun` : spot.shortLabel };
+        });
+        return { orientation: "compact", width: 6, height: 9, unitWidth: 54, unitHeight: 46, aspectRatio: 6 / 9, spots };
+    }
+
     function applyTableLayout() {
         const width = table.clientWidth || table.getBoundingClientRect().width;
         if (!width) return;
         // Match the CSS container, independent of the table insets.
-        const orientation = (app.clientWidth || width) <= 590 ? "portrait" : "landscape";
+        const shortLandscape = window.matchMedia("(orientation:landscape) and (max-height:520px) and (min-width:480px)").matches;
+        const mobile = !shortLandscape && (app.clientWidth || width) <= 590;
+        const lineBet = mobile && Object.keys(state.bets).some(id =>
+            ["split", "street", "corner", "sixline", "trio", "firstfour"].includes(core.getBet(id)?.type));
+        if (lineBet) classic = true;
+        const orientation = mobile ? (classic ? "portrait" : "compact") : "landscape";
+        if (mode) {
+            mode.textContent = classic ? "Hızlı masa" : "Klasik masa";
+            mode.disabled = !!lineBet || state.phase === "spinning";
+            if (lineBet) mode.textContent = "Çizgi bahsi";
+        }
         if (currentLayout?.orientation === orientation) return;
         cancelDrag();
-        currentLayout = layout.createLayout(orientation);
+        currentLayout = orientation === "compact" ? compactLayout() : layout.createLayout(orientation);
         table.dataset.orientation = orientation;
         table.style.aspectRatio = String(currentLayout.aspectRatio);
         const positions = new Map(currentLayout.spots.map((spot) => [spot.id, spot]));
+        if (!positions.has(focusedBet)) focusedBet = "straight:0";
         tableButtons.forEach((button) => {
             const spot = positions.get(button.dataset.betId);
+            button.hidden = !spot;
+            if (!spot) return;
+            button.tabIndex = spot.id === focusedBet ? 0 : -1;
+            if (button.firstElementChild) button.firstElementChild.textContent = spot.shortLabel;
             button.style.left = `${(spot.x - spot.width / 2) / currentLayout.width * 100}%`;
             button.style.top = `${(spot.y - spot.height / 2) / currentLayout.height * 100}%`;
             button.style.width = `${spot.width / currentLayout.width * 100}%`;
@@ -223,6 +285,10 @@
         const spinning = state.phase === "spinning" || walletBusy;
         wheel.setInteractive(!spinning && panel.classList.contains("active") && !document.hidden);
         app.dataset.phase = state.phase;
+        if (table.ownerDocument) {
+            applyTableLayout();
+            updateChipPage();
+        }
         get("balance").textContent = format.format(walletBalance);
         get("total").textContent = format.format(state.pending?.stake ?? core.totalBet(state)) + " kredi";
         const latest = state.history[0];

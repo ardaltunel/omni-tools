@@ -341,42 +341,93 @@
     .roulette-wheel-stage{transform:translate(-50%,-50%) translateX(-53cqw) scale(.18)}
     .roulette-bet-preview{font-size:11px}
 }
+#roulette-layout-mode,#roulette-more-chips{display:none}
+@media(max-width:630px){
+    #roulette .roulette-app{height:max(610px,calc(100dvh - 96px))}
+}
+@media not all and (orientation:landscape) and (max-height:520px) and (min-width:480px){
 @container roulette-app (max-width:590px){
-    .roulette-header{height:8%}
-    .roulette-app[data-phase=spinning] .roulette-history-section{display:none}
-    .roulette-history-section{top:10.9%;width:53%}
-    .roulette-history-row{--pocket:clamp(20px,3.1dvh,24px)}
+    .roulette-header,.roulette-app:before{height:54px}
+    .roulette-app:after{height:161px}
+    .roulette-header{inset-inline:12px}
+    .roulette-header .roulette-sound{width:39px;height:39px;min-height:39px}
+    .roulette-wallet{left:36%;right:auto;top:27px;max-width:32%}
+    .roulette-wallet-label svg,.roulette-bet-preview{display:none}
+    #roulette-total{font-size:clamp(13px,4cqw,17px);max-width:34%;line-height:1.1}
+    #roulette-total:before{content:"Bahis";display:block}
+    #roulette-total:before,.roulette-wallet-label{color:#f5ca8b;font:650 11px/1.35 system-ui}
+    .roulette-wallet-amount strong{font-size:clamp(13px,4cqw,17px)}
+    #roulette-layout-mode,#roulette-more-chips{position:absolute;display:grid;place-items:center;z-index:12;padding:0;touch-action:manipulation;font-size:12px}
+    #roulette-layout-mode{top:61px;left:3%;width:24%;height:36px;min-height:36px;border-radius:10px;font-size:clamp(10px,3cqw,13px)}
+    .roulette-history-section{top:79px;left:50%;width:40%}
+    .roulette-history-row{--pocket:clamp(21px,6cqw,27px);--spacing:4px}
     .roulette-history-number{font-size:11px}
-    .roulette-wallet{left:42%;right:auto;top:4%;max-width:27%;overflow-wrap:anywhere}
-    .roulette-wallet-label svg{display:none}
-    #roulette-total{font-size:14px;max-width:39%}
-    .roulette-header .roulette-sound{width:35px;min-height:35px;height:35px}
-    .roulette-app:before{height:8%}
-    .roulette-app:after{height:24%}
-    .roulette-table-scroll{inset:14% 5% 30%}
-    .roulette-table{transform:none}
-    .roulette-table :is([data-bet-id=black],[data-bet-id=red])>span:first-child{width:36%;height:78%}
-    .roulette-table-bet[data-bet-type=straight]>span:first-child{transform:none}
-    .roulette-app[data-phase=spinning] .roulette-status{bottom:26%}
-    .roulette-table-bet:not(.roulette-junction):not([data-bet-type=straight]){font-size:11px}
-    .roulette-table[data-orientation=portrait] .roulette-table-bet:not(.roulette-junction){font:800 min(4.2cqw,2.1dvh)/1 system-ui}
-    .roulette-table-bet[data-bet-type=straight]:not([data-color=green]):before{inset:6% 12%;border-radius:50px}
-    
-    .roulette-result-pin{--pin:clamp(8px,1.16dvh,14px);translate:-50% -50%}
-    .roulette-app[data-result-stage] .roulette-status{bottom:25%;font-size:17px}
-    .roulette-wheel-stage{top:11%;left:88%;transform:translate(-50%,-50%) scale(.09)}
-    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{transform:translate(calc(-50% - 38cqw),calc(-50% + 28dvh)) scale(1)}
+    .roulette-wheel-stage{top:79px;left:90%;transform:translate(-50%,-50%) scale(.1);transition:transform .8s,top .8s}
+    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{top:calc(50% - 50px);transform:translate(calc(-50% - 40cqw),-50%) scale(.97)}
     .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-table-scroll{opacity:.07}
-    .roulette-bet-preview{top:auto;bottom:26.5%;font-size:10px;line-height:1.1}
-    .roulette-status{bottom:24.4%;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .roulette-chips{left:3%;right:3%;justify-content:space-between;bottom:19%;gap:3px;overflow:auto;padding:8px 5px;scrollbar-width:none}
-    .roulette-chips .roulette-chip{--size:clamp(28px,9cqw,46px);font-size:9px}
-    .roulette-chip.is-selected{outline-offset:1px}
-    .roulette-bet-actions{left:3%;width:62%;bottom:7%}
-    .roulette-bet-actions .roulette-button{font-size:12px;min-height:clamp(29px,5dvh,46px)}
-    .roulette-spin,.roulette-refill{width:29%;right:3%;bottom:7%}
-    .roulette-stake-marker{--diameter:clamp(17px,2.5dvh,20px);--rise:min(2px,calc(5px / max(1,var(--stack))))}
-    .roulette-stake-marker>b{top:50%;right:auto;left:100%;translate:0 -36%;padding:1px 2px;font-size:8px}
-    .roulette-app[data-reveal] .roulette-status{bottom:24.5%;padding:5px;font-size:12px}
+    .roulette-table-scroll{inset:104px 15px 204px}
+    .roulette-table{transform:none}
+    .roulette-table[data-orientation=portrait]{width:101.3%;left:-4.55%}
+    .roulette-table-bet[data-bet-type=straight]>span:first-child{transform:none}
+    .roulette-table[data-orientation=compact] .roulette-table-bet{font:800 clamp(16px,5cqw,22px)/1 system-ui;color:#fff4d7;border:1px solid #ffe19c55}
+    .roulette-table[data-orientation=compact] .roulette-table-bet:not([data-bet-type=straight]){font-size:clamp(11px,3.45cqw,15px)}
+    .roulette-table[data-orientation=compact] .roulette-table-bet[data-bet-type=straight]:not([data-color=green]):before{inset:3px;border-radius:9px;mask-image:none;opacity:1;box-shadow:inset 0 1px 1px #fff6,inset 0 -3px 3px #0003,0 2px 3px #002a1c99}
+    .roulette-table[data-orientation=compact] [data-color=green]{background:#068963}
+    .roulette-table[data-orientation=compact] [data-bet-type=column]{background:#042a254f}
+    .roulette-table[data-orientation=compact] [data-bet-type=dozen]{background:#fada8117}
+    .roulette-table[data-orientation=compact] .has-bet:not([data-color])>span:first-child{position:static;translate:none;font-size:inherit;opacity:.2}
+    .roulette-table[data-orientation=compact] [data-bet-type=straight].has-bet>span:first-child{
+        translate:-23% 0;justify-self:start;margin-left:15%;font-size:clamp(11px,3.45cqw,16px)
+    }
+    .roulette-table[data-orientation=compact] [data-bet-type=straight].has-bet>.roulette-stake-marker{
+        left:70%;--diameter:clamp(17px,5.75cqw,26px)
+    }
+    .roulette-table[data-orientation=compact] .roulette-stake-marker>b{translate:15% -35%}
+    .roulette-table[data-orientation=compact] [data-bet-type=column].has-bet>span:first-child,
+    .roulette-table[data-orientation=compact] [data-bet-type=dozen].has-bet>span:first-child{
+        opacity:1;justify-self:start;margin-left:6%;font-size:clamp(9px,2.7cqw,13px)
+    }
+    .roulette-table[data-orientation=compact] :is([data-bet-type=column],[data-bet-type=dozen])>.roulette-stake-marker{left:76%}
+    .roulette-table[data-orientation=portrait] .roulette-table-bet:not(.roulette-junction){font:800 clamp(11px,1.85dvh,16px)/1 system-ui}
+    .roulette-table[data-orientation=portrait] .roulette-table-bet[data-bet-type=straight]:not([data-color=green]):before{inset:6% 12%;border-radius:50px}
+    .roulette-result-pin{--pin:clamp(9px,1.6dvh,15px)}
+    .roulette-table[data-orientation=portrait] .roulette-result-pin{--pin:clamp(7px,1.1dvh,11px)}
+    .roulette-app .roulette-status,.roulette-app:is([data-phase=spinning],[data-result-stage],[data-reveal]) .roulette-status{
+        inset:auto 13px 165px;height:38px;display:grid;place-items:center;font:650 clamp(11px,3.25cqw,14px)/1.2 system-ui;padding:0 4px;text-wrap:balance
+    }
+    .roulette-app[data-reveal] .roulette-status{color:#ffe5a9}
+    .roulette-chips{left:3%;right:19%;justify-content:space-around;bottom:128px;gap:0;overflow:visible}
+    .roulette-chips .roulette-chip{--size:clamp(36px,12.1cqw,47px);font-size:clamp(10px,3.1cqw,13px)}
+    .roulette-app:not(.high-chips) .roulette-chips .roulette-chip:nth-child(n+6),
+    .roulette-app.high-chips .roulette-chips .roulette-chip:nth-child(-n+5){display:none}
+    #roulette-more-chips{right:3%;width:15%;height:43px;bottom:106px;border-radius:12px}
+    .roulette-chip.is-selected{outline-offset:2px;transform:translateY(-3px)}
+    .roulette-bet-actions{left:3%;width:59%;bottom:52px;gap:5px}
+    .roulette-bet-actions .roulette-button{font-size:clamp(11px,3.25cqw,14px);min-height:41px;border-radius:10px}
+    .roulette-spin,.roulette-refill{width:33%;right:3%;bottom:52px;min-height:85px;border-radius:18px;font-size:clamp(14px,4cqw,18px)}
+    .roulette-spin:before{content:"↻";display:block;font:700 31px/1 Arial;margin-bottom:4px}
+    .roulette-stake-marker{--diameter:clamp(21px,6.8cqw,29px);--rise:min(2px,calc(7px / max(1,var(--stack))))}
+    .roulette-table[data-orientation=portrait] .roulette-stake-marker{--diameter:17px}
+    .roulette-stake-marker>b{font-size:8px}
+}
+    #roulette-more-chips.is-selected{border-color:#ffdc85;color:#ffdc85;white-space:pre-line;line-height:1.25}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:480px){
+    #roulette .roulette-app:not(.expanded):not(:fullscreen){height:max(320px,calc(100dvh - 80px))}
+    .roulette-bet-preview{display:none}
+    .roulette-header,.roulette-app:before{height:42px}
+    .roulette-wallet,.roulette-history-section{top:21px}
+    .roulette-table-scroll{inset:51px 3% 92px 6%}
+    .roulette-table{transform:none}
+    .roulette-wheel-stage{transform:translate(-50%,-50%) translateX(-47cqw) scale(.12);transition:none}
+    .roulette-app:after{height:64px}
+    .roulette-app .roulette-status,.roulette-app:is([data-result-stage],[data-reveal],[data-phase=spinning]) .roulette-status{bottom:67px;padding:2px;font-size:11px}
+    .roulette-chips,.roulette-bet-actions,.roulette-spin,.roulette-refill{bottom:32px}
+    .roulette-chips{left:1%;gap:.9cqw}
+    .roulette-chips .roulette-chip{--size:min(5.4cqw,42px)}
+    .roulette-bet-actions{width:25%;right:16%}
+    .roulette-bet-actions .roulette-button{min-height:27px;font-size:10px}
+    .roulette-spin,.roulette-refill{font-size:12px}
+    .roulette-result-pin{--pin:min(2.3cqw,4dvh)}
 }
 @media(prefers-reduced-motion:reduce){.roulette-app *,.roulette-app *:after{transition:none!important;animation:none!important}}
