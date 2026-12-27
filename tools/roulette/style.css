@@ -1,4 +1,8 @@
 #roulette.active{padding:0;border:0;background:transparent;min-height:0}
+#roulette .roulette-app,#roulette .roulette-app *{
+    -webkit-user-select:none;
+    user-select:none;
+}
 #roulette .roulette-app{
     --roulette-gold:#ffd689;--roulette-cream:#fff1d4;--roulette-muted:#dcccae;--roulette-line:#bd955c77;
     --wood:linear-gradient(#fff3ce54,#44170055 9%,#261103a6 92%,#150904),radial-gradient(ellipse at 55% 0%,#be804599,transparent 64%),repeating-linear-gradient(177deg,#54291688,#75381566 2px,#57251077 5px,#8f522855 13px),#5e341c;
