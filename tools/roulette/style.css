@@ -15,7 +15,7 @@
 #roulette .roulette-app:is(:fullscreen,.expanded){position:fixed;inset:0;width:100%;height:100dvh;z-index:1100;border-radius:0;overflow:hidden}
 .roulette-app:before,.roulette-app:after{content:"";position:absolute;inset:0 0 auto;height:11%;background:var(--wood);border-bottom:2px solid #e1ac5d;box-shadow:inset 0 2px 3px #ffd38566,0 5px #251108,0 9px 16px #100400ab;z-index:-1}
 .roulette-app:after{inset:auto 0 0;height:14%;box-shadow:inset 0 2px 4px #fff4b399,0 -3px #a57641,0 -5px #2c1108,0 -10px 16px #13080070;border:0}
-.roulette-header{position:absolute;inset:0 2.3% auto;display:flex;align-items:center;gap:10px;height:11%;z-index:20}
+.roulette-header{pointer-events:none;position:absolute;inset:0 2.3% auto;display:flex;align-items:center;gap:10px;height:11%;z-index:20}
 .roulette-app [hidden] { display: none !important; }
 .roulette-app :where(button, input) { font: inherit; }
 
@@ -39,6 +39,7 @@
 .roulette-button:hover:not(:disabled) { border-color: var(--roulette-gold); background: #354136; }
 .roulette-app button:disabled { opacity: 0.46; cursor: default; }
 .roulette-app button:focus-visible,.roulette-app input:focus-visible { outline: 2px solid #f5db9f; outline-offset: 3px; }
+.roulette-header>*{pointer-events:auto}
 .roulette-volume-control { position: relative; z-index: 20; flex: 0 0 auto; }
 .roulette-sound[data-muted="true"] .waves, .roulette-sound[data-muted="false"] .mute { display: none; }
 .roulette-sound { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 19px; }
@@ -195,18 +196,29 @@
 .roulette-app:is([data-phase=spinning],[data-reveal]) .roulette-status{z-index:10;background:linear-gradient(90deg,transparent,#130f0bea 26% 74%,transparent);padding:12px;animation:rouletteFade .4s}
 @keyframes rouletteFade{from{opacity:0}}
 .roulette-app[data-reveal] .roulette-status{bottom:14.7%;padding:3px;font-size:clamp(13px,1.45cqw,22px);color:#ffe6b3;white-space:normal}
-.roulette-history-section{position:absolute;top:5.5%;left:max(210px,22%);width:min(40%,calc(100% - 535px));translate:0 -50%;z-index:18;pointer-events:none}
-.roulette-history-row{--pocket:clamp(25px,2.9cqw,37px);--spacing:5px;--lead:7px;display:flex;gap:var(--lead);align-items:center;pointer-events:auto}
+.roulette-history-section{position:absolute;top:5.5%;left:50%;width:56%;translate:-50% -50%;z-index:18;pointer-events:none}
+.roulette-history-row{--pocket:clamp(27px,2.6cqw,38px);--spacing:clamp(4px,.45cqw,8px);--lead:calc(var(--spacing) + 5px);display:flex;justify-content:center;gap:var(--lead);align-items:center}
 .roulette-history{
     /* Reserve the latest result, then fit only whole pockets in the scroll area. */
     --step:calc(var(--pocket) + var(--spacing));
     max-width:calc(round(down, 100% - var(--lead) - var(--pocket) + var(--spacing), var(--step)) - var(--spacing));
-    display:flex;gap:var(--spacing);overflow:auto;scroll-snap-type:x mandatory;list-style:none;padding:0;margin:0;scrollbar-width:none}
+    display:flex;pointer-events:auto;gap:var(--spacing);overflow:auto;scroll-snap-type:x mandatory;list-style:none;padding:0;margin:0;scrollbar-width:none}
 .roulette-history>li{flex:none;scroll-snap-align:start}
-.roulette-history-row [data-color=red]{--history-pocket:#b22920}
-.roulette-history-row [data-color=green]{--history-pocket:#087344}
-.roulette-history-number{display:grid;place-items:center;width:var(--pocket);aspect-ratio:1;border-radius:50%;background:var(--history-pocket,#181310);border:1px solid #ffdc995c;font-size:13px}
-.roulette-history-newest span.roulette-history-number{border:2px solid #ffdb83;color:white}
+.roulette-history-newest{flex:none;pointer-events:auto}
+.roulette-history-row [data-color=red]{--history-pocket:#b72a20}
+.roulette-history-row [data-color=green]{--history-pocket:#00734e}
+.roulette-history-number{
+    box-sizing:border-box;display:grid;place-items:center;width:var(--pocket);height:var(--pocket);
+    border:1px solid #f8d99c75;border-radius:50%;color:#fff7e5;
+    background:linear-gradient(165deg,#fff2,transparent 44%,#0003),var(--history-pocket,#201a17);
+    box-shadow:inset 0 1px 1px #fff2,inset 0 -2px 3px #14050044;
+    font:700 clamp(13px,1cqw,17px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 2px #140500aa
+}
+.roulette-history-newest .roulette-history-number{
+    border-color:#ffe5a1;outline:2px solid #efbf68;outline-offset:2px;
+    box-shadow:0 0 12px #ed9e354d,inset 0 1px 2px #fff3;color:white
+}
 
 
 
@@ -303,10 +315,11 @@
 .roulette-junction.has-bet{z-index:6}
 @media(max-width:900px){#roulette .roulette-app{height:max(565px,calc(100dvh - 120px))}}
 @container roulette-app (max-width:850px){
-    .roulette-history-section{width:23%;left:22%}
+    .roulette-history-section{width:38%}
+    #roulette-total{max-width:27%}
     .roulette-chips{left:1.8%;gap:1cqw}
     .roulette-chips .roulette-chip{--size:5.5cqw}
-    .roulette-wallet{bottom:auto;top:5.5%;translate:0 -50%;left:48%;z-index:19}
+    .roulette-wallet{bottom:auto;top:5.5%;translate:0 -50%;right:calc(2.3% + 90px);left:auto;max-width:13%;overflow-wrap:anywhere;z-index:19}
     .roulette-wallet-label{font-size:10px}
     .roulette-wallet-amount strong{font-size:14px}
     .roulette-header{gap:5px}
@@ -319,10 +332,10 @@
 @container roulette-app (max-width:590px){
     .roulette-header{height:8%}
     .roulette-app[data-phase=spinning] .roulette-history-section{display:none}
-    .roulette-history-section{top:10.6%;left:3%;width:59%}
-    .roulette-history-row{--pocket:23px}
+    .roulette-history-section{top:10.9%;width:53%}
+    .roulette-history-row{--pocket:clamp(20px,3.1dvh,24px)}
     .roulette-history-number{font-size:11px}
-    .roulette-wallet{left:42%;top:4%;max-width:27%;overflow-wrap:anywhere}
+    .roulette-wallet{left:42%;right:auto;top:4%;max-width:27%;overflow-wrap:anywhere}
     .roulette-wallet-label svg{display:none}
     #roulette-total{font-size:14px;max-width:39%}
     .roulette-header .roulette-sound{width:35px;min-height:35px;height:35px}
@@ -339,8 +352,8 @@
     
     .roulette-result-pin{--pin:clamp(8px,1.16dvh,14px);translate:-50% -50%}
     .roulette-app[data-result-stage] .roulette-status{bottom:25%;font-size:17px}
-    .roulette-wheel-stage{top:11%;left:83%;transform:translate(-50%,-50%) scale(.09)}
-    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{transform:translate(calc(-50% - 33cqw),calc(-50% + 28dvh)) scale(1)}
+    .roulette-wheel-stage{top:11%;left:88%;transform:translate(-50%,-50%) scale(.09)}
+    .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-wheel-stage{transform:translate(calc(-50% - 38cqw),calc(-50% + 28dvh)) scale(1)}
     .roulette-app[data-phase=spinning]:not([data-result-stage=return],[data-result-stage=drop]) .roulette-table-scroll{opacity:.07}
     .roulette-bet-preview{top:auto;bottom:26.5%;font-size:10px;line-height:1.1}
     .roulette-status{bottom:24.4%;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
