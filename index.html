@@ -40,7 +40,7 @@
     <!-- catalog:routes:end -->
     <script>window.coi = { quiet: true, doReload: () => {} };</script>
     <script src="coi-serviceworker.min.js" defer></script>
-    <link rel="preload" as="script" href="index.js?v=home14" fetchpriority="high">
+    <link rel="preload" as="script" href="index.js?v=home15" fetchpriority="high">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="google-site-verification" content="WhMumUYTcsUfTcXBMlek_AFSOMQFO66puERKoP0kpbE">
     <title>Omni Tools | Arda Altunel</title>
@@ -67,6 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Mukta:wght@500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="tools/chess-coach/chessboard-1.0.0.min.css">
     <link rel="stylesheet" href="style.css?v=113">
+    <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=5">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=9">
@@ -252,7 +253,7 @@
                 </button>
                 <button class="nav-item" data-tool="crypto" data-category="Finans"
                     data-search="crypto kripto para coin bitcoin ethereum btc eth altcoin fiyat kur piyasa market canlı değer değişim yükselen düşen finans takip"
-                    data-description="Popüler kripto para fiyatlarını ve değişimleri takip et." type="button">
+                    data-description="İlk 50 kripto parayı TL ve USD cinsinden takip et." type="button">
                     <span>Kripto Kurları</span>
                 </button>
                 <button class="nav-item" data-tool="kullanici-adi-arastirma" data-category="OSINT"
@@ -819,7 +820,7 @@
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="crypto" data-category="gunluk" aria-label="Kripto Kurları uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">Kripto Kurları</span><small class="app-home-card-description">Popüler kripto para fiyatlarını ve değişimleri takip et.</small></span>
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Kripto Kurları</span><small class="app-home-card-description">İlk 50 kripto parayı TL ve USD cinsinden takip et.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                         </div>
@@ -1488,29 +1489,34 @@
             </section>
 
             <section id="crypto" class="tool-panel" aria-labelledby="crypto-title">
-                <div class="panel-heading">
-                    <div>
-                        <h2 id="crypto-title">Kripto Kurları</h2>
-                        <p>Popüler coin fiyatları ve 24 saatlik değişim.</p>
+                <div class="cm-head">
+                    <div><h2 id="crypto-title">Kripto Kurları</h2><p id="cm-time" role="status">Piyasa verileri alınıyor…</p></div>
+                    <div class="cm-tools">
+                        <div id="cm-unit" role="group" aria-label="Para birimi">
+                            <button data-unit="USD">USD</button><button data-unit="TRY">TL</button>
+                        </div>
+                        <button id="cm-refresh" aria-label="Fiyatları yenile" title="Fiyatları yenile">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> Yenile
+                        </button>
                     </div>
-                    <button id="refresh-crypto" class="primary-button" type="button">Fiyatları Yenile</button>
                 </div>
-                <div class="crypto-layout">
-                    <div id="crypto-list" class="crypto-list">
-                        <div class="empty-state crypto-empty">
-                            <strong>Fiyatlar hazır değil</strong>
-                            <span>Güncel fiyatları görmek için yenile butonuna bas.</span>
-                        </div>
+                <div id="cm-body" hidden>
+                    <div class="cm-grid">
+                        <div class="cm-focus" id="cm-focus"></div>
+                        <div class="cm-summary" id="cm-summary"></div>
                     </div>
-                    <aside class="crypto-side">
-                        <strong>Piyasa Özeti</strong>
-                        <p>Popüler coinlerin USD fiyatı ve 24 saatlik değişimi tek listede gösterilir.</p>
-                        <div class="crypto-side-list">
-                            <span>CoinGecko API</span>
-                            <span>24 saatlik değişim</span>
-                            <span>Manuel yenileme</span>
+                    <div class="cm-toolbar">
+                        <div id="cm-filters" role="group" aria-label="Piyasa filtresi">
+                            <button data-filter="all">Tümü</button><button data-filter="stars">Favoriler</button>
+                            <button data-filter="up">Yükselenler</button><button data-filter="down">Düşenler</button>
                         </div>
-                    </aside>
+                        <input id="cm-search" type="search" placeholder="Coin veya sembol ara" aria-label="Coin veya sembol ara" autocomplete="off">
+                    </div>
+                    <div class="cm-market">
+                        <div class="cm-row cm-columns" id="cm-columns"></div>
+                        <div id="cm-rows"></div>
+                    </div>
+                    <p class="cm-foot">İlk 50 kripto para piyasa değerine göre seçilir. Veriler ekran açıkken dakikada bir yenilenir. <a id="cm-source" target="_blank" rel="noopener"></a></p>
                 </div>
             </section>
 
@@ -6047,7 +6053,8 @@ Disallow:</code></pre>
             delete document.documentElement.dataset.initialTool;
         })();
     </script>
-    <script src="index.js?v=home14"></script>
+    <script src="index.js?v=home15"></script>
+    <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>
     <script src="tools/ambient-display/app.js?v=8"></script>

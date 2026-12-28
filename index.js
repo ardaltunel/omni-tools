@@ -139,9 +139,6 @@ function activateTool(tool, options = {}) {
     updatePageMetadata(tool);
     document.dispatchEvent(new CustomEvent("tool-activated", { detail: { tool } }));
 
-    if (tool === "crypto" && !cryptoPricesLoaded) {
-        fetchCryptoPrices();
-    }
     return true;
 }
 
@@ -1259,73 +1256,6 @@ async function copyPassword() {
     await navigator.clipboard.writeText(passwordOutput.value);
     button.textContent = "Kopyalandı";
     setTimeout(() => button.textContent = "Kopyala", 1200);
-}
-
-const cryptoList = document.getElementById("crypto-list");
-const refreshCryptoButton = document.getElementById("refresh-crypto");
-const cryptoIds = ["bitcoin", "tether", "ethereum", "litecoin", "cardano", "dogecoin"];
-const cryptoNames = {
-    bitcoin: "Bitcoin",
-    tether: "Tether",
-    ethereum: "Ethereum",
-    litecoin: "Litecoin",
-    cardano: "Cardano",
-    dogecoin: "Dogecoin",
-};
-let cryptoPricesLoaded = false;
-
-refreshCryptoButton.addEventListener("click", () => {
-    cryptoPricesLoaded = false;
-    fetchCryptoPrices();
-});
-
-async function fetchCryptoPrices() {
-    if (cryptoPricesLoaded) return;
-    cryptoPricesLoaded = true;
-    refreshCryptoButton.disabled = true;
-    refreshCryptoButton.textContent = "Yükleniyor";
-    cryptoList.innerHTML = `
-        <div class="empty-state crypto-empty is-loading">
-            <strong>Fiyatlar yükleniyor</strong>
-            <span>CoinGecko üzerinden güncel piyasa verisi alınıyor.</span>
-        </div>
-    `;
-    const url = `https://api.coingecko.com/api/v3/simple/price?ids=${cryptoIds.join("%2C")}&vs_currencies=usd&include_24hr_change=true`;
-
-    try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("CoinGecko yanıt vermedi.");
-        const data = await response.json();
-        cryptoList.innerHTML = cryptoIds.map((coin) => {
-            const coinInfo = data[coin];
-            if (!coinInfo) return "";
-            const change = Number(coinInfo.usd_24h_change || 0);
-            return `
-                <article class="coin ${change < 0 ? "falling" : "rising"}">
-                    <img src="tools/assets/crypto/${coin}.png" alt="${coin}">
-                    <div class="coin-name">
-                        <h3>${cryptoNames[coin] || coin}</h3>
-                        <span>/USD</span>
-                    </div>
-                    <div class="coin-price">
-                        <strong>$${Number(coinInfo.usd).toLocaleString("en-US")}</strong>
-                        <span class="coin-change">${change.toFixed(3)}%</span>
-                    </div>
-                </article>
-            `;
-        }).join("");
-    } catch (error) {
-        cryptoPricesLoaded = false;
-        cryptoList.innerHTML = `
-            <div class="empty-state crypto-empty error">
-                <strong>Fiyatlar alınamadı</strong>
-                <span>${error.message} Daha sonra tekrar deneyin.</span>
-            </div>
-        `;
-    } finally {
-        refreshCryptoButton.disabled = false;
-        refreshCryptoButton.textContent = "Fiyatları Yenile";
-    }
 }
 
 const qrText = document.getElementById("qr-text");
