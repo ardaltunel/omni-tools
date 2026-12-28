@@ -10,6 +10,8 @@ const elements = {
     copyButton: byId("copy-button"),
     refreshButton: byId("refresh-button"),
     sourceState: byId("source-state"),
+    details: byId("details"),
+    detailsText: byId("details-text"),
     sourceMeta: byId("source-meta"),
     message: byId("message"),
     error: byId("error"),
@@ -121,14 +123,23 @@ function setError(message = "") {
     elements.error.textContent = message;
 }
 
-function renderSourceStatus({ stateName, label, meta }) {
+function renderSourceStatus({ stateName, label, meta, cache }) {
     if (elements.sourceState) {
         elements.sourceState.dataset.state = stateName;
         elements.sourceState.textContent = label;
     }
     if (elements.sourceMeta) {
-        elements.sourceMeta.textContent = meta;
+        elements.sourceMeta.textContent = cache ? `Son kontrol · ${formatCheckedAt(cache.fetchedAt)}` : meta;
     }
+    if (elements.details && elements.detailsText) {
+        elements.details.hidden = !cache;
+        elements.detailsText.textContent = cache ? getSourceDetails(cache) : "";
+        if (!cache) elements.details.open = false;
+    }
+    updateSourceButtons();
+}
+
+function updateSourceButtons() {
     if (elements.copyButton) {
         elements.copyButton.disabled = state.checking;
         elements.copyButton.textContent = state.checking ? "Kod hazırlanıyor…" : "Güncel kodu kopyala";
@@ -144,11 +155,11 @@ function applySource(cache) {
     state.hash = cache.hash || "";
 }
 
-function getSourceMeta(cache) {
+function getSourceDetails(cache) {
     const hash = cache.hash ? ` · SHA-256 ${cache.hash.slice(0, 12)}` : "";
-    const size = new Intl.NumberFormat("tr-TR").format(Math.ceil(cache.source.length / 1_024));
+    const size = new Intl.NumberFormat("tr-TR").format(Math.ceil(new TextEncoder().encode(cache.source).length / 1_024));
     const sourceLabel = cache.sourceLabel ? ` · ${cache.sourceLabel}` : "";
-    return `Son denetleme: ${formatCheckedAt(cache.fetchedAt)} · ${size} KB${hash}${sourceLabel}`;
+    return `${size} KB${sourceLabel}${hash}`;
 }
 
 async function fetchLatestSource({ force = false } = {}) {
@@ -160,7 +171,7 @@ async function fetchLatestSource({ force = false } = {}) {
         renderSourceStatus({
             stateName: "cached",
             label: "Güncel sürüm hazır",
-            meta: `${getSourceMeta(cached)} · Sonraki otomatik denetleme 24 saat içinde.`,
+            cache: cached,
         });
         return state.source;
     }
@@ -191,7 +202,7 @@ async function fetchLatestSource({ force = false } = {}) {
         renderSourceStatus({
             stateName: "ready",
             label: "Güncel sürüm hazır",
-            meta: `${getSourceMeta(nextCache)} · Kaynak betik çalıştırılmadan yalnızca kopyalanmaya hazır.`,
+            cache: nextCache,
         });
     } catch (error) {
         if (cached) {
@@ -199,7 +210,7 @@ async function fetchLatestSource({ force = false } = {}) {
             renderSourceStatus({
                 stateName: "cached",
                 label: "Önbellekteki sürüm hazır",
-                meta: `${getSourceMeta(cached)} · Yeni sürüm şu anda denetlenemedi.`,
+                cache: cached,
             });
             setError("GitHub'a ulaşılamadı; son indirilen sürümü kullanabilirsin.");
         } else {
@@ -212,19 +223,7 @@ async function fetchLatestSource({ force = false } = {}) {
         }
     } finally {
         state.checking = false;
-        if (state.source) {
-            renderSourceStatus({
-                stateName: elements.sourceState?.dataset.state || "ready",
-                label: elements.sourceState?.textContent || "Güncel sürüm hazır",
-                meta: elements.sourceMeta?.textContent || "Kaynak betik kopyalanmaya hazır.",
-            });
-        } else if (elements.refreshButton) {
-            elements.refreshButton.disabled = false;
-            if (elements.copyButton) {
-                elements.copyButton.disabled = false;
-                elements.copyButton.textContent = "Güncel kodu kopyala";
-            }
-        }
+        updateSourceButtons();
     }
 
     return state.source;
