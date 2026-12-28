@@ -103,7 +103,7 @@
     <link rel="stylesheet" href="tools/omni-ai/style.css?v=11">
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=5">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
-    <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=4">
+    <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
     <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=3">
@@ -2541,23 +2541,33 @@ Disallow:</code></pre>
             </section>
 
             <section id="ats-cv-kontrolu" class="tool-panel ats-cv-panel" aria-labelledby="ats-cv-title">
-                <div class="panel-heading ats-cv-heading">
-                    <div>
-                        <span class="ats-cv-eyebrow">Kariyer Aracı</span>
+                <div class="ats-cv-workspace">
+                <header class="ats-cv-heading">
+                    <div class="ats-cv-intro">
+                        <span class="ats-cv-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h5m6 0h5v4M4 15v4h5m6 0h5v-4M2 12h20"/></svg> Özgeçmiş analizi</span>
                         <h2 id="ats-cv-title">ATS CV Kontrolü</h2>
-                        <p>CV'nizin ATS uyumluluğunu analiz edin, eksikleri görün ve iş ilanlarıyla eşleşmesini kontrol edin.</p>
+                        <p>CV’nizin okunabilirliğini kontrol edin. İş ilanını da ekleyerek eksik anahtar kelimeleri ve güçlü yönlerinizi görün.</p>
+                        <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8 11l3 3 5-5"/></svg> Dosyanız cihazınızda işlenir</small>
                     </div>
-                </div>
+                    <div class="ats-cv-art" aria-hidden="true">
+                        <div class="ats-cv-plane">
+                            <div class="ats-cv-base"></div>
+                            <div class="ats-cv-paper"><i></i><b></b><span></span></div>
+                            <div class="ats-cv-light"></div>
+                            <div class="ats-cv-seal"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+                        </div>
+                    </div>
+                </header>
 
                 <form id="ats-cv-form" class="ats-cv-input-card" novalidate>
                     <div class="ats-cv-input-grid">
                         <div class="ats-cv-upload-column">
-                            <div class="ats-cv-field-heading"><label id="ats-cv-upload-label" for="ats-cv-file">CV Dosyası</label><span>Zorunlu</span></div>
+                            <div class="ats-cv-field-heading"><label id="ats-cv-upload-label" for="ats-cv-file">CV dosyası</label><span>Zorunlu</span></div>
                             <input id="ats-cv-file" type="file" accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,.pdf,.docx,.txt" hidden>
                             <div id="ats-cv-drop-zone" class="ats-cv-drop-zone" role="button" tabindex="0" aria-labelledby="ats-cv-upload-label" aria-describedby="ats-cv-file-help ats-cv-status">
-                                <span class="ats-cv-upload-icon" aria-hidden="true">CV</span>
-                                <div><strong>CV'nizi buraya bırakın</strong><p>veya cihazınızdan bir dosya seçin</p></div>
-                                <button id="ats-cv-browse" class="primary-button" type="button">CV Dosyası Seç</button>
+                                <span class="ats-cv-upload-icon" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></span>
+                                <strong>CV’nizi buraya sürükleyin</strong>
+                                <button id="ats-cv-browse" class="primary-button" type="button">Dosya seç</button>
                                 <small id="ats-cv-file-help">PDF · DOCX · TXT · En fazla 12 MB</small>
                             </div>
                             <div id="ats-cv-file-card" class="ats-cv-file-card" hidden>
@@ -2569,8 +2579,8 @@ Disallow:</code></pre>
                         </div>
 
                         <div class="ats-cv-job-column">
-                            <div class="ats-cv-field-heading"><label for="ats-cv-job-description">Hedef İş İlanı</label><span>İsteğe bağlı</span></div>
-                            <textarea id="ats-cv-job-description" rows="10" maxlength="30000" placeholder="İş ilanı açıklamasını buraya yapıştırın. Teknoloji, yetkinlik, rol ve araç eşleşmeleri ayrıca analiz edilir."></textarea>
+                            <div class="ats-cv-field-heading"><label for="ats-cv-job-description">İş ilanı</label><span>İsteğe bağlı</span></div>
+                            <textarea id="ats-cv-job-description" rows="10" maxlength="30000" placeholder="İlan metnini buraya yapıştırın. Aranan becerileri ve teknolojileri CV’nizle karşılaştıralım."></textarea>
                             <div class="ats-cv-textarea-footer"><span id="ats-cv-job-count">0 / 30.000</span></div>
                         </div>
                     </div>
@@ -2580,7 +2590,7 @@ Disallow:</code></pre>
                             <p id="ats-cv-status" class="ats-cv-status is-idle" role="status" aria-live="polite">Analiz için bir CV dosyası seçin.</p>
                             <progress id="ats-cv-progress" max="100" value="0" hidden>0%</progress>
                         </div>
-                        <button id="ats-cv-analyze" class="primary-button ats-cv-analyze-button" type="submit" disabled><span>CV'yi Analiz Et</span><span class="ats-cv-button-loader" aria-hidden="true"></span></button>
+                        <button id="ats-cv-analyze" class="primary-button ats-cv-analyze-button" type="submit" disabled><span>CV’yi analiz et</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="ats-cv-button-loader" aria-hidden="true"></span></button>
                     </div>
                 </form>
 
@@ -2590,13 +2600,13 @@ Disallow:</code></pre>
                             <div id="ats-cv-score-ring" class="ats-cv-score-ring" style="--ats-score: 0">
                                 <span>ATS Puanı</span><strong id="ats-cv-score">0</strong><small>/ 100</small>
                             </div>
-                            <div class="ats-cv-score-copy"><span id="ats-cv-overview-title">ATS Uyumluluk Puanı</span><strong id="ats-cv-score-label">—</strong><p id="ats-cv-score-summary">Analiz sonucu hazırlanıyor.</p></div>
+                            <div class="ats-cv-score-copy"><span id="ats-cv-overview-title">Tahmini ATS uyumu</span><strong id="ats-cv-score-label">—</strong><p id="ats-cv-score-summary">Analiz sonucu hazırlanıyor.</p></div>
                         </div>
                         <div class="ats-cv-overview-meta"><span>Analiz edilen dosya</span><strong id="ats-cv-result-file">—</strong><small id="ats-cv-result-meta">—</small></div>
                     </section>
 
                     <section class="ats-cv-dashboard-section" aria-labelledby="ats-cv-subscores-title">
-                        <div class="ats-cv-section-heading"><div><span>Detaylı değerlendirme</span><h3 id="ats-cv-subscores-title">Alt Skorlar</h3></div><small>Toplam 100 puan</small></div>
+                        <div class="ats-cv-section-heading"><div><span>Detaylı değerlendirme</span><h3 id="ats-cv-subscores-title">Puan dağılımı</h3></div><small>Toplam 100 puan</small></div>
                         <div id="ats-cv-subscores" class="ats-cv-subscores"></div>
                     </section>
 
@@ -2641,6 +2651,7 @@ Disallow:</code></pre>
                         <button id="ats-cv-copy" class="secondary-button" type="button">Sonuçları Kopyala</button>
                         <button id="ats-cv-reset" class="ghost-button" type="button">Analizi Sıfırla</button>
                     </div>
+                </div>
                 </div>
                 <p id="ats-cv-live" class="sr-only" aria-live="assertive"></p>
             </section>
