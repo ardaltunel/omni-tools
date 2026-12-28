@@ -114,7 +114,7 @@
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
     <link rel="stylesheet" href="tools/tabu/table.css?v=1">
-    <link rel="stylesheet" href="tools/translate/style.css?v=2">
+    <link rel="stylesheet" href="tools/translate/style.css?v=3">
     <link rel="stylesheet" href="tools/sudoku/table.css?v=1">
     <link rel="stylesheet" href="tools/chess/board.css?v=11">
     <link rel="stylesheet" href="tools/chess/room.css?v=7">
@@ -3177,22 +3177,29 @@ Disallow:</code></pre>
             </section>
 
             <section id="translate" class="tool-panel" aria-labelledby="translate-title">
-                <div class="panel-heading">
-                    <div>
+                <div class="tr-workspace">
+                <header class="tr-hero">
+                    <div class="tr-intro">
                         <h2 id="translate-title">Çeviri</h2>
-                        <p>Metni çevir veya ekran görüntüsündeki yazıları yerinde oku.</p>
-                    </div>
-                </div>
+                        <p>Metni çevir veya görseldeki yazıları yerinde oku.</p>
                 <div class="tr-switch" aria-label="Çeviri türü" role="group">
                     <button id="tr-mode-text" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg>Metin</button>
                     <button id="tr-mode-image" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>Görsel</button>
                 </div>
+                    </div>
+                    <div class="tr-art" aria-hidden="true">
+                        <div class="tr-orbit"></div>
+                        <div class="tr-globe"><i></i><i></i></div>
+                        <div class="tr-bubble tr-back"><svg viewBox="0 0 24 24"><path d="m11 2 2 3M3 7h18M7 7q2 10 14 14M17 7Q15 17 3 21"/></svg></div>
+                        <div class="tr-bubble tr-front"><span>A</span></div>
+                    </div>
+                </header>
                 <div class="translate-panel">
                     <div class="tr-languages">
                         <div class="field-group">
                             <label for="translate-lang-one">Kaynak dil</label>
                             <div class="translate-select-wrap"><select id="translate-lang-one" name="translate-lang-one">
-                                        <option value="auto">Otomatik Algıla</option>
+                                        <option value="auto">Otomatik</option>
                                         <option value="af">Afrikaans</option>
                                         <option value="sq">Albanian</option>
                                         <option value="ar">Arabic</option>
@@ -3265,7 +3272,7 @@ Disallow:</code></pre>
                                         <option value="xh">Xhosa</option>
                                     </select></div>
                         </div>
-                        <button type="button" class="secondary-button" id="tr-swap" aria-label="Dilleri değiştir" title="Dilleri değiştir" disabled>⇄</button>
+                        <button type="button" class="secondary-button" id="tr-swap" aria-label="Dilleri değiştir" title="Dilleri değiştir" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg></button>
                         <div class="field-group">
                             <label for="translate-lang-two">Hedef dil</label>
                             <div class="translate-select-wrap"><select id="translate-lang-two" name="translate-lang-two">
@@ -3382,9 +3389,9 @@ Disallow:</code></pre>
                         <div>
                             <div class="tr-cap">
                                 <label for="translate-text">Kaynak metin</label>
-                                <button type="button" id="tr-clear">Temizle</button>
+                                <button type="button" id="tr-clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M9 6V3h6v3M7 6l1 15h8l1-15M10 10v7m4-7v7"/></svg>Temizle</button>
                             </div>
-                            <textarea id="translate-text" dir="auto" placeholder="Metni buraya yaz veya görseli sürükle…"></textarea>
+                            <textarea id="translate-text" dir="auto" placeholder="Metni yaz, yapıştır veya bir görsel sürükle…"></textarea>
                             <div class="tr-tools">
                                 <input type="file" id="tr-file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
                                 <button type="button" id="tr-upload" class="secondary-button">
@@ -3397,22 +3404,26 @@ Disallow:</code></pre>
                         <div>
                             <div class="tr-cap">
                                 <label for="tr-result">Çeviri</label>
-                                <button type="button" id="tr-copy" disabled>Kopyala</button>
+                                <button type="button" id="tr-copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg>Kopyala</button>
                             </div>
                             <textarea id="tr-result" dir="auto" readonly placeholder="Çeviri burada görünecek."></textarea>
                             <div class="tr-tools"><small id="tr-engine"></small></div>
                         </div>
                     </div>
+                    <div class="tr-footer">
                     <div class="tr-preferences">
                         <label><input type="checkbox" id="tr-natural" checked> Doğal anlatım</label>
                         <label><input type="checkbox" id="tr-local"> Yalnızca cihazda çevir</label>
                     </div>
-                    <small id="tr-privacy">Görsel cihazında okunur. Yerel çeviri hazır değilse metin Google Çeviri’ye gönderilir.</small>
-                    <details id="tr-changes" hidden><summary>Çeviri için düzenlenen metin</summary><p dir="auto"></p></details>
                     <div class="translate-actions">
                         <button id="translate-convert" class="primary-button" type="button">Çevir <span class="translate-convert-icon" aria-hidden="true"></span></button>
                         <p id="translate-status" role="status"></p>
                     </div>
+                    </div>
+                    <small id="tr-privacy">Görsel cihazında okunur. Yerel çeviri hazır değilse metin Google Çeviri’ye gönderilir.</small>
+                    <details id="tr-changes" hidden><summary>Çeviri için düzenlenen metin</summary><p dir="auto"></p></details>
+
+                </div>
                 </div>
             </section>
 
