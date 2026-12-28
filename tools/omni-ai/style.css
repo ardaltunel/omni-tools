@@ -27,17 +27,17 @@
 .omni-ai-shell {
     position: relative;
     display: grid;
-    grid-template-columns: clamp(220px, 21cqw, 270px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     height: calc(100dvh - 58px);
     min-height: 520px;
     overflow: hidden;
-    background: var(--omni-ai-surface);
+    background: #0d111b;
 }
 
 .omni-ai-sidebar {
     display: grid;
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-width: 0;
     border-right: 1px solid var(--omni-ai-line);
     background: linear-gradient(165deg, #192139, #101522 70%);
@@ -56,10 +56,6 @@
 }
 
 .omni-ai-sidebar-head { justify-content: space-between; min-height: 36px; margin-bottom: 10px; }
-.omni-ai-mini-brand { gap: 8px; }
-.omni-ai-mini-brand > span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: var(--omni-ai-accent-soft); color: var(--accent); }
-.omni-ai-mini-brand h2 { font-size: 18px; margin: 0; }
-
 .omni-ai-icon-button,
 .omni-ai-history-menu,
 .omni-ai-message-actions button,
@@ -90,8 +86,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 42px;
+    gap: 6px;
+    min-height: 38px; padding: 0 12px;
     border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--omni-ai-line));
     border-radius: 10px;
     background: var(--omni-ai-accent-soft);
@@ -100,7 +96,7 @@
     font-weight: 750;
 }
 .omni-ai-new-chat:hover { background: color-mix(in srgb, var(--accent) 19%, transparent); }
-.omni-ai-new-chat span { color: var(--accent); font-size: 18px; }
+.omni-ai-new-chat span { font-size: 13px; }
 
 .omni-ai-history-heading { display: flex; align-items: center; justify-content: space-between; padding: 19px 6px 8px; color: var(--omni-ai-muted); font-size: 13px; font-weight: 750; text-transform: uppercase; }
 .omni-ai-history-heading button { padding: 4px; font-size: 12px; font-weight: 700; text-transform: none; }
@@ -119,8 +115,8 @@
 .omni-ai-local-note { display: flex; gap: 7px; margin: 10px 2px 0; border-top: 1px solid var(--omni-ai-line); color: var(--omni-ai-muted); padding: 12px 3px 0; font-size: 12px; line-height: 1.45; }
 .omni-ai-local-note span { color: var(--accent); }
 
-.omni-ai-chat { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: hidden; }
-.omni-ai-toolbar { z-index: 3; gap: 9px; min-width: 0; min-height: 62px; overflow: hidden; border-bottom: 1px solid var(--omni-ai-line); background: color-mix(in srgb, var(--omni-ai-surface) 94%, transparent); padding: 10px 14px; }
+.omni-ai-chat { position: relative; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: hidden; }
+.omni-ai-toolbar { z-index: 3; gap: 9px; min-width: 0; min-height: 62px; overflow: hidden; border-bottom: 1px solid var(--omni-ai-line); background: #10141ddd; padding: 10px 14px; }
 .omni-ai-chat-heading { flex: 1 1 120px; min-width: 0; margin-right: auto; }
 .omni-ai-chat-heading strong { display: block; width: 100%; max-width: 420px; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .omni-ai-toolbar-select { display: grid; flex: 0 1 auto; min-width: 0; grid-template-columns: auto minmax(80px, auto); align-items: center; gap: 6px; }
@@ -144,24 +140,14 @@
 .omni-ai-status.is-error { border-color: color-mix(in srgb, #ff6675 45%, transparent); color: #ff7b87; }
 
 .omni-ai-messages { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; padding: 20px clamp(16px, 3cqw, 46px); }
-.omni-ai-welcome { display: grid; place-items: center; align-content: start; width: min(100%, 860px); margin: auto; padding: 0; text-align: center; }
-.omni-ai-welcome[hidden] { display: none; }
-.omni-ai-suggestions { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
-.omni-ai-suggestion { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 9px; min-width: 0; border: 1px solid var(--omni-ai-line); border-radius: 11px; background: var(--omni-ai-raised); color: var(--text); cursor: pointer; padding: 11px; text-align: left; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease; }
-.omni-ai-suggestion:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--omni-ai-line)); background: var(--omni-ai-accent-soft); transform: translateY(-2px); }
-.omni-ai-suggestion-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--omni-ai-accent-soft); color: var(--accent); font-size: 13px; font-weight: 850; }
-.omni-ai-suggestion > span:last-child { display: grid; min-width: 0; gap: 4px; }
-.omni-ai-suggestion strong { font-size: 13px; }
-.omni-ai-suggestion small { display: -webkit-box; overflow: hidden; color: var(--omni-ai-muted); font-size: 12px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-
-.omni-ai-message { display: grid; width: min(100%, 880px); grid-template-columns: 34px minmax(0, 1fr); gap: 11px; margin: 0 auto 25px; }
+.omni-ai-message { display: grid; width: min(100%, 810px); grid-template-columns: 34px minmax(0, 1fr); gap: 11px; margin: 0 auto 25px; }
 .omni-ai-message-avatar { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--omni-ai-line); border-radius: 10px; background: var(--omni-ai-raised); color: var(--omni-ai-muted); font-size: 13px; font-weight: 850; }
 .omni-ai-message.is-assistant .omni-ai-message-avatar { border-color: color-mix(in srgb, var(--accent) 36%, var(--omni-ai-line)); background: var(--omni-ai-accent-soft); color: var(--accent); }
 .omni-ai-message-body { min-width: 0; }
 .omni-ai-message-top { min-height: 26px; }
 .omni-ai-message-top strong { font-size: 13px; }
 .omni-ai-message-content { min-width: 0; max-width: 100%; color: var(--text); font-size: 12px; line-height: 1.72; overflow-wrap: anywhere; }
-.omni-ai-message.is-user .omni-ai-message-content { display: inline-block; max-width: min(100%, 720px); border: 1px solid var(--omni-ai-line); border-radius: 4px 13px 13px 13px; background: var(--omni-ai-raised); padding: 10px 12px; white-space: pre-wrap; }
+.omni-ai-message.is-user .omni-ai-message-content { display: inline-block; max-width: min(100%, 720px); border: 1px solid var(--omni-ai-line); border-radius: 18px 4px 18px 18px; background: var(--omni-ai-raised); padding: 10px 12px; white-space: pre-wrap; }
 .omni-ai-message-content p { margin: 0 0 12px; white-space: pre-wrap; }
 .omni-ai-message-content p:last-child { margin-bottom: 0; }
 .omni-ai-message-content h2,
@@ -197,7 +183,7 @@
 .omni-ai-table-scroll td { border: 1px solid var(--omni-ai-line); padding: 8px; text-align: left; }
 .omni-ai-table-scroll th { background: var(--omni-ai-raised); }
 
-.omni-ai-composer { z-index: 4; display: grid; gap: 8px; width: min(calc(100% - 32px), 900px); margin: 0 auto 14px; border: 1px solid var(--omni-ai-line); border-radius: 17px; background: color-mix(in srgb, var(--omni-ai-raised) 94%, var(--accent)); box-shadow: 0 18px 45px rgba(0,0,0,.2); padding: 11px 12px 10px; transition: border-color .18s ease, box-shadow .18s ease; }
+.omni-ai-composer { z-index: 4; display: grid; gap: 8px; width: min(calc(100% - 36px), 810px); margin: 0 auto 14px; border: 1px solid var(--omni-ai-line); border-radius: 22px; background: linear-gradient(135deg,#202839,#171d2a); box-shadow: 0 18px 45px rgba(0,0,0,.2); padding: 14px 16px; transition: border-color .18s ease, box-shadow .18s ease; }
 .omni-ai-composer:focus-within { border-color: color-mix(in srgb, var(--accent) 62%, var(--omni-ai-line)); box-shadow: 0 0 0 3px var(--omni-ai-accent-soft), 0 18px 45px rgba(0,0,0,.2); }
 .omni-ai-composer textarea { display: block; width: 100%; min-height: 48px; max-height: 180px; resize: none; overflow-y: auto; border: 0; outline: 0; background: transparent; color: var(--text); padding: 5px 3px; font: inherit; font-size: 16px; line-height: 1.55; }
 .omni-ai-composer textarea::placeholder { color: var(--omni-ai-muted); }
@@ -229,130 +215,121 @@
 .omni-ai-privacy p { margin: 4px 0 0; color: var(--omni-ai-muted); font-size: 12px; line-height: 1.55; }
 .omni-ai-danger-button { min-height: 38px; border: 1px solid color-mix(in srgb, #ff6574 40%, var(--omni-ai-line)); border-radius: 9px; background: color-mix(in srgb, #ff6574 8%, transparent); color: #ff7b87; cursor: pointer; padding: 0 12px; font-weight: 750; }
 
-@media (max-width: 1120px) {
-    .omni-ai-shell { grid-template-columns: 225px minmax(0, 1fr); }
-    .omni-ai-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .omni-ai-toolbar-select { grid-template-columns: 1fr; gap: 2px; }
-    .omni-ai-toolbar-select > span { display: none; }
-}
 
-@media (max-width: 900px) {
-    .omni-ai-shell { grid-template-columns: 1fr; height: calc(100dvh - 105px); min-height: 500px; }
-    .omni-ai-sidebar { position: absolute; z-index: 20; inset: 0 auto 0 0; width: min(86vw, 290px); border-right: 1px solid var(--omni-ai-line); box-shadow: 22px 0 55px rgba(0,0,0,.38); transform: translateX(-105%); transition: transform 180ms ease; }
-    .omni-ai-panel.is-sidebar-open .omni-ai-sidebar { transform: translateX(0); }
-    .omni-ai-overlay { position: absolute; z-index: 19; inset: 0; border: 0; background: rgba(5,7,12,.62); cursor: pointer; }
-    .omni-ai-panel.is-sidebar-open .omni-ai-overlay { display: block; }
-    .omni-ai-close-sidebar,
-    .omni-ai-menu { display: grid; }
+.omni-ai-menu, .omni-ai-close-sidebar { display: grid; }
+.omni-ai-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(88cqw, 320px);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform .2s ease, visibility .2s;
 }
-
-/* The app's main navigation can leave Omni AI much narrower than the viewport.
-   Respond to the panel's actual width so the chat never stays in a cramped
-   two-column desktop layout. */
-@container omni-ai (max-width: 820px) {
-    .omni-ai-shell { grid-template-columns: minmax(0, 1fr); }
-    .omni-ai-sidebar { position: absolute; z-index: 20; inset: 0 auto 0 0; width: min(86cqw, 290px); border-right: 1px solid var(--omni-ai-line); box-shadow: 22px 0 55px rgba(0,0,0,.38); transform: translateX(-105%); transition: transform 180ms ease; }
-    .omni-ai-panel.is-sidebar-open .omni-ai-sidebar { transform: translateX(0); }
-    .omni-ai-overlay { position: absolute; z-index: 19; inset: 0; border: 0; background: rgba(5,7,12,.62); cursor: pointer; }
-    .omni-ai-panel.is-sidebar-open .omni-ai-overlay { display: block; }
-    .omni-ai-close-sidebar,
-    .omni-ai-menu { display: grid; }
-    .omni-ai-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.omni-ai-panel.is-sidebar-open .omni-ai-sidebar { visibility: visible; transform: none; }
+.omni-ai-panel.is-sidebar-open .omni-ai-overlay {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 19;
+    background: #05091699;
+    border: 0;
+    cursor: pointer;
 }
-
-@container omni-ai (max-width: 520px) {
-    .omni-ai-toolbar { gap: 6px; min-height: 56px; padding: 8px; }
-    .omni-ai-chat-heading { display: none; }
-    .omni-ai-toolbar-select { flex: 1 1 0; }
-    .omni-ai-toolbar-select select { width: 100%; min-width: 0; min-height: 34px; padding-left: 8px; font-size: 12px; }
-    .omni-ai-icon-button { width: 34px; height: 34px; }
-    .omni-ai-messages { padding: 18px 11px 10px; }
-    .omni-ai-welcome { align-content: center; padding: 20px 0; }
-    .omni-ai-suggestions { grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 20px; }
-    .omni-ai-suggestion { padding: 9px; }
-    .omni-ai-suggestion small { -webkit-line-clamp: 1; }
-    .omni-ai-message { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
-    .omni-ai-message-avatar { width: 27px; height: 27px; border-radius: 8px; }
-    .omni-ai-message-content { font-size: 13px; }
-    .omni-ai-message-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding-bottom: 2px; }
-    .omni-ai-message-actions button { min-height: 36px; background: #ffffff06; white-space: normal; padding: 4px; }
-    .omni-ai-composer { width: calc(100% - 16px); margin-bottom: max(8px, env(safe-area-inset-bottom)); border-radius: 14px; padding: 9px 10px; }
-    .omni-ai-enter-hint { display: none; }
-    .omni-ai-composer-meta { flex: 1 1 auto; }
-    .omni-ai-send { min-width: 94px; min-height: 38px; margin-left: auto; }
-    .omni-ai-dialog { padding: 15px; }
+.omni-ai-history:empty::before { content: "İlk mesajınızdan sonra sohbetiniz burada görünür."; display: block; padding: 6px; color: var(--omni-ai-muted); font-size: 13px; line-height: 1.6; }
+.omni-ai-chat-heading { display: flex; align-items: center; gap: 14px; }
+.omni-ai-chat-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.04em; white-space: nowrap; }
+.omni-ai-chat-heading strong { color: var(--omni-ai-muted); font-weight: 500; }
+.omni-ai-chat { background: radial-gradient(ellipse at 50% -20%, #2a366347, transparent 75%); }
+.omni-ai-chat:has(.omni-ai-welcome:not([hidden])) {
+    grid-template-rows: auto minmax(12px, 1fr) auto auto auto minmax(12px, 1fr);
+    align-content: start;
+    overflow-y: auto;
+    background: radial-gradient(ellipse 40% 43% at 42% 35%,#256d7940,transparent),
+                radial-gradient(ellipse 40% 55% at 62% 33%,#5432a344,transparent),
+                radial-gradient(#cbdfff10 .8px,transparent 1px) center / 21px 21px;
 }
-
+.omni-ai-messages:has(.omni-ai-welcome:not([hidden])), .omni-ai-welcome:not([hidden]) { display: contents; }
+.omni-ai-welcome[hidden] { display: none; }
+.omni-ai-intro { grid-row: 3; align-self: end; text-align: center; padding: 8px 0 26px; }
+.omni-ai-intro img {
+    display: block;
+    margin: 0 auto 8px;
+    width: clamp(96px, 20dvh, 200px);
+    height: auto;
+    filter: drop-shadow(0 8px 30px #527dff44);
+    animation: omni-hover 6s ease-in-out infinite;
+}
+@keyframes omni-hover { 50% { transform: translateY(-6px) rotate(7deg); } }
+.omni-ai-intro h3 { font-size: clamp(29px, 4.8cqw, 50px); font-weight: 650; letter-spacing: -.052em; line-height: 1.14; margin: 0; }
+.omni-ai-chat:has(.omni-ai-welcome:not([hidden])) .omni-ai-composer { grid-row: 4; border-color: #9faaf455; box-shadow: 0 16px 45px #0003, inset 0 1px #ffffff0e; }
+.omni-ai-chat .omni-ai-composer:focus-within { border-color: #8bdde2; box-shadow: 0 0 0 3px #88ebff10; }
+.omni-ai-composer textarea:focus { box-shadow: none; }
+.omni-ai-suggestions { grid-row: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px auto 20px; width: min(96%,820px); }
+.omni-ai-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    background: #171c29;
+    color: #dce5f5;
+    border: 1px solid var(--omni-ai-line);
+    border-radius: 24px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.omni-ai-suggestion:hover { border-color: #7bdedb88; background: #212b40; }
+.omni-ai-suggestion small { display: none; }
+.omni-ai-suggestion strong { font-weight: 550; }
+.omni-ai-suggestion-icon { color: #86f6e6; font: bold 14px monospace; }
+.omni-ai-suggestion:nth-child(3n+2) .omni-ai-suggestion-icon { color: #d4aaff; }
+.omni-ai-suggestion:nth-child(3n) .omni-ai-suggestion-icon { color: #ffc995; }
+.omni-ai-message-content { font-size: 16px; }
+.omni-ai-message.is-user { display: flex; justify-content: flex-end; }
+.omni-ai-message.is-user .omni-ai-message-avatar, .omni-ai-message.is-user .omni-ai-message-top { display: none; }
+.omni-ai-message.is-user .omni-ai-message-actions { justify-content: end; }
+.omni-ai-message.is-assistant .omni-ai-message-avatar { background: url(showcase.svg?v=2) center/contain no-repeat; color: transparent; border: none; }
+.omni-ai-send:not(.is-stop):enabled { background: linear-gradient(125deg,#a4f6ee,#9dbaff); }
+.omni-ai-panel :is(button,select):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (max-width: 900px) {
     .omni-ai-panel { min-height: 0; }
+    .omni-ai-shell { height: calc(100dvh - 105px); min-height: 430px; }
 }
-
-@media (min-width: 901px) and (max-height: 760px) {
-
-    .omni-ai-shell { height: calc(100dvh - 58px); min-height: 420px; }
-    .omni-ai-toolbar { min-height: 54px; padding: 7px 12px; }
-    .omni-ai-messages { padding-block: 12px 8px; }
-
-    .omni-ai-welcome { padding: 8px 0 12px; }
-    .omni-ai-suggestions { gap: 8px; margin-top: 12px; }
-    .omni-ai-suggestion { grid-template-columns: 28px minmax(0, 1fr); gap: 7px; padding: 8px; }
-    .omni-ai-suggestion-icon { width: 27px; height: 27px; border-radius: 8px; }
-    .omni-ai-suggestion small { -webkit-line-clamp: 1; }
-
-    .omni-ai-composer { gap: 4px; margin-bottom: 8px; border-radius: 14px; padding: 7px 10px 6px; }
-    .omni-ai-composer textarea { min-height: 32px; max-height: 120px; padding-block: 3px; }
-    .omni-ai-composer-footer { gap: 10px; min-height: 34px; padding-top: 5px; }
-    .omni-ai-send { min-width: 94px; min-height: 34px; }
-    .omni-ai-send-icon { width: 21px; height: 21px; font-size: 14px; }
-    .omni-ai-jump { bottom: 86px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .omni-ai-sidebar,
-    .omni-ai-suggestion { transition: none; }
-    .omni-ai-message.is-streaming .omni-ai-message-content > :last-child::after { animation: none; }
-    .omni-ai-messages { scroll-behavior: auto; }
-}
-
-
-.omni-ai-chat { background: radial-gradient(ellipse at 70% 0%, #4137764d, transparent 68%); }
-.omni-ai-messages:has(.omni-ai-welcome:not([hidden])) { display: flex; }
-.omni-ai-welcome { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.omni-ai-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 34%;
-    align-items: center;
-    width: 100%;
-    padding: clamp(18px, 3cqw, 38px) 3% clamp(18px, 3cqw, 38px) 5%;
-    border: 1px solid #cbcaff38;
-    border-radius: 22px;
-    background: radial-gradient(ellipse 40% 110% at 83% 50%, #8278eb99, transparent),
-                linear-gradient(120deg, #182942, #35306d);
-    text-align: left;
-}
-.omni-ai-intro span { color: var(--accent); font-weight: 750; font-size: 14px; }
-.omni-ai-intro h3 { margin: 10px 0; font-size: clamp(23px, 3.3cqw, 42px); letter-spacing: -.04em; text-wrap: balance; line-height: 1.08; }
-.omni-ai-intro p { margin: 0; font-size: 14px; line-height: 1.5; color: #d6def3; }
-.omni-ai-intro img { width: 100%; height: auto; filter: drop-shadow(0 10px 10px #11113666); }
-.omni-ai-suggestion { border-radius: 14px; padding: 13px; }
-.omni-ai-suggestion:nth-child(3n+2) .omni-ai-suggestion-icon { color: #d1bcff; background: #ab80ff24; }
-.omni-ai-suggestion:nth-child(3n) .omni-ai-suggestion-icon { color: #9ecaff; background: #619cff24; }
-.omni-ai-message-content, .omni-ai-composer textarea { font-size: 16px; }
-.omni-ai-send:not(.is-stop):enabled { background: linear-gradient(#acffef, #60d7c5); }
-.omni-ai-panel :is(button,select):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@container omni-ai (max-width: 1010px) {
-    .omni-ai-toolbar-select > span, .omni-ai-enter-hint { display: none; }
+@container omni-ai (max-width: 785px) {
+    .omni-ai-toolbar-select > span, .omni-ai-enter-hint, .omni-ai-new-chat span, .omni-ai-chat-heading strong { display: none; }
     .omni-ai-toolbar-select { grid-template-columns: minmax(0,1fr); }
-    .omni-ai-suggestions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .omni-ai-new-chat { padding: 0 8px; }
+    .omni-ai-suggestions { max-width: 470px; }
 }
-@container omni-ai (max-width: 520px) {
-    .omni-ai-intro > div { display: contents; }
-    .omni-ai-intro img { grid-column: 2; grid-row: 1/3; }
-    .omni-ai-intro p { grid-column: 1/-1; font-size: 13px; }
-    .omni-ai-welcome { padding: 0; }
-    .omni-ai-suggestion { display: flex; flex-direction: column; padding: 10px; gap: 6px; }
-    .omni-ai-suggestion small { display: none; }
-    .omni-ai-toolbar-select select { padding-inline: 5px; font-size: 12px; }
-    .omni-ai-message-content { font-size: 15px; }
-    .omni-ai-send { min-height: 42px; min-width: 0; max-width: 65%; white-space: normal; }
+@container omni-ai (max-width: 500px) {
+    .omni-ai-toolbar { padding: 8px; gap: 5px; min-height: 54px; }
+    .omni-ai-chat-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .omni-ai-toolbar-select { flex: 1 1 0; }
+    .omni-ai-toolbar select { padding-inline: 3px; font-size: 12px; width: 100%; }
+    .omni-ai-icon-button, .omni-ai-new-chat { width: 34px; height: 38px; flex-shrink: 0; }
+    .omni-ai-composer { width: calc(100% - 20px); padding: 12px; }
+    .omni-ai-suggestions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: calc(100% - 20px); }
+    .omni-ai-suggestion { padding: 10px 6px; justify-content: center; gap: 5px; min-height: 42px; font-size: 12px; }
+    .omni-ai-intro { padding-bottom: 20px; }
+    .omni-ai-intro img { width: clamp(82px, 16dvh, 135px); }
+    .omni-ai-send { min-width: 0; max-width: 65%; white-space: normal; }
+    .omni-ai-message-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .omni-ai-message-actions button { min-height: 36px; background: #ffffff06; white-space: normal; padding: 4px; }
+}
+@media (max-height: 690px) {
+    .omni-ai-intro img { width: 82px; margin-bottom: 0; }
+    .omni-ai-intro { padding: 0 0 12px; }
+    .omni-ai-intro h3 { font-size: 26px; }
+    .omni-ai-composer textarea { min-height: 36px; }
+    .omni-ai-suggestions { margin-block: 0 8px; }
+}
+@media (max-height: 610px) {
+    .omni-ai-intro img { width: 64px; }
+    .omni-ai-composer { padding-block: 7px; gap: 3px; margin-bottom: 8px; }
+    .omni-ai-suggestions { gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .omni-ai-sidebar { transition: none; }
+    .omni-ai-intro img, .omni-ai-message.is-streaming .omni-ai-message-content > :last-child::after { animation: none; }
+    .omni-ai-messages { scroll-behavior: auto; }
 }
