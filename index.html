@@ -894,13 +894,13 @@
                     <div id="ss-entry" class="ss-entry">
                         <div class="ss-stage">
                             <div class="ss-vinyl" aria-hidden="true"></div>
-                            <form id="ss-connect">
+                            <form id="ss-connect" autocomplete="off" role="search">
                                 <span class="ss-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg> ListenBrainz</span>
                                 <h3>En çok kimi dinledin?</h3>
                                 <p>Son 30 günün favorilerini keşfet, dinleme süreni gör ve yıllara göre karşılaştır.</p>
                                 <label for="ss-user">MusicBrainz kullanıcı adı</label>
                                 <div class="ss-search">
-                                    <input id="ss-user" name="user" type="text" required maxlength="100" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Kullanıcı adını gir">
+                                    <input id="ss-user" type="search" required maxlength="100" autocomplete="off" enterkeyhint="search" autocapitalize="none" spellcheck="false" placeholder="Kullanıcı adını gir">
                                     <button id="ss-load" class="ss-button ss-primary" type="submit">İstatistikleri gör <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
                                 </div>
                             </form>
