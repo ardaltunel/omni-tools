@@ -11,7 +11,7 @@
         "json-formatter-result-state", "json-formatter-empty", "json-formatter-error",
         "json-formatter-error-message", "json-formatter-error-location", "json-formatter-result",
         "json-formatter-output-summary", "json-formatter-output-code", "json-formatter-copy",
-        "json-formatter-live",
+        "json-formatter-live", "json-formatter-demo",
     ].forEach((id) => { elements[id] = document.getElementById(id); });
 
     const JSON_TOKEN_PATTERN = /"(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|[^"\\])*"(?=\s*:)|"(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|[^"\\])*"|\b(?:true|false|null)\b|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}\[\],:]/g;
@@ -20,6 +20,19 @@
     bindEvents();
 
     function bindEvents() {
+        elements["json-formatter-demo"].addEventListener("click", () => {
+            const input = elements["json-formatter-input"];
+            if (input.value.trim()) return;
+            input.value = JSON.stringify({
+                proje: "Omni Tools",
+                aktif: true,
+                sürüm: 2,
+                araçlar: ["JSON", "Gradient"],
+                ayarlar: { dil: "tr", tema: "koyu" },
+            });
+            processJson("beautify");
+            input.focus();
+        });
         elements["json-formatter-form"].addEventListener("submit", (event) => {
             event.preventDefault();
             processJson("beautify");
@@ -52,6 +65,7 @@
     function resetResultAfterInput() {
         const hasValue = Boolean(elements["json-formatter-input"].value.trim());
         elements["json-formatter-clear"].disabled = !hasValue;
+        elements["json-formatter-demo"].hidden = hasValue;
         if (!hasValue) {
             state.output = "";
             showIdle();
@@ -68,6 +82,7 @@
     }
 
     function showIdle() {
+        elements["json-formatter-demo"].hidden = false;
         elements["json-formatter-result"].hidden = true;
         elements["json-formatter-error"].hidden = true;
         elements["json-formatter-empty"].hidden = false;
@@ -78,14 +93,14 @@
     }
 
     function showResult(mode) {
-        const summary = mode === "minify" ? "JSON tek satıra sıkıştırıldı." : "JSON okunabilir biçimde formatlandı.";
+        const summary = mode === "minify" ? "JSON tek satıra sıkıştırıldı." : "JSON okunabilir biçimde düzenlendi.";
         elements["json-formatter-output-summary"].textContent = summary;
         resetCopyButton();
         elements["json-formatter-result"].hidden = false;
         elements["json-formatter-error"].hidden = true;
         elements["json-formatter-empty"].hidden = true;
         setInputState("Geçerli JSON", "success");
-        setResultState(mode === "minify" ? "Sıkıştırıldı" : "Formatlandı", "success");
+        setResultState(mode === "minify" ? "Sıkıştırıldı" : "Biçimlendirildi", "success");
         announce(summary);
     }
 
@@ -176,7 +191,7 @@
             announce("JSON çıktısı panoya kopyalandı.");
             if (state.copyTimer) root.clearTimeout(state.copyTimer);
             state.copyTimer = root.setTimeout(() => {
-                elements["json-formatter-copy"].textContent = "Çıktıyı Kopyala";
+                elements["json-formatter-copy"].textContent = "Çıktıyı kopyala";
                 state.copyTimer = null;
             }, 1800);
         } catch {
@@ -187,7 +202,7 @@
     function resetCopyButton() {
         if (state.copyTimer) root.clearTimeout(state.copyTimer);
         state.copyTimer = null;
-        elements["json-formatter-copy"].textContent = "Çıktıyı Kopyala";
+        elements["json-formatter-copy"].textContent = "Çıktıyı kopyala";
     }
 
     async function writeToClipboard(value) {

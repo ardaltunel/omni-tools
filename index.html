@@ -104,7 +104,7 @@
     <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=2">
     <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=2">
     <link rel="stylesheet" href="tools/omni-ai/style.css?v=11">
-    <link rel="stylesheet" href="tools/json-formatter/style.css?v=5">
+    <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
     <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
@@ -2410,11 +2410,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="json-formatter" class="tool-panel json-formatter-panel" aria-labelledby="json-formatter-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Geliştirici araçları</span>
                         <h2 id="json-formatter-title">JSON Biçimlendirici</h2>
-                        <p>JSON metninizi formatlayın, sıkıştırın ve sözdizimini tamamen tarayıcınızda doğrulayın.</p>
+                        <p>JSON verisini doğrulayın, okunaklı hale getirin veya tek satıra sıkıştırın.</p>
                     </div>
+                    <img src="tools/json-formatter/showcase.svg" width="340" height="220" loading="lazy" alt="">
                 </div>
 
                 <div class="json-formatter-layout">
@@ -2423,14 +2425,14 @@ Disallow:</code></pre>
                             <label for="json-formatter-input">JSON metni</label>
                             <span id="json-formatter-input-state" class="json-formatter-input-state">Düzenlemeye hazır</span>
                         </div>
-                        <textarea id="json-formatter-input" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off"
+                        <textarea id="json-formatter-input" rows="11" spellcheck="false" autocapitalize="off" autocomplete="off"
                             aria-describedby="json-formatter-input-help" placeholder='{"ad": "Omni Tools", "aktif": true}'></textarea>
                         <div class="json-formatter-actions">
-                            <button id="json-formatter-beautify" class="primary-button" type="submit">Formatla</button>
-                            <button id="json-formatter-minify" class="secondary-button" type="button">Minify</button>
+                            <button id="json-formatter-beautify" class="primary-button" type="submit">Biçimlendir</button>
+                            <button id="json-formatter-minify" class="secondary-button" type="button">Sıkıştır</button>
                             <button id="json-formatter-clear" class="ghost-button" type="button" disabled>Temizle</button>
                         </div>
-                        <p id="json-formatter-input-help" class="json-formatter-input-help">İşlemler yalnızca bu cihazda yapılır; veriniz sunucuya gönderilmez.</p>
+                        <p id="json-formatter-input-help" class="json-formatter-input-help">Verileriniz yalnızca bu cihazda işlenir.</p>
                     </form>
 
                     <aside class="json-formatter-result-card" aria-labelledby="json-formatter-result-title">
@@ -2441,8 +2443,9 @@ Disallow:</code></pre>
                         <div id="json-formatter-empty" class="json-formatter-empty">
                             <div class="json-formatter-empty-mark" aria-hidden="true">{ }</div>
                             <div>
-                                <strong>JSON çıktısı bekleniyor</strong>
-                                <p>Biçimlendirilmiş veya sıkıştırılmış JSON burada sözdizimi renklendirmesiyle gösterilir.</p>
+                                <strong>Çıktı burada görünecek</strong>
+                                <p>Biçimlendirdiğiniz JSON’u renkli olarak inceleyebilir ve kopyalayabilirsiniz.</p>
+                                <button id="json-formatter-demo" type="button">Örnek JSON ile dene</button>
                             </div>
                         </div>
                         <div id="json-formatter-error" class="json-formatter-error" role="alert" hidden>
@@ -2458,7 +2461,7 @@ Disallow:</code></pre>
                                 <span id="json-formatter-output-summary" class="json-formatter-output-summary">Geçerli JSON</span>
                             </div>
                             <pre id="json-formatter-output" class="json-formatter-output" aria-label="Formatlanmış JSON çıktısı"><code id="json-formatter-output-code"></code></pre>
-                            <button id="json-formatter-copy" class="primary-button" type="button">Çıktıyı Kopyala</button>
+                            <button id="json-formatter-copy" class="primary-button" type="button">Çıktıyı kopyala</button>
                         </div>
                     </aside>
                 </div>
@@ -6263,7 +6266,7 @@ Disallow:</code></pre>
     <script src="tools/omni-ai/core.js?v=4"></script>
     <script src="tools/omni-ai/markdown.js?v=2"></script>
     <script src="tools/omni-ai/app.js?v=6"></script>
-    <script src="tools/json-formatter/app.js?v=3"></script>
+    <script src="tools/json-formatter/app.js?v=4"></script>
     <script src="tools/image-compressor/app.js?v=2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.10.0/mammoth.browser.min.js"></script>

@@ -1,6 +1,20 @@
 /* JSON Formatter */
 .json-formatter-panel {
-    --json-formatter-accent-soft: rgba(24, 169, 153, 0.1);
+    --studio-glow: #28377185;
+    --studio-tone: #323875;
+    --studio-light: #6986ef77;
+    --studio-start: #162238;
+    --studio-label: #b9e5ff;
+    --studio-button: #81b8ff;
+    --studio-depth: #39629c;
+    --studio-ink: #102044;
+    --accent: #97caff;
+    --accent-strong: #c2e5ff;
+    --line: #344465;
+    --muted: #b6c6df;
+    --panel-2: #0d1526;
+    --surface: #182338;
+    --json-formatter-accent-soft: #769cff1a;
     --json-formatter-danger-soft: rgba(255, 95, 109, 0.1);
     --json-token-property: #7ee7dc;
     --json-token-string: #f4d35e;
@@ -14,7 +28,7 @@
 
 .json-formatter-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: stretch;
 }
@@ -23,11 +37,11 @@
 .json-formatter-result-card {
     display: grid;
     min-width: 0;
-    min-height: 440px;
+    min-height: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--surface), #141c2e);
+    padding: clamp(14px, 2cqw, 22px);
 }
 
 .json-formatter-input-card {
@@ -37,6 +51,7 @@
 
 .json-formatter-result-card {
     grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
 }
 
 .json-formatter-card-heading,
@@ -49,8 +64,8 @@
 
 .json-formatter-card-heading > label,
 .json-formatter-card-heading > span:first-child {
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--text);
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -80,14 +95,20 @@
 
 .json-formatter-input-card textarea {
     height: 100%;
-    min-height: 300px;
+    min-height: 260px;
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
     resize: vertical;
-    font: 500 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font: 500 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .json-formatter-actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.3fr 1fr 1fr;
     gap: 9px;
 }
 
@@ -135,7 +156,7 @@
 }
 
 .json-formatter-empty-mark {
-    border: 1px solid rgba(24, 169, 153, 0.42);
+    border: 1px solid #7193d8;
     background: var(--json-formatter-accent-soft);
     color: var(--accent-strong);
     font: 800 18px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -197,16 +218,17 @@
 }
 
 .json-formatter-output {
-    min-height: 264px;
+    min-height: 215px;
+    min-width: 0;
     max-height: 520px;
     overflow: auto;
     margin: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     background: var(--panel-2);
     padding: 14px;
     color: var(--text);
-    font: 500 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font: 500 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     tab-size: 2;
     white-space: pre;
 }
@@ -236,35 +258,54 @@
     color: var(--muted);
 }
 
-@media (max-width: 900px) {
-    .json-formatter-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
 
-    .json-formatter-input-card,
-    .json-formatter-result-card {
-        min-height: 0;
-    }
-
-    .json-formatter-input-card textarea {
-        height: auto;
-        min-height: 280px;
-    }
+.json-formatter-card-heading { flex-wrap: wrap; }
+.json-formatter-input-card textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.json-formatter-input-card textarea::placeholder { color: #93a5c4; }
+.json-formatter-actions button { border-radius: 12px; padding-inline: 6px; min-height: 46px; font-size: 14px; }
+.json-formatter-actions .secondary-button { color: var(--accent-strong); background: #223352; }
+.json-formatter-actions .secondary-button:hover { border-color: var(--accent); }
+.json-formatter-empty, .json-formatter-error {
+    width: 100%;
+    grid-template-columns: minmax(0,1fr);
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+    background: radial-gradient(ellipse at top, #27396580, transparent), var(--panel-2);
+    border: 1px dashed var(--line);
+    border-radius: 13px;
+    padding: 24px 16px;
+    text-wrap: balance;
 }
-
-@media (max-width: 620px) {
-    .json-formatter-input-card,
-    .json-formatter-result-card {
-        padding: 14px;
-    }
-
-    .json-formatter-actions {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .json-formatter-output {
-        min-height: 230px;
-        padding: 12px;
-        font-size: 12px;
-    }
+.json-formatter-empty > div, .json-formatter-error > div { max-width: 330px; }
+.json-formatter-empty-mark {
+    background: linear-gradient(145deg, #405a95, #222e5a);
+    box-shadow: inset 0 2px #ffffff29, 0 4px #111831, 0 9px 22px #0003;
+    font-size: 20px;
+}
+.json-formatter-error { border-color: #a34865; background: #301d30; }
+#json-formatter-demo {
+    margin-top: 18px;
+    min-height: 42px;
+    background: var(--json-formatter-accent-soft);
+    color: var(--accent-strong);
+    border: 1px solid #415c8b;
+    border-radius: 11px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+#json-formatter-demo:hover { border-color: var(--accent); }
+@container (max-width: 770px) {
+    .json-formatter-layout { grid-template-columns: minmax(0,1fr); }
+    .json-formatter-input-card textarea { height: clamp(195px, 28svh, 280px); min-height: 195px; font-size: 16px; }
+    .json-formatter-output { min-height: 180px; max-height: 45vh; font-size: 13px; }
+}
+@container (max-width: 385px) {
+    .json-formatter-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #json-formatter-beautify { grid-column: 1 / -1; }
+    .json-formatter-card-heading { gap: 6px; }
+    .json-formatter-input-state { font-size: 10px; padding-inline: 6px; }
 }

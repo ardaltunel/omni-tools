@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="edge" x2=".45" y2="1"><stop offset="0.00" stop-color="#9ddaff"/><stop offset="0.50" stop-color="#5c7ad6"/><stop offset="1.00" stop-color="#334283"/></linearGradient>
+<linearGradient id="glass" x2=".45" y2="1"><stop offset="0.00" stop-color="#4b60ac"/><stop offset="0.50" stop-color="#263568"/><stop offset="1.00" stop-color="#111938"/></linearGradient>
+<linearGradient id="rim" x2=".45" y2="1"><stop offset="0.00" stop-color="#d9eeff"/><stop offset="0.50" stop-color="#91b7ff"/><stop offset="1.00" stop-color="#7680e4"/></linearGradient>
+<linearGradient id="violet" x2=".45" y2="1"><stop offset="0.00" stop-color="#e7dbff"/><stop offset="0.50" stop-color="#a78aff"/><stop offset="1.00" stop-color="#6545cd"/></linearGradient>
+<linearGradient id="jade" x2=".45" y2="1"><stop offset="0.00" stop-color="#bdfffe"/><stop offset="0.50" stop-color="#57dfed"/><stop offset="1.00" stop-color="#2f89e1"/></linearGradient>
+</defs>
+
+<ellipse transform="rotate(-17 170 110)" cx="170" cy="110" rx="166" ry="68" fill="none" stroke="#afccff" stroke-opacity=".38"/>
+<g transform="translate(89 29) rotate(10 104 76)">
+<rect y="7" width="208" height="151" rx="23" fill="url(#edge)"/>
+<rect width="208" height="151" rx="23" fill="url(#violet)" stroke="#eadfff"/>
+</g>
+<g transform="translate(43 32) rotate(-9 111 77)">
+<rect y="9" width="222" height="155" rx="24" fill="url(#edge)"/>
+<rect width="222" height="155" rx="24" fill="url(#rim)" stroke="#eff7ff" stroke-width="2"/>
+<rect x="6" y="6" width="210" height="143" rx="19" fill="url(#glass)"/>
+<circle cx="24" cy="22" r="4" fill="#ffadac"/><circle cx="37" cy="22" r="4" fill="#ffdc93"/><circle cx="50" cy="22" r="4" fill="#7afde1"/>
+<path stroke="#ffffff40" d="M6 36h210"/>
+<g fill="none" stroke-linecap="round" stroke-width="10">
+<path id="braces" d="M68 55q-16 0-16 14v8q0 14-14 14 14 0 14 14v8q0 14 16 14m86 0q16 0 16-14v-8q0-14 14-14-14 0-14-14v-8q0-14-16-14" stroke="#152147" transform="translate(0 4)"/>
+
+<path d="M68 55q-16 0-16 14v8q0 14-14 14 14 0 14 14v8q0 14 16 14m86 0q16 0 16-14v-8q0-14 14-14-14 0-14-14v-8q0-14-16-14" stroke="#e1edff"/>
+<path stroke="#6bf4f1" d="M86 70h33m-19 21h38"/><path stroke="#c8a1ff" d="M86 112h44"/></g></g>
+<g transform="translate(249 161) rotate(10)">
+<rect x="-38" y="-33" width="76" height="76" rx="23" fill="url(#edge)"/>
+<rect x="-38" y="-38" width="76" height="76" rx="23" fill="url(#jade)" stroke="#c6fffe"/>
+<path d="m-17 1 12 12 22-26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path fill="#fff" d="M48 9l3 13 13 3-13 3-3 13-3-13-13-3 13-3zm257 85 2 10 10 2-10 2-2 10-2-10-10-2 10-2z"/>
+</svg>
