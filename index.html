@@ -108,7 +108,7 @@
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
-    <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=4">
+    <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=5">
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=4">
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=2">
@@ -3576,8 +3576,10 @@ Disallow:</code></pre>
                     </section>
 
                     <aside class="password-strength-score-card" aria-labelledby="password-strength-score-title">
+                        <span id="password-strength-score-title">Güvenlik Puanı</span>
                         <div id="password-strength-score-ring" class="password-strength-score-ring" style="--password-score: 0">
-                            <span id="password-strength-score-title">Güvenlik Puanı</span><strong id="password-strength-score">0</strong><small>/ 100</small>
+                            <svg class="score-wait" aria-hidden="true" width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="6"/><path d="M15 21v-6a9 9 0 0 1 18 0v6m-9 10v4"/><circle cx="24" cy="30" r="1.5"/></svg>
+                            <strong id="password-strength-score">0</strong><small>/ 100</small>
                         </div>
                         <strong id="password-strength-score-label">Şifre bekleniyor</strong>
                         <p id="password-strength-score-copy">Analizi başlatmak için parola alanına yazın.</p>
