@@ -1,18 +1,22 @@
 (function (root, factory) {
     "use strict";
-    if (typeof module === "object" && module.exports) module.exports = factory(require("./core.js"), require("./client.js"));
-    else root.OmniListenBrainz = factory(root.OmniSpotifyStats, root.OmniSpotifyStatsClient);
-})(globalThis, function (core, client) {
+    if (typeof module === "object" && module.exports) module.exports = factory(require("./core.js"));
+    else root.OmniListenBrainz = factory(root.OmniSpotifyStats);
+})(globalThis, function (core) {
     "use strict";
 
-    const { ApiError } = client;
+    class ApiError extends Error {
+        constructor(code, retryAfter = 0) {
+            super(code);
+            this.code = code;
+            this.retryAfter = Number(retryAfter) || 0;
+        }
+    }
     const pageSize = 1000;
-    const pageLimit = 10;
     const local = ["127.0.0.1", "localhost"].includes(globalThis.location?.hostname);
     const endpoint = (local ? "http://127.0.0.1:8787" : "https://omni-tools-spotify-stats.omni-tools-username-search-worker.workers.dev")
         + "/api/listenbrainz";
     const mbid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-    const active = (job) => job.status === "waiting" || job.status === "in_progress";
 
     function delay(milliseconds, signal) {
         signal?.throwIfAborted();
@@ -31,14 +35,13 @@
 
     function createApi(url = endpoint, transport = globalThis.fetch, wait = delay) {
         let nextRequest = 0;
-        return async function request(action, payload, signal, token = "") {
+        return async function request(action, payload, signal) {
             for (let attempt = 0; ; attempt++) {
                 await wait(Math.max(0, nextRequest - Date.now()), signal);
                 signal?.throwIfAborted();
                 nextRequest = Date.now() + 1020;
                 const headers = { "Content-Type": "application/json" };
-                if (token) headers.Authorization = "Token " + token;
-                const timeout = AbortSignal.timeout(action === "export-download" ? 180000 : 35000);
+                const timeout = AbortSignal.timeout(35000);
                 let response;
                 try {
                     response = await transport(url, {
@@ -46,7 +49,6 @@
                         cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
                         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
                     });
-                    if (response.ok && action === "export-download") return response;
                     const data = await response.json();
                     if (response.ok && !data?.error) return data;
                     const retryAfter = data?.retryAfter ?? response.headers.get("Retry-After");
@@ -102,15 +104,15 @@
         report.add(items);
     }
 
-    function scanFor(range, archiveOnly = false) {
+    function scanFor(range, allTime = false) {
         return {
-            report: core.createReport({ ...range }), allTime: archiveOnly, archiveOnly, before: range.to, pageCount: 0,
-            expected: null, fetchedAt: 0, finished: false,
+            report: core.createReport({ ...range }), allTime, before: range.to, pageCount: 0,
+            fetchedAt: 0, finished: false,
         };
     }
 
     async function readPages(scan, request, user, from, durations, signal, progress) {
-        while (!scan.finished && !scan.archiveOnly && scan.pageCount < pageLimit) {
+        while (!scan.finished) {
             const result = await request("listens", { user, before: scan.before }, signal);
             signal?.throwIfAborted();
             const listens = result?.payload?.listens;
@@ -124,68 +126,22 @@
             scan.pageCount++;
             scan.fetchedAt = Math.floor(Date.now() / 1000);
             scan.finished = !remaining;
-            if (remaining && boundary >= scan.before) scan.archiveOnly = true;
-            else scan.before = boundary;
+            if (remaining && boundary >= scan.before) throw new ApiError("UPSTREAM_RESPONSE");
+            scan.before = boundary;
             progress(scan);
         }
     }
 
-    async function readHistory(scan, request, account, userProfile, durations, signal, progress, readArchive) {
+    async function readHistory(scan, request, account, userProfile, durations, signal, progress) {
         const { range } = scan.report;
         if (userProfile.count === 0 || range.to <= range.from) scan.finished = true;
         await readPages(scan, request, account.user, range.from, durations, signal, progress);
-        if (scan.finished) return;
-        if (!account.token) throw new ApiError("LB_ARCHIVE_REQUIRED");
-        if (account.verifiedToken !== account.token) {
-            const data = await request("token", {}, signal, account.token);
-            if (data?.valid !== true || typeof data.user_name !== "string"
-                || data.user_name.toLowerCase() !== account.user.toLowerCase()) {
-                throw new ApiError("LB_TOKEN_INVALID");
-            }
-            account.verifiedToken = account.token;
-        }
-        const token = account.token;
-        const preciseEnd = range.to - 1;
-        const today = new Date();
-        const dayStart = Math.floor(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() / 1000);
-        const archiveEnd = dayStart > range.from ? Math.min(preciseEnd, dayStart - 1) : preciseEnd;
-        const acceptableEnd = Math.min(archiveEnd, dayStart - 7 * 86400);
-        const coverageEnd = (job) => job.end_time ?? Math.floor(Date.parse(job.created) / 1000) - 86400;
-        const exports = await request("exports", {}, signal, token);
-        if (!Array.isArray(exports)) throw new ApiError("UPSTREAM_RESPONSE");
-        const matches = (job) => (job.start_time === null || job.start_time <= range.from)
-            && coverageEnd(job) >= Math.max(range.from, acceptableEnd);
-        let job = exports.find((item) => item.status === "completed" && matches(item) && Date.parse(item.available_until) > Date.now());
-        if (!job) job = exports.find((item) => active(item) && matches(item));
-        if (!job) {
-            if (exports.some(active)) throw new ApiError("LB_EXPORT_PENDING", 30);
-            job = await request("export-create", { from: range.from, end: archiveEnd }, signal, token);
-        }
-        if (!Number.isSafeInteger(job?.export_id)) throw new ApiError("UPSTREAM_RESPONSE");
-        while (active(job)) {
-            progress(scan, "ListenBrainz arşivi hazırlıyor. Bu sayfayı kapatıp daha sonra dönebilirsin.");
-            await delay(30000, signal);
-            job = await request("export-status", { id: job.export_id }, signal, token);
-        }
-        if (job.status !== "completed") throw new ApiError("LB_EXPORT_UNAVAILABLE");
-        const exportedThrough = coverageEnd(job);
-        if (!Number.isSafeInteger(exportedThrough) || !matches(job)) throw new ApiError("UPSTREAM_RESPONSE");
-        progress(scan, "Arşiv okunuyor…");
-        const response = await request("export-download", { id: job.export_id }, signal, token);
-        const report = core.createReport({ ...range });
-        await readArchive(response, (listens) => add(report, listens, durations), signal);
-        if (exportedThrough < preciseEnd) {
-            // Include the last archived second and let the report deduplicate the overlap.
-            const tail = { ...scanFor(range), report };
-            await readPages(tail, request, account.user, exportedThrough, durations, signal, progress);
-            if (!tail.finished) throw new ApiError("LB_ARCHIVE_TOO_LARGE");
-        }
+        const report = scan.report;
         if (scan.allTime && report.first) {
-            const actual = core.dateRange("all", { registered: report.first, snapshot: range.to });
+            const actual = core.dateRange("all", { now: new Date((range.to - 1) * 1000), registered: report.first, snapshot: range.to });
             report.range.startDay = actual.startDay;
             report.range.days = actual.days;
         }
-        scan.report = report;
         scan.fetchedAt = Math.floor(Date.now() / 1000);
         scan.finished = true;
     }
@@ -196,5 +152,5 @@
         return "https://musicbrainz.org/search?" + query;
     }
 
-    return { createApi, profile, normalize, scanFor, readHistory, catalogLink };
+    return { ApiError, createApi, profile, normalize, scanFor, readHistory, catalogLink };
 });

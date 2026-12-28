@@ -1,14 +1,14 @@
 #spotify-stats.active { padding: clamp(14px, 3vw, 36px); }
 .ss-shell {
-    --ss-bg: #101412;
-    --ss-surface: #191e1b;
-    --ss-raised: #232d27;
-    --ss-border: #323d36;
-    --ss-text: #eff5f1;
-    --ss-muted: #acb9b1;
-    --ss-accent: #85e0ad;
-    --ss-accent-bg: #a3ebbf;
-    --ss-primary-text: #102619;
+    --ss-bg: #10141b;
+    --ss-surface: #1e232c;
+    --ss-raised: #223438;
+    --ss-border: #343c46;
+    --ss-text: #f2f6fc;
+    --ss-muted: #b0becc;
+    --ss-accent: #73dece;
+    --ss-accent-bg: #8ae6d7;
+    --ss-primary-text: #092625;
     --ss-warn: #f5cd91;
     color: var(--ss-text);
     max-width: 1140px;
@@ -77,8 +77,7 @@
 .ss-shell .ss-primary:hover:not(:disabled) { filter: brightness(1.06); }
 .ss-shell .ss-quiet { background: transparent; white-space: nowrap; }
 .ss-card { min-width: 0; border: 1px solid var(--ss-border); background: var(--ss-surface); border-radius: 14px; padding: clamp(13px, 2vw, 22px); }
-.ss-entry, .ss-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
-.ss-connect, .ss-guide { display: grid; align-content: start; gap: 12px; }
+.ss-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
 .ss-connect-row, .ss-filter-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .ss-shell label { display: grid; gap: 6px; color: var(--ss-muted); font-size: .78rem; font-weight: 600; min-width: 0; }
 .ss-connect-row > label { flex: 1 1 152px; }
@@ -101,13 +100,10 @@
 .ss-shell summary { color: var(--ss-muted); cursor: pointer; font-size: .82rem; }
 .ss-guide ol { margin: 0; padding-left: 20px; color: var(--ss-muted); font-size: .88rem; line-height: 1.55; }
 .ss-guide li + li { margin-top: 6px; }
-.ss-guide-link { font-size: .85rem; font-weight: 650; }
 .ss-notice { margin-top: 12px; padding: 11px 13px; border: 1px solid var(--ss-border); border-radius: 9px; background: var(--ss-bg); color: var(--ss-muted); font-size: .84rem; line-height: 1.55; }
-.ss-connect .ss-notice { margin-top: 0; }
 .ss-warning { color: var(--ss-warn); }
 .ss-warning .ss-button { margin-top: 8px; }
 .ss-filters { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px 18px; margin-top: 16px; padding: 12px 16px; }
-.ss-archive { display: grid; gap: 10px; margin-top: 14px; }
 .ss-filter-fields { flex: 0 1 auto; }
 .ss-filter-fields label { flex: 1 1 auto; }
 .ss-report-context { display: grid; gap: 4px; align-self: center; text-align: end; font-size: .84rem; line-height: 1.35; }
@@ -190,7 +186,7 @@
 .ss-story-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 @keyframes ss-story-in { from { opacity: .5; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @container spotify-stats (max-width: 735px) {
-    .ss-entry, .ss-columns { grid-template-columns: minmax(0, 1fr); }
+    .ss-columns { grid-template-columns: minmax(0, 1fr); }
     .ss-heading { flex-basis: 100%; }
 }
 @container spotify-stats (max-width: 535px) {
@@ -209,4 +205,63 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .ss-skeleton i, .ss-chart-bar i, .ss-story-content { animation: none; }
+}
+
+.ss-header { border: 0; padding-bottom: 22px; }
+.ss-entry { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ss-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(22px, 5cqw, 58px);
+    border-radius: 22px;
+    border: 1px solid #355257;
+    background: radial-gradient(ellipse at 95% 0%, #377975, transparent 55%),
+                linear-gradient(114deg, #152329, #16232d 58%, #214a50);
+}
+.ss-vinyl {
+    position: absolute;
+    z-index: -1;
+    width: 43%;
+    aspect-ratio: 1;
+    top: 50%;
+    right: -6%;
+    transform: translateY(-46%);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #0c161a 1.7%, #b8fbeb 1.9%, #64cebb 12%, #3cac9d 12.2%, #77e5cd 12.6%, #53c6b3 18%, #152026 18.2%, transparent 20%),
+        repeating-radial-gradient(circle, transparent 0 2px, #ffffff19 2.3px, #0006 3.5px),
+        repeating-conic-gradient(from 5deg, #090e14, #49616a 42deg, #141923 65deg, #070a10 115deg, #293743 152deg, #090e14 180deg);
+    box-shadow: inset 0 0 0 4px #090c12, inset 0 0 0 6px #ffffff32, 0 18px 55px #0008;
+}
+#ss-connect { max-width: min(560px, 62%); }
+.ss-entry svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ss-eyebrow { display: flex; gap: 10px; align-items: center; color: var(--ss-accent); font-size: .85rem; font-weight: 700; }
+.ss-stage h3 { margin: 18px 0 10px; font-size: clamp(1.6rem, 4.1cqw, 3rem); letter-spacing: -.045em; line-height: 1.1; }
+.ss-stage p { color: #c1d0d7; line-height: 1.55; max-width: 45ch; }
+.ss-stage label { margin: 32px 0 9px; color: var(--ss-text); font-size: .88rem; }
+.ss-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+#ss-user, #ss-load { min-height: 50px; border-radius: 11px; padding-inline: 16px; }
+#ss-user { font-size: 16px; border-color: #476168; }
+#ss-load { gap: 10px; font-size: .92rem; }
+.ss-guide { border-block: 1px solid var(--ss-border); padding: 18px 0; }
+.ss-guide summary { display: flex; gap: 16px; align-items: center; justify-content: space-between; font-weight: 600; color: var(--ss-text); font-size: .96rem; list-style: none; }
+.ss-guide summary::-webkit-details-marker { display: none; }
+.ss-guide summary::after { content: ""; width: 8px; height: 8px; flex: none; border: solid var(--ss-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: 10px; }
+.ss-guide[open] summary::after { transform: rotate(225deg); }
+.ss-guide ol { padding-top: 8px; }
+.ss-guide li::marker { color: var(--ss-accent); }
+.ss-metric:first-child { background: linear-gradient(130deg,#224842,#19272f); border-color: #37605e; }
+@container spotify-stats (max-width: 760px) {
+    #ss-connect { max-width: none; }
+    .ss-vinyl { width: 205px; top: -34px; right: -64px; }
+    .ss-stage p { font-size: .92rem; }
+    .ss-shell select, .ss-shell input { font-size: 16px; }
+}
+@container spotify-stats (max-width: 475px) {
+    .ss-stage { padding: 20px 16px; border-radius: 16px; }
+    .ss-stage h3 { margin-top: 28px; }
+    .ss-vinyl { width: 152px; top: -21px; right: -36px; }
+    .ss-search { grid-template-columns: minmax(0,1fr); }
+    .ss-stage label { margin-top: 22px; }
 }

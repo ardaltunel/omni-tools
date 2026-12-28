@@ -1,9 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { deflateRawSync } = require("node:zlib");
 const core = require("./core.js");
 const listenBrainz = require("./listenbrainz.js");
-const archive = require("./archive.js");
 
 const now = new Date(2026, 11, 9, 12);
 const range = core.dateRange("year", { now });
@@ -43,103 +41,27 @@ test("full pages re-read the boundary second without losing distinct tracks or d
     });
 });
 
-test("broad history requires the account holder’s token and reuses a completed export", async () => {
-    const scan = listenBrainz.scanFor(range, true);
-    const durations = new Map();
-    const profile = { count: 1 };
-    const account = { user: "test-user" };
-    const actions = [];
-    const request = async (action, payload, signal, token) => {
-        actions.push(action);
-        assert.equal(token, "token-from-input");
-        if (action === "token") return { valid: true, user_name: account.user };
-        if (action === "exports") return [{
-            export_id: 11, status: "completed", start_time: range.from, end_time: range.to - 1,
-            available_until: new Date(Date.now() + 60000).toISOString(),
-        }];
-        assert.deepEqual(payload, { id: 11 });
-        return new Response(zip("listens/2026/05.jsonl", JSON.stringify(listen(range.from + 3600)) + "\n"), {
-            headers: { "Content-Type": "application/zip" },
-        });
-    };
-    const run = () => listenBrainz.readHistory(scan, request, account, profile, durations, undefined, () => {}, archive.read);
-    await assert.rejects(run, { code: "LB_ARCHIVE_REQUIRED" });
-    assert.deepEqual(actions, []);
-    account.token = "token-from-input";
-    await run();
-    assert.deepEqual(actions, ["token", "exports", "export-download"]);
-    assert.equal(scan.finished, true);
-    assert.equal(scan.report.count, 1);
-    assert.equal(scan.report.range.startDay, core.dateKey(new Date((range.from + 3600) * 1000)));
-});
-
-test("invalid archives are rejected instead of producing empty statistics", async () => {
-    await assert.rejects(archive.read(new Response("broken", { headers: { "Content-Type": "application/zip" } }),
-        () => assert.fail("Invalid archive was accepted")), { code: "LB_ARCHIVE_INVALID" });
-});
-
-test("a previously prepared archive is combined with fresh listens and the boundary is counted once", async () => {
-    const today = new Date();
-    const start = Math.floor(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() / 1000);
-    const snapshot = start + 3600;
-    const range = core.dateRange("week", { now: today, snapshot });
-    const scan = listenBrainz.scanFor(range, true);
-    const earlier = listen(start - 1);
-    const latest = listen(start + 1);
-    const calls = [];
-    const request = async (action) => {
-        calls.push(action);
-        if (action === "exports") return [{
-            export_id: 3, status: "completed", start_time: range.from, end_time: start - 1,
-            available_until: new Date(Date.now() + 60000).toISOString(),
-        }];
-        if (action === "export-download") return new Response(zip("listens/2026/12.jsonl", JSON.stringify(earlier)), {
-            headers: { "Content-Type": "application/zip" },
-        });
+test("all-time reports paginate past ten pages with only a username", async () => {
+    const scan = listenBrainz.scanFor(core.dateRange("all", { now, snapshot: now.getTime() / 1000 }), true);
+    const request = async (action, query) => {
         assert.equal(action, "listens");
-        return { payload: { listens: [latest, earlier] } };
+        assert.deepEqual(query, { user: "demo", before: scan.before });
+        const size = scan.pageCount < 11 ? 1000 : 2;
+        return { payload: { listens: Array.from({ length: size }, (_, i) => listen(query.before - i - 1)) } };
     };
-    await listenBrainz.readHistory(scan, request, { user: "demo", token: "test-token", verifiedToken: "test-token" },
-        { count: 2 }, new Map(), undefined, () => {}, archive.read);
-    assert.deepEqual(calls, ["exports", "export-download", "listens"]);
-    assert.equal(scan.report.count, 2);
-    assert.equal(scan.report.duplicates, 1);
+    await listenBrainz.readHistory(scan, request, { user: "demo" }, { count: 10991 }, new Map(), undefined, () => {});
+    assert.equal(scan.report.count, 10991);
+    assert.equal(scan.pageCount, 12);
+    assert.equal(scan.report.range.days, 1);
 });
 
-test("the browser sends private authorization in the header only and leaves public requests anonymous", async () => {
-    const captured = [];
-    const api = listenBrainz.createApi("https://test.example.org", async (url, options) => {
-        captured.push({ url, ...options });
-        return Response.json({ payload: { count: 0 } });
+test("profile requests send no credentials", async () => {
+    const api = listenBrainz.createApi("/test", async (_, options) => {
+        assert.deepEqual(JSON.parse(options.body), { action: "lb-profile", user: "demo" });
+        assert.equal(options.credentials, "omit");
+        assert.equal(options.headers.Authorization, undefined);
+        return Response.json({ payload: { count: 5 } });
     }, async () => {});
-    const profile = await listenBrainz.profile(api, { user: "test-user", token: "test-private-token" });
-    await api("exports", {}, undefined, "test-private-token");
-    assert.equal(profile.count, 0);
-    assert.equal(captured[0].headers.Authorization, undefined);
-    assert.equal(captured[1].headers.Authorization, "Token test-private-token");
-    assert.equal(captured[1].body, '{"action":"lb-exports"}');
+    assert.equal((await listenBrainz.profile(api, { user: "demo" })).count, 5);
+    await assert.rejects(listenBrainz.profile(api, { user: "../" }), { code: "INVALID_USER" });
 });
-
-function zip(path, text) {
-    const name = Buffer.from(path);
-    const compressed = deflateRawSync(text);
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50);
-    local.writeUInt16LE(8, 8);
-    local.writeUInt32LE(compressed.length, 18);
-    local.writeUInt32LE(Buffer.byteLength(text), 22);
-    local.writeUInt16LE(name.length, 26);
-    const directory = Buffer.alloc(46);
-    directory.writeUInt32LE(0x02014b50);
-    directory.writeUInt16LE(8, 10);
-    directory.writeUInt32LE(compressed.length, 20);
-    directory.writeUInt32LE(Buffer.byteLength(text), 24);
-    directory.writeUInt16LE(name.length, 28);
-    const end = Buffer.alloc(22);
-    end.writeUInt32LE(0x06054b50);
-    end.writeUInt16LE(1, 8);
-    end.writeUInt16LE(1, 10);
-    end.writeUInt32LE(directory.length + name.length, 12);
-    end.writeUInt32LE(local.length + name.length + compressed.length, 16);
-    return Buffer.concat([local, name, compressed, directory, name, end]);
-}
