@@ -82,7 +82,8 @@
             list.append(tile);
         }
         for (const direction of [-1, 1]) {
-            const arrow = node('button', direction < 0 ? '‹' : '›');
+            const arrow = node('button', null, 'wx-arrow');
+            arrow.dataset.direction = direction < 0 ? 'prev' : 'next';
             arrow.type = 'button';
             arrow.setAttribute('aria-label', direction < 0 ? 'Önceki saatler' : 'Sonraki saatler');
             arrow.onclick = () => list.scrollBy({ left: direction * list.clientWidth * .8, behavior:'smooth' });
@@ -179,6 +180,7 @@
         el('status').dataset.error = String(error);
     }
     function begin(message) {
+        closeOptions();
         stopLocation?.();
         request?.abort();
         el('places').replaceChildren();
@@ -309,6 +311,7 @@
                     fix.accuracy > 100 ? 'Konum yaklaşık. İlçe yanlışsa aramadan seçebilirsin.' : ''
             };
             el('query').value = '';
+            el('clear').hidden = true;
             el('places').replaceChildren();
             if (!coarse) remember(null);
             forecast(place, id);
@@ -335,42 +338,136 @@
             }
         } catch { finish(); }
     }
-    async function search(event) {
-        event.preventDefault();
-        const name = el('query').value.trim();
-        const id = begin('Yerler aranıyor…');
-        if (name.length < 2) return status('En az iki harf yaz.', true);
+    const query = el('query'), options = el('options');
+    let debounce, active = -1, lookup, revision = 0;
+    function closeOptions() {
+        clearTimeout(debounce);
+        debounce = null;
+        lookup?.abort();
+        lookup = null;
+        revision++;
+        active = -1;
+        options.hidden = true;
+        options.replaceChildren();
+        query.setAttribute('aria-expanded', 'false');
+        query.removeAttribute('aria-activedescendant');
+    }
+    function focusOption(index) {
+        const items = options.children;
+        if (!items.length) return;
+        active = (index + items.length) % items.length;
+        for (let i = 0; i < items.length; i++) items[i].setAttribute('aria-selected', String(i === active));
+        query.setAttribute('aria-activedescendant', items[active].id);
+        items[active].scrollIntoView({block:'nearest'});
+    }
+    const normalize = value => value.toLocaleLowerCase('tr-TR').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    async function search() {
+        closeOptions();
+        const name = query.value.trim(), token = revision;
+        if (name.length < 2) {
+            query.focus();
+            return status('En az iki harf yaz.');
+        }
+        const controller = new AbortController();
+        lookup = controller;
+        const timer = setTimeout(() => controller.abort(), 10000);
+        status('Konumlar aranıyor…');
         try {
-            const data = await json('https://geocoding-api.open-meteo.com/v1/search', { name, language:'tr', count:20 });
-            if (id !== generation) return;
-            const results = (data.results || []).filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
-            results.sort((a,b) => Number(b.country_code === 'TR') - Number(a.country_code === 'TR'));
-            if (!results.length) return status('Konum bulunamadı. İlçe veya il adıyla tekrar dene.', true);
-            status('Tahminini görmek istediğin yeri seç.');
+            const params = new URLSearchParams({name, language:'tr', count:20});
+            const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + params,
+                {signal:controller.signal, referrerPolicy:'no-referrer'});
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (token !== revision) return;
+            const rank = p => (normalize(p.name) === normalize(name) ? 2 : 0) + Number(p.country_code === 'TR');
+            const results = (data.results || []).filter(p => p.name && Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
+            results.sort((a,b) => rank(b) - rank(a));
+            const seen = new Set();
             for (const p of results) {
                 const label = p.country_code === 'TR'
                     ? placeLabel(turkishName(p.admin1), turkishName(p.admin2), turkishName(p.name))
                     : placeLabel(p.name, p.admin1, p.country);
-                const button = node('button', label);
-                button.onclick = () => {
-                    el('query').value = p.name;
+                const key = normalize(label);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                const item = node('div', null, 'wx-option');
+                item.id = 'wx-result-' + seen.size;
+                item.setAttribute('role','option');
+                item.setAttribute('aria-selected','false');
+                const parts = label.split(' · ').filter(part => normalize(part) !== normalize(p.name));
+                item.append(node('b', p.name), node('span', parts.join(' · ') || p.country));
+                item.onmousedown = e => e.preventDefault();
+                item.onclick = () => {
+                    if (token !== revision) return;
+                    query.value = p.name;
+                    query.blur();
                     const place = { name:label, latitude:p.latitude, longitude:p.longitude };
                     remember(place);
                     forecast(place);
                 };
-                el('places').append(button);
+                options.append(item);
             }
+            if (!seen.size) return status('Konum bulunamadı. İlçe veya şehir adını kontrol et.');
+            options.hidden = false;
+            query.setAttribute('aria-expanded','true');
+            status('');
         } catch {
-            if (id === generation) status('Yer araması yapılamadı. Biraz sonra tekrar dene.', true);
+            if (token === revision) status('Konumlar alınamadı. Ara ile yeniden dene.', true);
+        } finally {
+            clearTimeout(timer);
+            if (token === revision) lookup = null;
         }
     }
-    el('search').addEventListener('submit', search);
-    el('query').addEventListener('input', () => begin(''));
+    query.addEventListener('click', () => {
+        if (options.hidden && !lookup && !debounce && query.value.trim().length >= 2) edit();
+    });
+    function edit() {
+        begin('');
+        el('clear').hidden = !query.value;
+        if (query.value.trim().length >= 2) debounce = setTimeout(search, 320);
+    }
+    el('search').addEventListener('submit', event => {
+        event.preventDefault();
+        if (active >= 0) options.children[active].click();
+        else if (options.childElementCount === 1) options.firstElementChild.click();
+        else if (!options.hidden) {
+            query.focus();
+            focusOption(0);
+        } else {
+            query.focus();
+            search();
+        }
+    });
+    query.addEventListener('input', edit);
+    query.addEventListener('keydown', event => {
+        if (event.isComposing) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeOptions();
+            status('');
+        } else if (!options.hidden && ['ArrowDown','ArrowUp'].includes(event.key)) {
+            event.preventDefault();
+            focusOption(event.key === 'ArrowDown' ? active + 1 : active < 0 ? -1 : active - 1);
+        }
+    });
+    el('clear').onclick = () => {
+        query.value = '';
+        edit();
+        query.focus();
+    };
+    function dismiss(event) {
+        if (!el('search').contains(event.target) && (lookup || !options.hidden || debounce)) {
+            closeOptions();
+            status('');
+        }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
     el('location').onclick = locate;
     el('refresh').onclick = () => currentPlace?.device ? locate() : forecast(currentPlace);
     function refreshIfStale() {
         if (currentPlace && Date.now() - updated > 900000 && !el('report').hidden &&
-            !el('places').childElementCount && !document.hidden && panel.classList.contains('active') &&
+            options.hidden && !lookup && !el('places').childElementCount && !document.hidden && panel.classList.contains('active') &&
             document.activeElement !== el('query') && !el('status').textContent.endsWith('…')) {
             forecast(currentPlace);
         }
