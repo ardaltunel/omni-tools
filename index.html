@@ -880,15 +880,6 @@
                     <header class="ss-header">
                         <div class="ss-heading">
                             <h2 id="ss-title">Spoyify İstatistik</h2>
-
-                        </div>
-                        <div class="ss-account" id="ss-account" hidden>
-                            <span class="ss-account-mark" id="ss-account-mark" aria-hidden="true"></span>
-                            <div class="ss-account-copy">
-                                <a id="ss-account-name" target="_blank" rel="noopener noreferrer"></a>
-                                <small id="ss-account-source"></small>
-                            </div>
-                            <button class="ss-button ss-quiet" type="button" id="ss-disconnect">Profil değiştir</button>
                         </div>
                     </header>
                     <div id="ss-entry" class="ss-entry">
@@ -905,18 +896,16 @@
                                 </div>
                             </form>
                         </div>
-                        <details class="ss-guide">
-                            <summary>Spotify’ı ListenBrainz’e nasıl bağlarım?</summary>
-                            <ol>
-                                <li>MusicBrainz hesabınla <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener noreferrer">ListenBrainz müzik hizmetlerini aç ↗</a></li>
-                                <li>Spotify için <strong>Record listening history</strong> seçeneğini aç ve Spotify’da izin ver.</li>
-                                <li>İlk dinlemelerin profilinde görününce MusicBrainz kullanıcı adını yukarıya yaz.</li>
-                            </ol>
-                        </details>
-                        <p class="ss-small ss-muted">Rapora ListenBrainz profilindeki tüm kaynakların herkese açık kayıtları dahil edilir. Önceki dinlemeler yalnızca içe aktarıldıysa görünür.</p>
                     </div>
-
                     <form id="ss-filters" class="ss-card ss-filters" hidden>
+                        <div class="ss-account" id="ss-account" hidden>
+                            <span class="ss-account-mark" id="ss-account-mark" aria-hidden="true"></span>
+                            <div class="ss-account-copy">
+                                <a id="ss-account-name" target="_blank" rel="noopener noreferrer"></a>
+                                <small id="ss-account-source"></small>
+                            </div>
+                            <button class="ss-button ss-quiet" type="button" id="ss-disconnect">Temizle</button>
+                        </div>
                         <div class="ss-filter-fields">
                             <label>Dönem
                                 <select id="ss-period">
@@ -986,6 +975,17 @@
                             </form>
                             <div id="ss-comparison" aria-live="polite"></div>
                         </details>
+                    </div>
+                    <div class="ss-entry" style="margin-top:16px">
+                        <details class="ss-guide">
+                            <summary>Spotify’ı ListenBrainz’e nasıl bağlarım?</summary>
+                            <ol>
+                                <li>MusicBrainz hesabınla <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener noreferrer">ListenBrainz müzik hizmetlerini aç ↗</a></li>
+                                <li>Spotify için <strong>Record listening history</strong> seçeneğini aç ve Spotify’da izin ver.</li>
+                                <li>İlk dinlemelerin profilinde görününce MusicBrainz kullanıcı adını yukarıya yaz.</li>
+                            </ol>
+                        </details>
+                        <p class="ss-small ss-muted">Rapora ListenBrainz profilindeki tüm kaynakların herkese açık kayıtları dahil edilir. Önceki dinlemeler yalnızca içe aktarıldıysa görünür.</p>
                     </div>
                     <footer class="ss-source"><a id="ss-attribution" href="https://listenbrainz.org/" target="_blank" rel="noopener noreferrer">ListenBrainz · MetaBrainz</a><a id="ss-terms" href="https://listenbrainz.readthedocs.io/en/latest/users/api/" target="_blank" rel="noopener noreferrer">API belgeleri</a></footer>
                     <dialog id="ss-story" class="ss-story" aria-labelledby="ss-story-heading">
@@ -6088,7 +6088,7 @@ Disallow:</code></pre>
     <script src="tools/pisti/app.js?v=9"></script>
     <script src="tools/spotify-stats/core.js?v=2"></script>
     <script src="tools/spotify-stats/listenbrainz.js?v=2"></script>
-    <script src="tools/spotify-stats/app.js?v=5"></script>
+    <script src="tools/spotify-stats/app.js?v=6"></script>
     <script src="tools/slot-game/engine.js?v=9"></script>
     <script src="tools/slot-game/app.js?v=21"></script>
     <script src="tools/2048/script.js?v=2"></script>

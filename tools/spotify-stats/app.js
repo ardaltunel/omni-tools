@@ -87,7 +87,6 @@
         run?.abort();
         run = null;
         session = scan = compared = null;
-        $("entry").hidden = false;
         $("account").hidden = true;
         $("compare").open = false;
         $("compare").hidden = true;
@@ -163,7 +162,6 @@
             years(profile);
             updateFilters();
             $("filters").hidden = false;
-            $("entry").hidden = true;
             $("load").disabled = false;
             await loadReport(false);
         } catch (error) {
@@ -513,13 +511,16 @@
     $("connect").addEventListener("submit", (event) => {
         event.preventDefault();
         const user = $("user").value.trim();
-        if (user) connect({ user });
+        if (user) {
+            $("user").blur();
+            connect({ user });
+        }
         else $("user").focus();
     });
     $("period").addEventListener("change", updateFilters);
     $("filters").addEventListener("submit", (event) => { event.preventDefault(); loadReport(); });
     $("compare-form").addEventListener("submit", (event) => { event.preventDefault(); compare(); });
-    $("disconnect").addEventListener("click", () => { disconnect(); $("user").focus(); });
+    $("disconnect").addEventListener("click", () => { disconnect(); $("user").value = ""; $("user").focus(); });
     $("retry").addEventListener("click", () => retry?.());
     $("chart-period").addEventListener("change", () => { chartPage = 0; renderChart(); });
     $("chart-metric").addEventListener("change", renderChart);
