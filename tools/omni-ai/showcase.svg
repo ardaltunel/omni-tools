@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+  <radialGradient id="shell" cx=".32" cy=".13" r=".87">
+    <stop stop-color="white"/><stop offset=".42" stop-color="#defcff"/><stop offset=".67" stop-color="#bbbaff"/><stop offset=".88" stop-color="#8076e7"/><stop offset="1" stop-color="#493897"/>
+  </radialGradient>
+  <linearGradient id="visor" x2=".25" y2="1">
+    <stop stop-color="#7580d2"/><stop offset=".42" stop-color="#222555"/><stop offset="1" stop-color="#080e28"/>
+  </linearGradient>
+  <linearGradient id="mint" x2=".25" y2="1">
+    <stop stop-color="#fff"/><stop offset=".34" stop-color="#89fff5"/><stop offset="1" stop-color="#13b7dc"/>
+  </linearGradient>
+  <filter id="halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <path id="star" d="M0-19Q2-2 17 0Q2 2 0 19Q-2 2-17 0Q-2-2 0-19"/>
+  <g id="eyes"><rect x="126" y="90" width="15" height="30" rx="8"/><rect x="193" y="90" width="15" height="30" rx="8"/></g>
+</defs>
+<ellipse cx="170" cy="194" rx="65" ry="8" filter="url(#halo)" fill="#100e33" opacity=".6"/>
+<ellipse cx="170" cy="105" rx="154" ry="59" transform="rotate(-13 170 105)" fill="none" stroke="#c4bfff" stroke-opacity=".44"/>
+<g transform="rotate(-8 170 110)">
+  <path d="M170 50V22" stroke="#abbeff" stroke-width="8"/>
+  <circle cx="170" cy="20" r="10" fill="url(#mint)"/>
+  <rect x="60" y="81" width="220" height="55" rx="24" fill="url(#shell)"/>
+  <rect x="72" y="77" width="196" height="62" rx="21" fill="url(#visor)"/>
+  <rect x="81" y="38" width="178" height="136" rx="64" fill="url(#shell)" stroke="#dadfff" stroke-width="2"/>
+  <rect x="94" y="62" width="148" height="90" rx="43" fill="url(#visor)" stroke="#8d99e1" stroke-width="4"/>
+  <path d="M110 88Q122 68 160 72" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".46"/>
+  <use href="#eyes" fill="cyan" filter="url(#halo)"/><use href="#eyes" fill="url(#mint)"/>
+  <path d="M155 121q12 13 24 0" fill="none" stroke="#92fff7" stroke-width="5" stroke-linecap="round"/>
+</g>
+<use href="#star" x="66" y="49" fill="url(#mint)"/><use href="#star" x="285" y="143" fill="#eadfff"/>
+<circle cx="50" cy="151" r="8" fill="url(#shell)"/><circle cx="281" cy="41" r="6" fill="url(#mint)"/>
+</svg>

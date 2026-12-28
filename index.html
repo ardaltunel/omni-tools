@@ -103,7 +103,7 @@
     <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=2">
     <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=3">
     <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=2">
-    <link rel="stylesheet" href="tools/omni-ai/style.css?v=11">
+    <link rel="stylesheet" href="tools/omni-ai/style.css?v=12">
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
@@ -2026,20 +2026,11 @@
             </section>
 
             <section id="omni-ai" class="tool-panel omni-ai-panel" aria-labelledby="omni-ai-title">
-                <header class="omni-ai-product-header">
-                    <div class="omni-ai-product-mark" aria-hidden="true">✦</div>
-                    <div>
-                        <span>Yapay Zekâ Asistanı</span>
-                        <h2 id="omni-ai-title">Omni AI</h2>
-                        <p>Sorularınızı sorun, fikir üretin, kod yazın ve yapay zekâ ile çalışın.</p>
-                    </div>
-                </header>
-
                 <div class="omni-ai-shell">
                     <button id="omni-ai-overlay" class="omni-ai-overlay" type="button" aria-label="Sohbet geçmişini kapat"></button>
                     <aside id="omni-ai-sidebar" class="omni-ai-sidebar" aria-label="Sohbet geçmişi">
                         <div class="omni-ai-sidebar-head">
-                            <div class="omni-ai-mini-brand"><span aria-hidden="true">✦</span><strong>Omni AI</strong></div>
+                            <div class="omni-ai-mini-brand"><span aria-hidden="true">✦</span><h2 id="omni-ai-title">Omni AI</h2></div>
                             <button id="omni-ai-close-sidebar" class="omni-ai-icon-button omni-ai-close-sidebar" type="button" aria-label="Sohbet geçmişini kapat">×</button>
                         </div>
                         <button id="omni-ai-new-chat" class="omni-ai-new-chat" type="button"><span aria-hidden="true">＋</span> Yeni Sohbet</button>
@@ -2060,10 +2051,14 @@
                         <p id="omni-ai-status" class="omni-ai-status" role="status" aria-live="polite" hidden></p>
                         <div id="omni-ai-messages" class="omni-ai-messages" aria-live="polite">
                             <section id="omni-ai-welcome" class="omni-ai-welcome">
-                                <div class="omni-ai-welcome-mark" aria-hidden="true">✦</div>
-                                <span>OMNI AI</span>
-                                <h3>Bugün size nasıl yardımcı olabilirim?</h3>
-                                <p>Bir konu sorun, kod yazdırın, metin oluşturun veya yeni fikirler keşfedin.</p>
+                                <div class="omni-ai-intro">
+                                <div>
+                                    <span>Omni AI</span>
+                                    <h3>Bugün ne üzerinde çalışalım?</h3>
+                                    <p>Bir başlangıç seçin veya sorunuzu doğrudan yazın.</p>
+                                </div>
+                                <img src="tools/omni-ai/showcase.svg" width="340" height="220" alt="">
+                            </div>
                                 <div id="omni-ai-suggestions" class="omni-ai-suggestions"></div>
                             </section>
                         </div>
