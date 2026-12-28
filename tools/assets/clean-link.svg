@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<defs>
+<filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#020718" flood-opacity=".55"/></filter>
+<path id="star" d="M0-16 Q1-1 14 0 Q1 1 0 16 Q-1 1-14 0 Q-1-1 0-16" fill="#fffde5"/>
+<linearGradient id="a" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#abfff7"/><stop offset="0.5" stop-color="#2ae4c6"/><stop offset="0.75" stop-color="#09999f"/><stop offset="1" stop-color="#67fce4"/></linearGradient>
+<linearGradient id="b" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#dfefff"/><stop offset="0.5" stop-color="#83a7f9"/><stop offset="0.75" stop-color="#4265bc"/><stop offset="1" stop-color="#c4dcff"/></linearGradient>
+</defs>
+<g transform="rotate(-33 150 100)" filter="url(#shadow)" fill="none" stroke-linecap="round">
+<g id="chain">
+<rect x="36" y="65" width="130" height="70" rx="35" stroke="url(#b)" stroke-width="24"/>
+<rect x="134" y="65" width="130" height="70" rx="35" stroke="url(#a)" stroke-width="24"/>
+<path d="M166 100a35 35 0 0 1-35 35h-26" stroke="url(#b)" stroke-width="24"/>
+</g>
+<use href="#chain" y="-6"/>
+<path d="M51 58q8-8 23-8h47M166 50h62" stroke="white" stroke-opacity=".85" stroke-width="4"/>
+</g>
+<use href="#star" x="86" y="40"/><use href="#star" x="228" y="137"/><use href="#star" transform="translate(256 122) scale(.5)"/>
+</svg>

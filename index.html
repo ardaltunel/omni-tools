@@ -69,7 +69,7 @@
     <link rel="stylesheet" href="style.css?v=113">
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
-    <link rel="stylesheet" href="tools/assets/workspaces.css?v=2">
+    <link rel="stylesheet" href="tools/assets/workspaces.css?v=3">
     <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=2">
     <link rel="stylesheet" href="tools/medya-veri-temizleyici/style.css?v=2">
     <link rel="stylesheet" href="tools/assets/studio-panels.css?v=2">
@@ -1799,8 +1799,9 @@
                 <div class="panel-heading">
                     <div>
                         <h2 id="url-cleaner-title">URL Temizleyici</h2>
-                        <p>Bağlantılardaki takip ve reklam parametrelerini cihazınızda anında temizleyin.</p>
+                        <p>Bağlantınızı yapıştırın. Takip ve reklam parametreleri cihazınızda temizlensin.</p>
                     </div>
+                    <img class="studio-object" src="tools/assets/clean-link.svg" alt="" width="240" height="160" loading="lazy">
                 </div>
 
                 <div class="url-cleaner-layout">
@@ -1811,8 +1812,8 @@
                                 placeholder="https://ornek.com/?utm_source=newsletter&amp;fbclid=..."></textarea>
                         </div>
                         <div class="url-cleaner-input-footer">
-                            <p id="url-cleaner-input-hint">URL yazdıkça takip parametreleri otomatik temizlenir.</p>
-                            <button id="url-cleaner-clear" class="ghost-button" type="button" disabled>Temizle</button>
+                            <p id="url-cleaner-input-hint">Sonuç yazarken güncellenir.</p>
+                            <button id="url-cleaner-clear" class="ghost-button" type="button" disabled>Alanı temizle</button>
                         </div>
                     </form>
 
@@ -3083,7 +3084,7 @@ Disallow:</code></pre>
                 <div class="panel-heading">
                     <div>
                         <h2 id="speech-title">Yazıyı Sese Dönüştür</h2>
-                        <p>Yazıyı tarayıcının konuşma motoruyla seslendir.</p>
+                        <p>Metninizi yazın, bir ses seçin ve dinleyin.</p>
                     </div>
                 </div>
                 <div class="speech-layout">
@@ -3102,12 +3103,12 @@ Disallow:</code></pre>
                         </div>
                     </form>
                     <aside class="speech-side">
-                        <strong>Seslendirme</strong>
-                        <p>Tarayıcının yerel konuşma motorunu kullanır. Ses seçenekleri cihazına ve tarayıcına göre değişebilir.</p>
-                        <div class="speech-state">
-                            <span>Durum</span>
+                        <img class="studio-object" src="tools/assets/voice-speaker.svg" alt="" width="246" height="164" loading="lazy">
+                        <div class="voice-wave" aria-hidden="true"><i style="height:7px;animation-delay:-0ms"></i><i style="height:14px;animation-delay:-137ms"></i><i style="height:23px;animation-delay:-274ms"></i><i style="height:12px;animation-delay:-411ms"></i><i style="height:30px;animation-delay:-548ms"></i><i style="height:43px;animation-delay:-685ms"></i><i style="height:18px;animation-delay:-822ms"></i><i style="height:10px;animation-delay:-959ms"></i><i style="height:25px;animation-delay:-1096ms"></i><i style="height:33px;animation-delay:-1233ms"></i><i style="height:14px;animation-delay:-1370ms"></i><i style="height:27px;animation-delay:-1507ms"></i><i style="height:48px;animation-delay:-1644ms"></i><i style="height:32px;animation-delay:-1781ms"></i><i style="height:18px;animation-delay:-1918ms"></i><i style="height:26px;animation-delay:-2055ms"></i><i style="height:11px;animation-delay:-2192ms"></i><i style="height:20px;animation-delay:-2329ms"></i><i style="height:9px;animation-delay:-2466ms"></i></div>
+                        <div class="speech-state" role="status">
                             <strong id="speech-status">Hazır</strong>
                         </div>
+                        <p>Kullanabileceğiniz sesler cihazınıza ve tarayıcınıza göre değişir.</p>
                     </aside>
                 </div>
             </section>
@@ -5298,7 +5299,7 @@ Disallow:</code></pre>
                 <div class="panel-heading converter-heading">
                     <div>
                         <h2 id="converter-title">Uzantı Dönüştürücü</h2>
-                        <p>Dosya türünü seç, ayarlarını belirle ve desteklenen işlemleri tamamen tarayıcıda tamamla.</p>
+                        <p>Bir kategori seçin ve dosyalarınızı tarayıcınızda dönüştürün.</p>
                     </div>
                 </div>
 
@@ -5316,10 +5317,10 @@ Disallow:</code></pre>
                         <section id="converter-drop-zone" class="converter-drop-zone" aria-labelledby="converter-drop-title">
                             <input id="converter-file-input" type="file" multiple hidden>
                             <input id="converter-folder-input" type="file" multiple webkitdirectory hidden>
-                            <div class="converter-drop-mark" aria-hidden="true">↑</div>
+                            <img class="studio-object" src="tools/assets/format-folder.svg" alt="" width="210" height="140" loading="lazy">
                             <div>
-                                <h3 id="converter-drop-title">Dosyaları Sürükleyin</h3>
-                                <p>Dosyaları buraya bırakın, Ctrl+V ile yapıştırın veya cihazınızdan seçin.</p>
+                                <h3 id="converter-drop-title">Dosyaları buraya bırakın</h3>
+                                <p>Ctrl + V ile yapıştırın veya cihazınızdan seçin.</p>
                             </div>
                             <div class="converter-upload-actions">
                                 <button id="converter-browse-button" class="primary-button" type="button">Dosya Seç</button>
@@ -6280,6 +6281,7 @@ Disallow:</code></pre>
     <script src="tools/mikrofon-testi/core.js?v=1"></script>
     <script src="tools/mikrofon-testi/app.js?v=8"></script>
     <script src="tools/url-cleaner/app.js?v=2"></script>
+    <script src="tools/assets/voice-wave.js"></script>
     <script src="tools/sitemap-olusturucu/core.js?v=1"></script>
     <script src="tools/sitemap-olusturucu/app.js?v=4"></script>
     <script src="tools/robots-txt-olusturucu/core.js?v=1"></script>

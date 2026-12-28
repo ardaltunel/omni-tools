@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<defs>
+<filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#020718" flood-opacity=".55"/></filter>
+<path id="star" d="M0-16 Q1-1 14 0 Q1 1 0 16 Q-1 1-14 0 Q-1-1 0-16" fill="#fffde5"/>
+<linearGradient id="rear" x2=".35" y2="1"><stop offset="0" stop-color="#fff3aa"/><stop offset="0.5" stop-color="#f9ad46"/><stop offset="1" stop-color="#aa4a10"/></linearGradient>
+<linearGradient id="paper" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e2ecff"/><stop offset="1" stop-color="#99acdc"/></linearGradient>
+<linearGradient id="front" x2=".35" y2="1"><stop offset="0" stop-color="#b4eaff"/><stop offset="0.3333333333333333" stop-color="#579efa"/><stop offset="0.6666666666666666" stop-color="#3959dc"/><stop offset="1" stop-color="#283fa7"/></linearGradient>
+</defs>
+<g filter="url(#shadow)" transform="rotate(-7 150 100)">
+<path d="M49 156V39Q49 24 64 24H118L138 44H228Q242 44 242 60V156Z" fill="url(#rear)" stroke="#ffeaae"/>
+<g transform="rotate(12 156 105)"><rect x="83" y="26" width="147" height="123" rx="12" fill="url(#paper)" stroke="white"/>
+<path d="M101 44h71M101 56h108" stroke="#99abd1" stroke-width="6" stroke-linecap="round"/></g>
+<path id="flap" d="M51 158L68 86Q71 74 85 74H251Q264 74 260 88L243 157Q240 169 225 169H63Q48 169 51 158" fill="url(#front)"/>
+<use href="#flap" y="-5" stroke="#cfedff" stroke-width="1.5"/>
+<path d="M128 108h58l-12-11m6 32h-58l12 11" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+</g><use href="#star" x="271" y="45"/><use href="#star" x="31" y="98"/>
+</svg>
