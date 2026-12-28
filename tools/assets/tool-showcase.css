@@ -17,11 +17,11 @@
     border: 1px solid #ffffff29;
     border-radius: 22px;
     background: radial-gradient(ellipse 42% 120% at 80% 65%, var(--studio-light), transparent),
-                linear-gradient(115deg, #152335, var(--studio-tone));
+                linear-gradient(115deg, var(--studio-start, #152335), var(--studio-tone));
     box-shadow: inset 0 1px #ffffff0c, 0 14px 28px #0002;
 }
 .tool-showcase > div > span {
-    color: #83f3dc;
+    color: var(--studio-label, #83f3dc);
     font-size: 14px;
     font-weight: 750;
 }
@@ -46,11 +46,11 @@
 .tool-showcase:where(:not(:has(button:not([hidden])))) img { grid-row: 1; }
 .tool-showcase button { justify-self: start; }
 .tool-panel:has(> .tool-showcase) .primary-button {
-    background: linear-gradient(#a0f6e7, #57d5c5);
-    color: #072831;
+    background: linear-gradient(var(--studio-label, #a0f6e7), var(--studio-button, #57d5c5));
+    color: var(--studio-ink, #072831);
     border-radius: 12px;
     min-height: 46px;
-    box-shadow: inset 0 1px #ffffff87, 0 3px #16776f;
+    box-shadow: inset 0 1px #ffffff87, 0 3px var(--studio-depth, #16776f);
 }
 .tool-panel:has(> .tool-showcase) .primary-button:hover:not(:disabled) { filter: brightness(1.08); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

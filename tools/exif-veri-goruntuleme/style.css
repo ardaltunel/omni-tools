@@ -40,7 +40,7 @@
 .exif-viewer-drop-zone:hover,
 .exif-viewer-drop-zone.is-dragging {
     border-color: var(--accent);
-    background: rgba(24, 169, 153, 0.06);
+    background: rgba(175, 160, 255, 0.06);
 }
 
 .exif-viewer-drop-zone.is-dragging {
@@ -49,7 +49,7 @@
 
 .exif-viewer-drop-zone:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(24, 169, 153, 0.18);
+    box-shadow: 0 0 0 3px rgba(175, 160, 255, 0.18);
 }
 
 .exif-viewer-upload-icon {
@@ -58,9 +58,9 @@
     width: 76px;
     height: 76px;
     place-items: center;
-    border: 1px solid rgba(24, 169, 153, 0.38);
+    border: 1px solid rgba(175, 160, 255, 0.38);
     border-radius: 50%;
-    background: rgba(24, 169, 153, 0.1);
+    background: rgba(175, 160, 255, 0.1);
 }
 
 .exif-viewer-upload-icon::before {
@@ -82,7 +82,7 @@
     place-items: center;
     border: 3px solid var(--surface);
     border-radius: 50%;
-    background: var(--accent-2);
+    background: var(--accent-strong);
     color: #101114;
     font-size: 14px;
     font-weight: 900;
@@ -156,7 +156,7 @@
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    background: linear-gradient(90deg, var(--accent), var(--accent-strong));
     transition: width 180ms ease;
 }
 
@@ -266,7 +266,7 @@
 
 .exif-summary-card.risk-low,
 .exif-summary-card.risk-info {
-    border-color: rgba(24, 169, 153, 0.38);
+    border-color: rgba(175, 160, 255, 0.38);
 }
 
 .exif-viewer-gps-alert {
@@ -443,7 +443,7 @@
 }
 
 .exif-copy-value:hover {
-    border-color: rgba(24, 169, 153, 0.6);
+    border-color: rgba(175, 160, 255, 0.6);
     color: var(--accent-strong);
 }
 
@@ -470,7 +470,7 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     background:
-        linear-gradient(135deg, rgba(24, 169, 153, 0.045), transparent 58%),
+        linear-gradient(135deg, rgba(175, 160, 255, 0.045), transparent 58%),
         var(--surface);
     padding: 13px;
 }
@@ -661,7 +661,7 @@
     overflow: auto;
     margin: 0;
     border-top: 1px solid var(--line);
-    color: #dce6e4;
+    color: #e2dff7;
     padding: 14px;
     font: 11px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
     white-space: pre-wrap;
@@ -685,7 +685,7 @@
 
 .exif-viewer-raw-search input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(24, 169, 153, 0.18);
+    box-shadow: 0 0 0 3px rgba(175, 160, 255, 0.18);
 }
 
 .exif-viewer-table-wrap {
@@ -894,13 +894,25 @@
 }
 
 .exif-viewer-panel {
+    --surface: #181829;
+    --panel: #202038;
+    --panel-2: #151628;
+    --line: #3c3c58;
+    --muted: #c0bfd9;
+    --accent: #b6adff;
+    --accent-strong: #d7d0ff;
+    --studio-label: #d4ceff;
+    --studio-button: #aaa0fc;
+    --studio-ink: #211947;
+    --studio-depth: #685bb7;
+    --studio-start: #1b1b35;
     --studio-glow: #44347570;
     --studio-tone: #38356d;
-    --studio-light: #9679ff80;
+    --studio-light: #8a79ed70;
 }
 .exif-viewer-upload, .exif-viewer-overview, .exif-viewer-details, .exif-viewer-raw, .exif-viewer-json {
     border-radius: 18px;
-    background: linear-gradient(130deg, #1b2439, #191a30);
+    background: linear-gradient(130deg, #212139, #181929);
 }
 .exif-viewer-upload { padding: 12px; }
 .exif-viewer-drop-zone {
@@ -911,8 +923,8 @@
 }
 .exif-viewer-upload-icon {
     border-radius: 22px;
-    box-shadow: inset 0 2px #ffffff30, 0 5px #203454, 0 14px 26px #07091c66;
-    background: linear-gradient(140deg, #42598a, #263960);
+    box-shadow: inset 0 2px #ffffff30, 0 5px #282451, 0 14px 26px #07091c66;
+    background: linear-gradient(140deg, #564f90, #373264);
 }
 .exif-viewer-drop-zone h3 { font-size: clamp(19px, 2.4cqw, 28px); letter-spacing: -.03em; }
 #exif-viewer-browse { min-width: min(100%, 190px); }

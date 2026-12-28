@@ -209,7 +209,7 @@ test("araç DOM, metadata, route fallback ve istemci modülleriyle kayıtlıdır
     assert.doesNotMatch(html, /browser-helper\/omni-tools-ilan-yardimcisi\.zip/);
     assert.doesNotMatch(html, /id="real-estate-offer-section"/);
     assert.match(html, /Finansal Verim Skoru/);
-    assert.match(html, /tools\/emlak-portfoy-analizi\/style\.css\?v=10/);
+    assert.match(html, /tools\/emlak-portfoy-analizi\/style\.css\?v=11/);
     assert.match(html, /tools\/emlak-portfoy-analizi\/config\.js\?v=6/);
     assert.match(html, /tools\/emlak-portfoy-analizi\/core\.js\?v=2/);
     assert.match(html, /tools\/emlak-portfoy-analizi\/valuation\.js\?v=1/);
