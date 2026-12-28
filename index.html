@@ -110,7 +110,7 @@
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=1">
     <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
-    <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=1">
+    <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=2">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
     <link rel="stylesheet" href="tools/tabu/table.css?v=1">
@@ -2986,33 +2986,52 @@ Disallow:</code></pre>
             </section>
 
             <section id="link-preview-tester" class="tool-panel link-preview-panel" aria-labelledby="link-preview-title">
-                <div class="panel-heading">
-                    <div>
+                <div class="lp-shell">
+                <header class="lp-hero">
+                    <div class="lp-copy">
+                        <span class="lp-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg>Sosyal medya</span>
                         <h2 id="link-preview-title">Bağlantı Önizleme Testi</h2>
-                        <p>Bir bağlantının paylaşım kartını, Open Graph ve Twitter Kartı üst verilerini kontrol edin.</p>
+                        <p>Bağlantınızı paylaşmadan önce görseli, başlığı ve açıklamayı kontrol edin. Open Graph ve X kartlarını karşılaştırın.</p>
                     </div>
-                </div>
-
+                    <div class="lp-art" aria-hidden="true">
+                        <div class="lp-stack">
+                            <i></i><i></i>
+                            <div class="lp-window"><b></b><div class="lp-land"><i></i></div><span></span></div>
+                            <div class="lp-link"><svg viewBox="0 0 24 24"><path d="m10 7 2-2a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l2-2m-6-1 8-8"/></svg></div>
+                        </div>
+                    </div>
+                </header>
                 <form id="link-preview-form" class="link-preview-form" novalidate>
-                    <label for="link-preview-input">URL</label>
-                    <div><input id="link-preview-input" class="text-input" type="url" inputmode="url" placeholder="https://ornek.com"><button class="primary-button" type="submit">Önizlemeyi Test Et</button></div>
-                    <p>Analiz doğrudan tarayıcınızdan yapılır. Bazı siteler CORS nedeniyle üst veri erişimine izin vermeyebilir.</p>
+                    <label for="link-preview-input">Sayfa bağlantısı</label>
+                    <div class="lp-search">
+                        <div class="lp-field">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 2-2a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l2-2m-6-1 8-8"/></svg>
+                            <input id="link-preview-input" type="url" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://ornek.com">
+                        </div>
+                        <button class="lp-submit" type="submit"><span>Önizlemeyi göster</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+                    </div>
+                    <div class="lp-foot"><p>Kontrol tarayıcınızda yapılır. Bazı siteler dışarıdan erişimi engelleyebilir.</p><button id="lp-example" type="button">Omni Tools ile dene</button></div>
                 </form>
 
                 <div id="link-preview-error" class="link-preview-error" role="alert" hidden></div>
                 <div id="link-preview-results" class="link-preview-results" hidden>
                     <section class="link-preview-card" aria-labelledby="link-preview-share-title">
                         <div class="link-preview-card-heading"><span id="link-preview-share-title">Paylaşım kartı</span><span id="link-preview-state" class="link-preview-state">Bulundu</span></div>
+                        <div class="lp-switch" role="group" aria-label="Kart biçimi">
+                            <button type="button" aria-pressed="true" data-card="og">Open Graph</button>
+                            <button type="button" aria-pressed="false" data-card="x">X (Twitter)</button>
+                        </div>
                         <div class="link-preview-social-card">
-                            <div id="link-preview-image-wrap" class="link-preview-image-wrap"><img id="link-preview-image" alt="Open Graph görseli" hidden><span id="link-preview-image-fallback" aria-hidden="true">↗</span></div>
+                            <div id="link-preview-image-wrap" class="link-preview-image-wrap"><img id="link-preview-image" alt="Paylaşım görseli" referrerpolicy="no-referrer" hidden><span id="link-preview-image-fallback" aria-hidden="true">Görsel yok</span></div>
                             <div class="link-preview-social-copy"><small id="link-preview-domain">—</small><strong id="link-preview-card-title">Başlık bulunamadı</strong><p id="link-preview-card-description">Açıklama bulunamadı.</p></div>
                         </div>
                     </section>
 
                     <section class="link-preview-card" aria-labelledby="link-preview-meta-title">
-                        <div class="link-preview-card-heading"><span id="link-preview-meta-title">Üst veri bilgileri</span><span id="link-preview-missing-count" class="link-preview-state">—</span></div>
+                        <div class="link-preview-card-heading"><span id="link-preview-meta-title">Sayfa verileri</span><span id="link-preview-missing-count" class="link-preview-state">—</span></div>
                         <dl id="link-preview-meta-list" class="link-preview-meta-list"></dl>
                     </section>
+                </div>
                 </div>
                 <p id="link-preview-live" class="sr-only" aria-live="assertive"></p>
             </section>
@@ -6205,7 +6224,7 @@ Disallow:</code></pre>
     <script src="tools/encoder-decoder/app.js?v=1"></script>
     <script src="tools/timestamp-converter/app.js?v=3"></script>
     <script src="tools/social-media-image-resizer/app.js?v=2"></script>
-    <script src="tools/link-preview-tester/app.js?v=2"></script>
+    <script src="tools/link-preview-tester/app.js?v=3"></script>
     <script src="tools/chess-coach/jquery-1.12.4.min.js"></script>
     <script src="tools/chess-coach/chessboard-1.0.0.min.js"></script>
     <script src="tools/chess-coach/chess.js?v=1"></script>
