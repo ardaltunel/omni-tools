@@ -101,7 +101,7 @@
     <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=8">
     <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=2">
     <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=2">
-    <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=2">
+    <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=3">
     <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=2">
     <link rel="stylesheet" href="tools/omni-ai/style.css?v=11">
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
@@ -1854,12 +1854,13 @@
             </section>
 
             <section id="text-corrector" class="tool-panel text-corrector-panel" aria-labelledby="text-corrector-title">
-                <div class="panel-heading text-corrector-heading">
+                <div class="panel-heading text-corrector-heading tool-showcase">
                     <div>
-                        <span class="text-corrector-eyebrow">Yapay Zekâ Aracı</span>
+                        <span>Yapay zekâ destekli düzenleme</span>
                         <h2 id="text-corrector-title">Metin Düzeltici</h2>
-                        <p>Metninizi yapay zekâ ile düzeltin, daha akıcı, anlaşılır ve istediğiniz tona uygun hale getirin.</p>
+                        <p>Yazım hatalarını düzeltin, anlatım tonunu seçin ve yapılan değişiklikleri karşılaştırın.</p>
                     </div>
+                    <img src="tools/metin-duzeltici/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <section class="text-corrector-settings" aria-label="Düzeltme ayarları">
@@ -1888,12 +1889,12 @@
                         <div class="text-corrector-card-actions">
                             <div class="text-corrector-button-group">
                                 <button id="text-corrector-generate" class="primary-button" type="button">Metni Düzelt</button>
-                                <button id="text-corrector-sample" class="ghost-button" type="button">Örnek Metin Yükle</button>
+                                <button id="text-corrector-sample" class="ghost-button" type="button">Örnek metin</button>
                                 <button id="text-corrector-clear" class="ghost-button" type="button">Temizle</button>
                             </div>
                             <div class="text-corrector-action-meta">
                                 <span id="text-corrector-loading" class="text-corrector-loading" role="status" hidden><span class="text-corrector-spinner" aria-hidden="true"></span>Metniniz düzeltiliyor…</span>
-                                <p class="text-corrector-hint">Kısayol: Ctrl + Enter veya Cmd + Enter</p>
+                                <p class="text-corrector-hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></p>
                             </div>
                         </div>
                     </section>
@@ -1904,7 +1905,7 @@
                             <span id="text-corrector-result-count" class="text-corrector-count">0 karakter · 0 kelime</span>
                         </div>
                         <div id="text-corrector-result-empty" class="text-corrector-empty">
-                            <div><strong>Sonuç burada görünecek</strong><p>Metni ve ayarları hazırladıktan sonra “Metni Düzelt” butonunu kullanın.</p></div>
+                            <div><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M18 10V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M8 8h6M8 12h4M8 16h2m4 1 3 3 5-6"/></svg><strong>Sonuç burada görünecek</strong><p>Düzeltilen metni burada düzenleyebilir ve kopyalayabilirsiniz.</p></div>
                         </div>
                         <label class="sr-only" for="text-corrector-result">Düzeltilmiş ve düzenlenebilir metin</label>
                         <textarea id="text-corrector-result" maxlength="30000" rows="10" aria-describedby="text-corrector-result-help" hidden></textarea>
@@ -1912,7 +1913,7 @@
                         <div id="text-corrector-result-actions" class="text-corrector-result-actions" hidden>
                             <button id="text-corrector-copy" class="primary-button" type="button">Kopyala</button>
                             <button id="text-corrector-repeat" class="secondary-button" type="button">Tekrar Düzelt</button>
-                            <button id="text-corrector-use-result" class="secondary-button" type="button">Sonucu Girdi Olarak Kullan</button>
+                            <button id="text-corrector-use-result" class="secondary-button" type="button">Girdiye aktar</button>
                         </div>
                     </section>
                 </div>
