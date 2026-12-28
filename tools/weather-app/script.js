@@ -361,29 +361,32 @@
         items[active].scrollIntoView({block:'nearest'});
     }
     const normalize = value => value.toLocaleLowerCase('tr-TR').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    function placeType(p) {
-        if (p.country_code !== 'TR') return '';
-        const code = p.feature_code || '';
-        const name = normalize(turkishName(p.name));
-        const matches = area => area && normalize(turkishName(area)) === name;
-        // Some district centres are listed only as populated places (PPL).
-        if (['ADM1', 'PPLA', 'PPLC'].includes(code) || matches(p.admin1)) return 'İl';
-        if (['ADM2', 'PPLA2'].includes(code) || matches(p.admin2)) return 'İlçe';
-        if (code === 'PPLX' || / Mahallesi$/iu.test(p.name)) return 'Mahalle';
-        return '';
-    }
-
-    function rankedPlaces(records, queryText) {
-        const term = normalize(queryText.split(',')[0].trim());
-        const levels = { 'İl': 3, 'İlçe': 2, 'Mahalle': 1 };
-        return records.filter(p => p.name && Number.isFinite(p.latitude) && Number.isFinite(p.longitude))
-            .map(p => {
-                const type = placeType(p);
-                const name = normalize(turkishName(p.name));
-                const match = name === term ? 2 : name.startsWith(term) ? 1 : 0;
-                return { p, type, match, domestic: Number(p.country_code === 'TR'), level: levels[type] || 0 };
-            })
-            .sort((a, b) => b.match - a.match || b.domestic - a.domestic || b.level - a.level);
+    // GeoNames can list a district centre as PPL, and a province under its capital.
+    const provinceCentres = { kocaeli:'İzmit', sakarya:'Adapazarı', hatay:'Antakya' };
+    function rankedPlaces(records, term) {
+        const results = [];
+        for (const p of records) {
+            if (p.country_code !== 'TR' || !p.name || !p.admin1 ||
+                !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) continue;
+            const code = p.feature_code;
+            const province = turkishName(p.admin1);
+            const district = turkishName(p.admin2);
+            const name = turkishName(p.name);
+            const key = normalize(name);
+            const capital = ['PPLA', 'PPLC'].includes(code);
+            const city = capital || code === 'ADM1' || (code === 'PPL' && key === normalize(province));
+            const county = ['ADM2', 'PPLA2'].includes(code) ||
+                ((code === 'PPL' || capital) && district && key === normalize(district));
+            function add(title, parent) {
+                const normalized = normalize(title);
+                if (!normalized.startsWith(term)) return;
+                results.push({ p, title, parent, exact:normalized === term });
+            }
+            if (city) add(province, '');
+            if (county) add(name, province);
+        }
+        return results.sort((a,b) => Number(b.exact) - Number(a.exact) ||
+            Number(Boolean(a.parent)) - Number(Boolean(b.parent)));
     }
 
     async function search() {
@@ -398,17 +401,17 @@
         const timer = setTimeout(() => controller.abort(), 10000);
         status('Konumlar aranıyor…');
         try {
-            const params = new URLSearchParams({name, language:'tr', count:100});
+            const term = normalize(name.split(',')[0].trim());
+            const centre = Object.hasOwn(provinceCentres, term) ? provinceCentres[term] : null;
+            const params = new URLSearchParams({name:centre || name, language:'tr', countryCode:'TR', count:100});
             const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + params,
                 {signal:controller.signal, referrerPolicy:'no-referrer'});
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (token !== revision) return;
             const seen = new Set();
-            for (const { p, type } of rankedPlaces(data.results || [], name)) {
-                const label = p.country_code === 'TR'
-                    ? placeLabel(turkishName(p.admin1), turkishName(p.admin2), turkishName(p.name))
-                    : placeLabel(p.name, p.admin1, p.country);
+            for (const { p, title, parent } of rankedPlaces(data.results || [], term)) {
+                const label = placeLabel(parent, title);
                 const key = normalize(label);
                 if (seen.has(key)) continue;
                 seen.add(key);
@@ -416,13 +419,12 @@
                 item.id = 'wx-result-' + seen.size;
                 item.setAttribute('role','option');
                 item.setAttribute('aria-selected','false');
-                const parts = label.split(' · ').filter(part => normalize(part) !== normalize(p.name));
-                const context = type ? placeLabel(...parts, type) : parts.join(' · ') || p.country;
-                item.append(node('b', p.name), node('span', context));
+                item.append(node('b', title));
+                if (parent) item.append(node('span', parent));
                 item.onmousedown = e => e.preventDefault();
                 item.onclick = () => {
                     if (token !== revision) return;
-                    query.value = p.name;
+                    query.value = title;
                     query.blur();
                     const place = { name:label, latitude:p.latitude, longitude:p.longitude };
                     remember(place);
@@ -431,7 +433,7 @@
                 options.append(item);
                 if (seen.size === 20) break;
             }
-            if (!seen.size) return status('Konum bulunamadı. İlçe veya şehir adını kontrol et.');
+            if (!seen.size) return status('Eşleşen il veya ilçe bulunamadı.');
             options.hidden = false;
             query.setAttribute('aria-expanded','true');
             status('');
