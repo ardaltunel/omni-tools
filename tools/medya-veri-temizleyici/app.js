@@ -203,7 +203,7 @@
             if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
             item.outputUrl = URL.createObjectURL(item.outputBlob);
             item.state = "complete";
-            item.status = "Hazır!";
+            item.status = "Temizlendi";
             if (!options.quiet) announce(`${safeName(item.file.name)} temizlendi ve yeniden doğrulandı.`);
             return true;
         } catch (error) {
@@ -279,7 +279,7 @@
         card.setAttribute("aria-label", `${safeName(item.file.name)}, ${item.status}`);
         card.addEventListener("click", () => selectItem(item.id));
         card.addEventListener("keydown", (event) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
+            if (event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
             event.preventDefault();
             selectItem(item.id);
         });
@@ -298,12 +298,12 @@
         heading.append(title, createElement("span", `metadata-file-status is-${item.state}`, item.status));
 
         const meta = createElement("dl", "metadata-file-meta");
+        if (item.outputBlob) heading.append(createElement("span", "metadata-original-label", "Orijinal dosya bilgileri"));
         const values = [
             ["Boyut", formatBytes(item.file.size)],
             ["Format", item.analysis?.label || (getExtension(item.file.name).toUpperCase() || "—")],
             ["Üst veri", item.analysis ? `${item.analysis.metadataCount} alan` : "İnceleniyor"],
             ["GPS", item.analysis ? (item.analysis.gps ? "Var" : "Yok") : "—"],
-            ["Durum", item.status],
         ];
         values.forEach(([label, value]) => {
             const group = createElement("div");
@@ -317,10 +317,9 @@
         const actions = createElement("div", "metadata-file-actions");
         actions.append(
             actionButton("İncele", () => selectItem(item.id), false, `İncele: ${safeName(item.file.name)}`),
-            actionButton(item.state === "cleaning" ? "Temizleniyor..." : "Temizle", () => cleanItem(item), !item.analysis || Boolean(item.outputBlob) || item.state === "cleaning" || state.batchRunning, `Temizle: ${safeName(item.file.name)}`, true),
             item.outputBlob
-                ? downloadLink("İndir", item, false, `İndir: ${safeName(item.file.name)}`)
-                : actionButton("İndir", () => {}, true, `İndir: ${safeName(item.file.name)}`),
+                ? downloadLink("İndir", item, true, `İndir: ${safeName(item.file.name)}`)
+                : actionButton("Temizle", () => cleanItem(item), !item.analysis || item.state === "cleaning" || state.batchRunning, `Temizle: ${safeName(item.file.name)}`, true),
             actionButton("Kaldır", () => removeItem(item.id), item.state === "cleaning" || state.batchRunning, `Kaldır: ${safeName(item.file.name)}`, false, "is-remove"),
         );
         card.append(thumbnail, content, actions);
@@ -368,7 +367,7 @@
         titleGroup.append(createElement("h3", "", safeName(item.file.name)), createElement("p", "", item.status));
         heading.append(titleGroup);
         if (item.outputBlob) {
-            const download = downloadLink("TEMİZLENMİŞ DOSYAYI İNDİR", item, true, `Temizlenmiş dosyayı indir: ${safeName(item.outputName)}`, "metadata-primary-download");
+            const download = downloadLink("Temizlenmiş dosyayı indir", item, true, `Temizlenmiş dosyayı indir: ${safeName(item.outputName)}`, "metadata-primary-download");
             heading.append(download);
         }
         container.append(heading);
