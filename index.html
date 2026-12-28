@@ -74,7 +74,7 @@
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=3">
     <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=3">
     <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=7">
-    <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=4">
+    <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=5">
     <link rel="stylesheet" href="tools/github-unfollower/style.css?v=2">
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=7">
@@ -4529,48 +4529,77 @@ Disallow:</code></pre>
             </section>
 
             <section id="discord-emoji-indir" class="tool-panel discord-emoji-panel" aria-labelledby="discord-emoji-title">
-                <div class="panel-heading discord-emoji-heading">
-                    <div class="discord-emoji-heading-copy">
-                        <div>
-                            <h2 id="discord-emoji-title">Discord Emoji İndir</h2>
-                            <p>Discord sunucularındaki özel emoji ve çıkartmaları görüntüleyin ve kolayca indirin.</p>
-                        </div>
+                <div class="de-workspace">
+                <header class="discord-emoji-heading">
+                    <div class="de-copy">
+                        <span>Emoji ve çıkartmalar</span>
+                        <h2 id="discord-emoji-title">Discord Emoji İndir</h2>
+                        <p>Sunucunuzdaki emojileri ve çıkartmaları önizleyin. Favorilerinizi tek tek veya toplu olarak ZIP dosyasıyla indirin.</p>
                     </div>
-                </div>
+                    <svg class="de-art" viewBox="0 0 400 240" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="de-sun" cx=".34" cy=".21" r=".82"><stop stop-color="#fffcc5"/><stop offset=".29" stop-color="#ffe86a"/><stop offset=".64" stop-color="#ffc02a"/><stop offset=".88" stop-color="#ff8b0c"/><stop offset="1" stop-color="#d8541b"/></radialGradient>
+                            <radialGradient id="de-cheek"><stop stop-color="#ff6535"/><stop offset="1" stop-color="#ff7847" stop-opacity="0"/></radialGradient>
+                            <radialGradient id="de-red" cx=".3" cy=".18" r=".84"><stop stop-color="#ffb6d6"/><stop offset=".43" stop-color="#ff5285"/><stop offset=".84" stop-color="#ed1857"/><stop offset="1" stop-color="#a50848"/></radialGradient>
+                            <radialGradient id="de-lilac" cx=".3" cy=".12" r=".9"><stop stop-color="#e1dfff"/><stop offset=".46" stop-color="#a399ff"/><stop offset=".9" stop-color="#7561e2"/><stop offset="1" stop-color="#4c34ba"/></radialGradient>
+                            <path id="de-star" d="M0-20Q2-3 16 0Q3 2 0 20Q-3 3-16 0Q-3-3 0-20Z"/>
+                        </defs>
+                        <g fill="#fff5ae"><use href="#de-star" transform="translate(90 49) scale(.83)"/><use href="#de-star" transform="translate(338 137) scale(.6)"/><use href="#de-star" transform="translate(271 205) scale(.48)"/></g>
+                        <g transform="translate(196 117) rotate(-11)">
+                            <circle r="94" fill="#ce5418" cy="4"/><circle r="94" fill="url(#de-sun)"/>
+                            <path d="M-65-50Q-40-82 1-83" stroke="#fff" opacity=".47" stroke-linecap="round" stroke-width="8" fill="none"/>
+                            <ellipse cx="-57" cy="17" rx="28" ry="19" fill="url(#de-cheek)"/><ellipse cx="58" cy="17" rx="28" ry="19" fill="url(#de-cheek)"/>
+                            <ellipse cx="-33" cy="-14" rx="12" ry="21" fill="#491c2d"/><ellipse cx="-36" cy="-23" rx="4" ry="6" fill="#fff9ef"/>
+                            <path d="M19-6Q35-25 51-7" stroke="#63242b" stroke-width="11" stroke-linecap="round" fill="none"/>
+                            <path d="M-43 20Q0 32 43 20C43 79-43 79-43 20" fill="#47192a" stroke="#87321b" stroke-width="3"/>
+                            <path d="M-38 23Q0 34 38 23L33 33Q0 42-33 33Z" fill="#fff8ea"/>
+                            <path d="M-24 54Q0 37 24 54Q0 72-24 54" fill="#ff657a"/>
+                        </g>
+                        <g class="de-love" transform="translate(301 69) rotate(16)">
+                            <path fill="url(#de-red)" d="M0 37Q-52 9-48-16C-44-43-15-46 0-27C16-47 48-39 48-14Q49 10 0 37Z"/>
+                            <path d="M-39-15Q-35-32-21-31" stroke="white" opacity=".72" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        </g>
+                        <g class="de-ghost" transform="translate(87 159) rotate(-15)">
+                            <path d="M-46 31V-5A46 46 0 0 1 46-5V32Q45 54 25 42L14 35Q0 58-14 35L-25 42Q-46 54-46 31" fill="url(#de-lilac)"/>
+                            <path d="M-33-23Q-23-42-3-43" stroke="white" stroke-width="5" stroke-linecap="round" opacity=".6" fill="none"/>
+                            <g fill="#291c5b"><ellipse cx="-17" cy="-7" rx="6" ry="10"/><ellipse cx="17" cy="-7" rx="6" ry="10"/><ellipse cy="12" rx="7" ry="9"/></g>
+                            <g fill="#ffd6ff"><circle cx="-18" cy="-11" r="2"/><circle cx="16" cy="-11" r="2"/></g>
+                        </g>
+                    </svg>
+                </header>
 
                 <section class="discord-emoji-input-card" aria-labelledby="discord-emoji-source-title">
                     <div class="discord-emoji-section-heading">
                         <div>
-                            <span class="discord-emoji-eyebrow">Veri kaynağı</span>
-                            <h3 id="discord-emoji-source-title">Discord'a bağlanın veya veri yükleyin</h3>
+                            <h3 id="discord-emoji-source-title">Kaynak seçin</h3>
                         </div>
                         <div class="discord-emoji-mode-tabs" role="tablist" aria-label="Guild verisi giriş yöntemi">
                             <button id="discord-emoji-bot-tab" class="discord-emoji-mode-tab active" type="button" role="tab" aria-selected="true"
-                                aria-controls="discord-emoji-bot-panel" data-discord-input-mode="bot">Bot ile Bağlan</button>
+                                aria-controls="discord-emoji-bot-panel" data-discord-input-mode="bot">Bot bağlantısı</button>
                             <button id="discord-emoji-file-tab" class="discord-emoji-mode-tab" type="button" role="tab" aria-selected="false"
-                                aria-controls="discord-emoji-file-panel" data-discord-input-mode="file">JSON Dosyası</button>
+                                aria-controls="discord-emoji-file-panel" data-discord-input-mode="file">JSON dosyası</button>
                             <button id="discord-emoji-manual-tab" class="discord-emoji-mode-tab" type="button" role="tab" aria-selected="false"
-                                aria-controls="discord-emoji-manual-panel" data-discord-input-mode="manual">Manuel Veri</button>
+                                aria-controls="discord-emoji-manual-panel" data-discord-input-mode="manual">Veri yapıştır</button>
                         </div>
                     </div>
 
                     <div id="discord-emoji-bot-panel" class="discord-emoji-input-panel discord-emoji-bot-panel" role="tabpanel" aria-labelledby="discord-emoji-bot-tab" data-discord-input-panel="bot">
                         <div class="discord-emoji-bot-copy">
-                            <strong>Botunuzun bulunduğu sunucuları otomatik yükleyin</strong>
+                            <strong>Botunuzla bağlanın</strong>
                             <p>Discord Geliştirici Portalı'ndan oluşturduğunuz botu sunucularınıza ekleyin, ardından bot belirtecini aşağıya girin.</p>
                         </div>
                         <div class="discord-emoji-token-row">
                             <label for="discord-emoji-bot-token">Bot belirteci</label>
                             <div class="discord-emoji-token-control">
-                                <input id="discord-emoji-bot-token" type="password" placeholder="Bot token'ını girin"
+                                <input id="discord-emoji-bot-token" type="password" placeholder="Bot belirtecini girin"
                                     autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
                                     aria-describedby="discord-emoji-bot-help discord-emoji-input-error">
-                                <button id="discord-emoji-bot-connect" class="primary-button" type="button">Sunucuları Getir</button>
+                                <button id="discord-emoji-bot-connect" class="primary-button" type="button">Sunucuları getir</button>
                             </div>
                         </div>
                         <div class="discord-emoji-bot-help" id="discord-emoji-bot-help">
-                            <p>Belirteç kaydedilmez veya günlüğe yazılmaz; sunucu verileri Ağ Geçidi'nden gelince bellekten temizlenir.</p>
-                            <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Geliştirici Portalı'nı Aç</a>
+                            <p>Belirteç kaydedilmez. Sunucu verileri alındığında bellekten temizlenir.</p>
+                            <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Geliştirici Portalı ↗</a>
                         </div>
                     </div>
 
@@ -4579,7 +4608,7 @@ Disallow:</code></pre>
                             <input id="discord-emoji-file-input" type="file" accept=".json,application/json" multiple hidden>
                             <span class="discord-emoji-drop-icon" aria-hidden="true"><span>JSON</span></span>
                             <div>
-                                <strong>Guild JSON dosyalarını buraya bırakın</strong>
+                                <strong>Sunucu dosyalarını buraya bırakın</strong>
                                 <p>Bir veya birden fazla sunucuyu aynı anda yükleyebilirsiniz.</p>
                             </div>
                             <button id="discord-emoji-file-browse" class="primary-button" type="button">JSON Dosyası Seç</button>
@@ -4587,8 +4616,8 @@ Disallow:</code></pre>
                     </div>
 
                     <div id="discord-emoji-manual-panel" class="discord-emoji-input-panel" role="tabpanel" aria-labelledby="discord-emoji-manual-tab" data-discord-input-panel="manual" hidden>
-                        <label for="discord-emoji-manual-input">Guild JSON verisi</label>
-                        <textarea id="discord-emoji-manual-input" placeholder="Guild JSON verisini buraya yapıştırın..."
+                        <label for="discord-emoji-manual-input">Sunucu verisi (JSON)</label>
+                        <textarea id="discord-emoji-manual-input" placeholder="Sunucunuzun JSON verisini buraya yapıştırın…"
                             autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="discord-emoji-manual-help discord-emoji-input-error"></textarea>
                         <div class="discord-emoji-manual-footer">
                             <p id="discord-emoji-manual-help"><code>id</code>, <code>name</code>, <code>emojis</code> ve <code>stickers</code> alanları otomatik algılanır. Ctrl/Cmd + Enter ile işleyebilirsiniz.</p>
@@ -4673,7 +4702,8 @@ Disallow:</code></pre>
                     </div>
                 </section>
 
-                <footer class="discord-emoji-footer">
+                <details class="discord-emoji-footer">
+                    <summary>İndirme bilgileri ve kurulum rehberi</summary>
                     <p>Dosyalar doğrudan Discord CDN'inden alınır, yeniden kodlanmadan tarayıcıda ZIP'e eklenir. Rastgele CORS proxy servisi kullanılmaz.</p>
                     <p>Bot bağlantısı Discord'un resmî HTTP API ve Ağ Geçidi WebSocket akışını kullanır; normal kullanıcı belirteci ve kullanıcı hesabını bot gibi kullanma yöntemi desteklenmez. Lottie çıkartmaları JSON olarak korunur; tarayıcı CORS nedeniyle belleğe alamazsa özgün CDN dosyası ayrı sekmede açılır.</p>
                     <div class="discord-emoji-footer-links">
@@ -4682,7 +4712,8 @@ Disallow:</code></pre>
                         <a href="https://docs.discord.com/developers/resources/emoji" target="_blank" rel="noopener noreferrer">Discord Emoji API</a>
                         <a href="https://docs.discord.com/developers/resources/sticker" target="_blank" rel="noopener noreferrer">Discord Çıkartma API'si</a>
                     </div>
-                </footer>
+                </details>
+                </div>
                 <p id="discord-emoji-live" class="sr-only" aria-live="polite"></p>
             </section>
 

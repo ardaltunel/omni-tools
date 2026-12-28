@@ -40,7 +40,7 @@
 .discord-emoji-progress,
 .discord-emoji-notice {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
 }
 
@@ -74,7 +74,7 @@
 
 .discord-emoji-eyebrow {
     color: var(--accent);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -85,7 +85,7 @@
     display: inline-flex;
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--panel-2);
     padding: 3px;
 }
@@ -99,7 +99,7 @@
     color: var(--muted);
     padding: 0 13px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -127,7 +127,7 @@
     background: var(--bg);
     padding: 0 5px;
     color: var(--text);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .discord-emoji-input-panel[hidden],
@@ -147,7 +147,7 @@
     align-items: end;
     min-height: 190px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: linear-gradient(145deg, rgba(24, 169, 153, 0.055), rgba(244, 211, 94, 0.025));
     padding: 24px;
 }
@@ -162,7 +162,7 @@
 .discord-emoji-bot-help p {
     margin: 7px 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.55;
 }
 
@@ -173,7 +173,7 @@
 
 .discord-emoji-token-row > label {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -187,7 +187,7 @@
     min-width: 0;
     min-height: 42px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     outline: none;
     background: var(--bg);
     color: var(--text);
@@ -218,7 +218,7 @@
 .discord-emoji-bot-help a {
     flex: 0 0 auto;
     color: var(--accent-strong);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -229,7 +229,7 @@
     align-content: center;
     gap: 13px;
     border: 1px dashed #414755;
-    border-radius: 8px;
+    border-radius: 13px;
     background: linear-gradient(145deg, rgba(24, 169, 153, 0.04), rgba(244, 211, 94, 0.025));
     padding: 26px;
     text-align: center;
@@ -264,14 +264,14 @@
     height: 72px;
     place-items: center;
     border: 1px solid #414755;
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--panel-2);
     color: var(--accent-strong);
     box-shadow: 8px 8px 0 rgba(24, 169, 153, 0.09);
 }
 
 .discord-emoji-drop-icon span {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
     letter-spacing: 0.08em;
 }
@@ -291,7 +291,7 @@
     display: block;
     margin-bottom: 8px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -300,13 +300,13 @@
     min-height: 280px;
     resize: vertical;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     outline: none;
     background: var(--bg);
     color: var(--text);
     padding: 15px;
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.55;
     tab-size: 2;
 }
@@ -327,7 +327,7 @@
     max-width: 760px;
     margin: 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -339,7 +339,7 @@
 .discord-emoji-notice {
     margin: 14px 0 0;
     padding: 11px 13px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.45;
 }
 
@@ -377,7 +377,7 @@
 .discord-emoji-assets {
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
 }
 
@@ -396,12 +396,12 @@
     width: 100%;
     height: 40px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     outline: none;
     background: var(--surface);
     color: var(--text);
     padding: 0 12px 0 38px;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .discord-emoji-search input:focus {
@@ -451,7 +451,7 @@
     min-width: 0;
     min-height: 52px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 13px;
     background: transparent;
     color: var(--text);
     padding: 6px;
@@ -477,7 +477,7 @@
     place-items: center;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
 }
 
@@ -500,7 +500,7 @@
     display: block;
     min-width: 0;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -510,7 +510,7 @@
     display: block;
     margin-top: 2px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
 }
 
@@ -519,7 +519,7 @@
     margin: 12px 0 0;
     color: var(--muted);
     padding: 18px 8px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.5;
     text-align: center;
 }
@@ -545,7 +545,7 @@
 .discord-emoji-assets-heading p {
     margin: 4px 0 0;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .discord-emoji-item-search {
@@ -567,13 +567,13 @@
 .discord-emoji-download-actions .secondary-button {
     min-height: 38px;
     padding: 0 12px;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .discord-emoji-download-bar {
     margin-top: 13px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
     padding: 12px;
 }
@@ -590,7 +590,7 @@
 .discord-emoji-selected-copy span {
     margin-top: 3px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .discord-emoji-download-actions {
@@ -599,7 +599,7 @@
 
 .discord-emoji-download-actions .primary-button {
     min-height: 40px;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .discord-emoji-panel button:disabled {
@@ -614,7 +614,7 @@
 
 .discord-emoji-progress-copy {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .discord-emoji-progress-copy strong {
@@ -656,7 +656,7 @@
     gap: 10px;
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
     padding: 10px;
     transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
@@ -725,7 +725,7 @@
     place-items: center;
     overflow: hidden;
     border: 1px solid rgba(48, 53, 66, 0.82);
-    border-radius: 8px;
+    border-radius: 13px;
     background:
         linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
         linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
@@ -771,7 +771,7 @@
 
 .discord-expression-copy span {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .discord-expression-download {
@@ -782,7 +782,7 @@
     background: var(--panel-2);
     color: var(--text);
     cursor: pointer;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -796,7 +796,7 @@
     border-top: 1px solid var(--line);
     padding-top: 15px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.55;
 }
 
@@ -808,7 +808,7 @@
     color: var(--accent-strong);
 }
 
-@media (max-width: 1100px) {
+@container emoji (max-width: 1100px) {
     .discord-emoji-browser-layout {
         grid-template-columns: 210px minmax(0, 1fr);
     }
@@ -818,7 +818,7 @@
     }
 }
 
-@media (max-width: 820px) {
+@container emoji (max-width: 820px) {
     .discord-emoji-bot-panel {
         grid-template-columns: 1fr;
     }
@@ -837,7 +837,7 @@
     }
 }
 
-@media (max-width: 680px) {
+@container emoji (max-width: 680px) {
     .discord-emoji-heading,
     .discord-emoji-section-heading,
     .discord-emoji-browser-toolbar,
@@ -900,7 +900,7 @@
     }
 }
 
-@media (max-width: 460px) {
+@container emoji (max-width: 460px) {
     .discord-emoji-heading-copy {
         align-items: flex-start;
     }
@@ -934,4 +934,96 @@
     .discord-emoji-file-drop.is-dragging {
         transform: none;
     }
+}
+
+#discord-emoji-indir {
+    --bg:#101526; --surface:#1b2236; --panel-2:#121a2c; --panel:#263353;
+    --line:#35405d; --muted:#b5c1da; --accent:#85efdc; --accent-strong:#89efdf;
+    padding:clamp(14px,2.6vw,42px);
+    background:radial-gradient(ellipse at 80% 0%,#262950,transparent 60%),#101521;
+    border-radius:20px;
+    container:emoji / inline-size;
+}
+.de-workspace { max-width:1160px; margin:auto; }
+.discord-emoji-heading {
+    position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; flex-direction:row;
+    min-height:270px; padding:clamp(24px,4cqw,48px); border:1px solid #515893;
+    border-radius:22px; margin-bottom:28px;
+    background:radial-gradient(ellipse at 75% 95%,#6c56c8,transparent 49%),linear-gradient(115deg,#182842,#273566 55%,#48419c);
+}
+.discord-emoji-heading::before {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:repeating-radial-gradient(circle at 79% 52%,transparent 0 43px,#d9cbff32 44px,transparent 45px);
+    mask-image:linear-gradient(90deg,transparent 45%,black);
+}
+.de-copy { width:60%; }
+.de-copy span { font-size:14px; font-weight:650; color:var(--accent); }
+#discord-emoji-title { color:white; margin:16px 0 12px; font-size:clamp(30px,4.6cqw,54px); letter-spacing:-.045em; line-height:1.1; }
+.de-copy p { color:#d6dff4; margin:0; max-width:49ch; font-size:clamp(15px,1.55cqw,18px); line-height:1.6; }
+.de-art { position:absolute; left:79%; top:50%; width:min(43%,404px); transform:translate(-50%,-50%); filter:drop-shadow(0 15px 12px #150d5077); }
+.de-love,.de-ghost { filter:drop-shadow(0 6px 3px #32074855); }
+@media (prefers-reduced-motion:no-preference) {
+    .de-love,.de-ghost { transition:translate .35s ease; }
+    .discord-emoji-heading:hover .de-love { translate:3px -6px; }
+    .discord-emoji-heading:hover .de-ghost { translate:-3px -7px; }
+}
+.de-workspace .discord-emoji-input-card { border:none; background:none; padding:0; }
+.discord-emoji-section-heading { align-items:center; flex-wrap:wrap; }
+.discord-emoji-section-heading h3 { font-size:20px; }
+.discord-emoji-mode-tabs { background:#0d1325; padding:4px; gap:4px; }
+.discord-emoji-mode-tab { min-height:41px; border-radius:10px; padding-inline:18px; }
+.discord-emoji-mode-tab.active,.discord-emoji-filter-tab.active { background:linear-gradient(130deg,#343b79,#4b498d); box-shadow:inset 0 1px 1px #aaa2ff7a,0 2px 5px #080c1b80; color:white; }
+.discord-emoji-bot-panel { padding:clamp(18px,3cqw,34px); align-items:center; border-radius:18px; background:linear-gradient(118deg,#1c2840,#171f33); gap:25px 36px; }
+.discord-emoji-bot-copy strong { font-size:20px; }
+.discord-emoji-bot-copy p { line-height:1.65; }
+.discord-emoji-bot-help { padding-top:21px; }
+.discord-emoji-bot-help p { font-size:13px; }
+.discord-emoji-token-row { min-width:0; }
+#discord-emoji-bot-token,#discord-emoji-manual-input,.discord-emoji-search input { font-size:16px; }
+#discord-emoji-bot-token { min-height:50px; border-radius:12px; }
+.de-workspace .primary-button { color:#072d38; background:linear-gradient(#a2faec,#50d6c1); font-weight:750; min-height:47px; font-size:14px; border:0; border-radius:12px; box-shadow:inset 0 1px #d9fff6,0 3px #1f857e,0 7px 15px #070d1c50; }
+.de-workspace .primary-button:hover:not(:disabled) { filter:brightness(1.07); }
+.de-workspace .primary-button:disabled { background:#304057; color:#afc1d5; box-shadow:none; }
+.discord-emoji-file-drop { background:radial-gradient(ellipse at 50% 20%,#203957,#171f33); border-color:#5f8299; }
+.discord-emoji-footer { padding-top:20px; line-height:1.65; }
+.discord-emoji-footer summary { color:#c4cee9; cursor:pointer; font-weight:600; font-size:14px; }
+.discord-emoji-footer summary::marker { color:var(--accent); }
+.discord-emoji-controls,.discord-emoji-download-bar,.discord-emoji-assets-heading { flex-wrap:wrap; }
+.discord-emoji-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr)); }
+.discord-expression-card.is-selected { border-color:var(--accent); background:#19383f; box-shadow:inset 0 0 0 1px #67d9cd55; }
+.discord-expression-download { min-height:40px; color:var(--accent); }
+.discord-emoji-guild-browser { scroll-margin-top:16px; }
+@container emoji (max-width:980px) {
+    .discord-emoji-heading { min-height:229px; }
+}
+@container emoji (max-width:765px) {
+    .discord-emoji-heading { min-height:195px; }
+    .de-copy { width:64%; }
+    .discord-emoji-section-heading { align-items:stretch; flex-direction:column; gap:12px; }
+    .discord-emoji-mode-tab { flex:1; padding:5px; font-size:13px; }
+    .discord-emoji-assets,.discord-guild-sidebar { min-width:0; }
+    .discord-emoji-guild-browser { scroll-margin-top:84px; }
+}
+@container emoji (max-width:550px) {
+    .discord-emoji-heading { padding:20px 16px; min-height:0; margin-bottom:20px; }
+    .de-art { width:min(45%,166px); left:78%; top:58px; }
+    .de-copy span { font-size:12px; }
+    .de-copy { width:100%; }
+    #discord-emoji-title { font-size:clamp(22px,6.7cqw,30px); max-width:58%; margin:10px 0 15px; }
+    .de-copy p,.discord-emoji-bot-copy p { font-size:14px; }
+    .discord-emoji-section-heading h3,.discord-emoji-bot-copy strong { font-size:17px; }
+    .discord-emoji-bot-panel { gap:17px; padding:16px; }
+    .discord-emoji-bot-help { align-items:flex-start; flex-direction:column; gap:10px; padding-top:14px; }
+    .discord-emoji-token-control { grid-template-columns:minmax(0,1fr); }
+    .discord-emoji-mode-tab { min-height:46px; line-height:1.3; }
+    .de-workspace .discord-emoji-guild-browser { border:0; background:none; padding:0; }
+    .discord-emoji-browser-layout { grid-template-columns:minmax(0,1fr); }
+    .discord-emoji-assets { padding:10px; }
+    .discord-emoji-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .discord-expression-card { padding:7px; gap:7px; }
+    .discord-expression-preview img { max-width:min(100%,78px); }
+    .discord-emoji-filter-tab { font-size:12px; }
+}
+@container emoji (max-width:320px) {
+    .discord-emoji-mode-tab { padding:3px; font-size:12px; }
 }
