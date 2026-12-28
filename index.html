@@ -112,7 +112,7 @@
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=4">
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=2">
-    <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=2">
+    <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=3">
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=2">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=3">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
@@ -2944,7 +2944,12 @@ Disallow:</code></pre>
                         <div class="timestamp-converter-card-heading"><span>Tarih / saat</span><span id="timestamp-converter-date-state" class="timestamp-converter-state">Yerel saat</span></div>
                         <label for="timestamp-converter-date-input">Tarih ve saat</label>
                         <input id="timestamp-converter-date-input" class="text-input" type="datetime-local">
-                        <p class="timestamp-converter-zone-note" id="timestamp-converter-zone-note"></p>
+                        <span class="timestamp-zone-label">Yerel saat dilimi</span>
+                        <div class="timestamp-converter-zone-note">
+                            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+                            <span id="timestamp-converter-zone-note"></span>
+                            <span id="timestamp-zone-offset"></span>
+                        </div>
                         <button class="primary-button" type="submit">Timestamp’e Dönüştür</button>
                     </form>
                 </div>
@@ -6309,7 +6314,7 @@ Disallow:</code></pre>
     <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
     <script src="tools/pdf-toolbox/app.js?v=3"></script>
     <script src="tools/encoder-decoder/app.js?v=1"></script>
-    <script src="tools/timestamp-converter/app.js?v=4"></script>
+    <script src="tools/timestamp-converter/app.js?v=5"></script>
     <script src="tools/social-media-image-resizer/app.js?v=2"></script>
     <script src="tools/link-preview-tester/app.js?v=4"></script>
     <script src="tools/chess-coach/jquery-1.12.4.min.js"></script>

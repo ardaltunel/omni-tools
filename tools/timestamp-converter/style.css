@@ -7,9 +7,27 @@
 .timestamp-converter-card-heading > span:first-child { color: var(--muted); font-size: 13px; font-weight: 700; }
 .timestamp-converter-state { border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 800; padding: 4px 9px; }
 .timestamp-converter-state.is-error { color: #ffb1b8; border-color: rgba(255,95,109,.42); background: rgba(255,95,109,.1); }
-.timestamp-converter-card > label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.timestamp-converter-card > label, .timestamp-zone-label { color: var(--muted); font-size: 12px; font-weight: 700; }
 .timestamp-converter-card .primary-button { margin-top: 4px; }
-.timestamp-converter-zone-note { min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.timestamp-converter-zone-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 50px;
+    padding: 8px 12px;
+    background: #121728;
+    border: 1px solid #393d56;
+    border-radius: 9px;
+    font-size: 14px;
+}
+.timestamp-converter-zone-note svg { color: #bdb4ff; }
+#timestamp-converter-zone-note { overflow-wrap: anywhere; }
+#timestamp-zone-offset {
+    margin-left: auto;
+    font: 600 12px ui-monospace, monospace;
+    color: #cdc6ff;
+}
 .timestamp-converter-results { display: grid; gap: 16px; margin-top: 18px; padding: 18px; }
 .timestamp-converter-results-heading h3 { margin: 0 0 4px; font-size: 16px; }
 .timestamp-converter-results-heading p { margin: 0; color: var(--muted); font-size: 12px; }
@@ -38,7 +56,7 @@
 .timestamp-converter-card > .primary-button { grid-row: 6; align-self: end; }
 .timestamp-converter-card-heading { flex-wrap: wrap; margin-bottom: 8px; }
 .timestamp-converter-card-heading > span:first-child { color: var(--text); font-size: 17px; }
-.timestamp-converter-card :is(input,select) { width: 100%; min-height: 46px; }
+.timestamp-converter-card :is(input,select) { width: 100%; min-height: 50px; }
 .timestamp-converter-results { grid-template-columns: minmax(0,1fr); }
 .timestamp-converter-result-grid strong { font-variant-numeric: tabular-nums; }
 @container workspace (max-width: 690px) {
