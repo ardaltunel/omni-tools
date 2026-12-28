@@ -96,7 +96,7 @@
     <link rel="stylesheet" href="tools/spotify-stats/style.css?v=5">
     <link rel="stylesheet" href="tools/slot-game/style.css?v=28">
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
-    <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=8">
+    <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=9">
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
     <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=8">
     <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=2">
@@ -1655,12 +1655,13 @@
             </section>
 
             <section id="microphone-test" class="tool-panel microphone-test-panel" aria-labelledby="microphone-test-title">
-                <div class="panel-heading microphone-test-heading">
+                <div class="panel-heading microphone-test-heading tool-showcase">
                     <div>
-                        <span class="microphone-test-eyebrow">Ses Aracı</span>
+                        <span>Ses araçları</span>
                         <h2 id="microphone-test-title">Mikrofon Testi</h2>
-                        <p>Mikrofonunuzu canlı test edin, farklı ses girişlerinden kayıt alın ve kayıtları dinleyerek karşılaştırın.</p>
+                        <p>Ses seviyenizi canlı izleyin. Farklı mikrofonlarla kısa kayıtlar alıp seslerini karşılaştırın.</p>
                     </div>
+                    <img src="tools/mikrofon-testi/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div id="microphone-test-file-warning" class="microphone-test-file-warning" role="alert" hidden>
@@ -1671,11 +1672,11 @@
 
                 <div class="microphone-test-grid">
                     <section class="microphone-test-card" aria-labelledby="microphone-test-source-title">
-                        <div class="microphone-test-card-heading"><div><span>Ses Girişi</span><h3 id="microphone-test-source-title">Mikrofon ve Ayarlar</h3></div></div>
+                        <div class="microphone-test-card-heading"><div><span>Ses Girişi</span><h3 id="microphone-test-source-title">Mikrofon seçimi</h3></div></div>
                         <label class="microphone-test-field">
-                            <span class="microphone-test-field-heading"><span>Konuşacağınız Mikrofon</span><small id="microphone-test-device-count">Aygıtlar taranmadı</small></span>
+                            <span class="microphone-test-field-heading"><span>Mikrofon</span><small id="microphone-test-device-count">Aygıtlar taranmadı</small></span>
                             <select id="microphone-test-device"><option value="">Varsayılan Mikrofon</option></select>
-                            <small>Aygıt adlarını görmek için “Aygıtları Tara” butonuna basıp mikrofon izni verin.</small>
+                            <small>Aygıtları taramak mikrofonu açar. Giriş değiştirirseniz test yeni mikrofonla devam eder.</small>
                         </label>
                         <div class="microphone-test-actions microphone-test-source-actions">
                             <button id="microphone-test-scan" class="secondary-button" type="button">Aygıtları Tara</button>
@@ -1691,7 +1692,7 @@
                     </section>
 
                     <section class="microphone-test-card" aria-labelledby="microphone-test-live-title">
-                        <div class="microphone-test-card-heading"><div><span>Canlı Test</span><h3 id="microphone-test-live-title">Ses Seviyesi ve Kayıt</h3></div><div class="microphone-test-level-head"><span>Tepe <strong id="microphone-test-peak">%0</strong></span></div></div>
+                        <div class="microphone-test-card-heading"><div><span>Canlı Test</span><h3 id="microphone-test-live-title">Ses seviyesi ve kayıt</h3></div><div class="microphone-test-level-head"><span>Tepe <strong id="microphone-test-peak">%0</strong></span></div></div>
                         <div class="microphone-test-level-head"><span>Canlı Ses Seviyesi</span><strong id="microphone-test-level">%0</strong></div>
                         <div class="microphone-test-meter" role="meter" aria-label="Canlı mikrofon seviyesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="microphone-test-level-bar"></span></div>
                         <div class="microphone-test-meter-labels"><span>Düşük</span><span>Normal</span><span>Yüksek</span></div>
@@ -1700,14 +1701,14 @@
 
                         <div class="microphone-test-recorder">
                             <div><span id="microphone-test-recording-state" class="microphone-test-recording-state" hidden>KAYIT YAPILIYOR</span><div id="microphone-test-timer" class="microphone-test-timer">00:00</div></div>
-                            <div class="microphone-test-actions"><button id="microphone-test-record" class="primary-button microphone-test-record" type="button" disabled>● Kaydı Başlat</button><button id="microphone-test-silence" class="secondary-button" type="button" disabled>5 Saniyelik Ortam Sesi Testi</button></div>
+                            <div class="microphone-test-actions"><button id="microphone-test-record" class="primary-button microphone-test-record" type="button" disabled>● Kaydı Başlat</button><button id="microphone-test-silence" class="secondary-button" type="button" disabled>Ortam testi · 5 sn</button></div>
                         </div>
-                        <p class="microphone-test-limit">En fazla 60 saniyelik test kaydı oluşturabilirsiniz. Seviye değerleri profesyonel dB ölçümü değildir.</p>
+                        <p class="microphone-test-limit">Kayıt süresi en fazla 60 saniyedir. Yüzdeler göreli ses seviyesini gösterir.</p>
                     </section>
                 </div>
 
                 <section class="microphone-test-card microphone-test-recordings-card" aria-labelledby="microphone-test-recordings-title">
-                    <div class="microphone-test-card-heading"><div><span>Ses Kayıtları</span><h3 id="microphone-test-recordings-title">Kayıtlarım</h3></div></div>
+                    <div class="microphone-test-card-heading"><div><span>Dinle ve karşılaştır</span><h3 id="microphone-test-recordings-title">Kayıtlarım</h3></div></div>
                     <p id="microphone-test-recordings-empty" class="microphone-test-empty">Henüz kayıt yok. Mikrofonu başlatıp ilk test kaydınızı oluşturun.</p>
                     <div id="microphone-test-recordings" class="microphone-test-recordings"></div>
                 </section>

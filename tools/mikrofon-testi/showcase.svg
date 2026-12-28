@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+  <linearGradient id="chrome">
+    <stop stop-color="#497aaf"/><stop offset=".14" stop-color="#dcefff"/><stop offset=".29" stop-color="#fff"/><stop offset=".65" stop-color="#95bde8"/><stop offset=".88" stop-color="#4e609c"/><stop offset="1" stop-color="#bbddfe"/>
+  </linearGradient>
+  <linearGradient id="body">
+    <stop stop-color="#17264c"/><stop offset=".2" stop-color="#485a98"/><stop offset=".68" stop-color="#192e5a"/><stop offset=".94" stop-color="#0c1837"/><stop offset="1" stop-color="#43609d"/>
+  </linearGradient>
+  <radialGradient id="grille" cx=".3" cy=".19" r=".87">
+    <stop stop-color="#f3ffff"/><stop offset=".29" stop-color="#85fff3"/><stop offset=".74" stop-color="#21bad4"/><stop offset="1" stop-color="#3768a7"/>
+  </radialGradient>
+  <linearGradient id="signal">
+    <stop stop-color="#90aaff" stop-opacity=".22"/><stop offset=".28" stop-color="#74fff3"/><stop offset=".72" stop-color="#74fff3"/><stop offset="1" stop-color="#90aaff" stop-opacity=".22"/>
+  </linearGradient>
+  <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse">
+    <path d="M0 0 5 5M0 5 5 0" stroke="#12294e" stroke-width="1.4"/><circle cx="2.5" cy="2.5" r="1" fill="#102549"/>
+  </pattern>
+  <path id="cap" d="M-38 0v-34a38 38 0 1 1 76 0V0Z"/>
+</defs>
+<ellipse cx="171" cy="106" rx="151" ry="65" fill="none" stroke="#bbfaff" stroke-opacity=".25" transform="rotate(-17 171 106)"/>
+<path stroke="url(#signal)" stroke-width="6" stroke-linecap="round" d="M20 101v4 M30 97v12 M40 91v24 M50 98v10 M60 87v32 M70 71.5v63 M80 83v40 M90 95.5v15 M100 85v36 M110 69v68 M120 88v30 M130 97v12 M140 98v10 M150 93v20 M160 93v20 M170 97v12 M180 102v2 M190 100.5v5 M200 99.5v7 M210 99v8 M220 98.5v9 M230 96.5v13 M240 85.5v35 M250 93v20 M260 71v64 M270 60v86 M280 82.5v41 M290 96v14 M300 89v28 M310 94.5v17 M320 100v6"/>
+<g fill="#d8ffff"><path d="m84 27 2 10 10 2-10 2-2 10-2-10-10-2 10-2ZM264 149l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><circle cx="234" cy="33" r="3"/></g>
+<ellipse cx="168" cy="195" rx="58" ry="13" fill="#0b1534"/>
+<ellipse cx="168" cy="191" rx="58" ry="13" fill="url(#chrome)"/>
+<ellipse cx="168" cy="189" rx="56" ry="10" fill="url(#body)"/>
+<rect x="159" y="142" width="18" height="49" rx="5" fill="url(#chrome)"/>
+<path d="M113 91v12a55 55 0 0 0 110 0V91" fill="none" stroke="#192b59" stroke-width="15" stroke-linecap="round"/>
+<path d="M113 89v12a55 55 0 0 0 110 0V89" fill="none" stroke="url(#chrome)" stroke-width="11" stroke-linecap="round"/>
+<rect x="113" y="86" width="110" height="9" rx="4" fill="url(#chrome)"/>
+<g transform="translate(168 84) rotate(14)">
+  <rect x="-39" y="-17" width="78" height="80" rx="35" fill="url(#body)" stroke="#607fb7"/>
+  <use href="#cap" fill="url(#grille)" stroke="#c8ffff" stroke-width="1.8"/>
+  <use href="#cap" fill="url(#mesh)" opacity=".6"/>
+  <rect x="-40" y="-5" width="80" height="9" rx="3" fill="url(#chrome)"/>
+  <rect x="-39" y="5" width="78" height="3" rx="1.5" fill="#82fff5"/>
+  <circle cy="30" r="11" fill="#101d3a"/><circle cy="29" r="9" fill="url(#chrome)"/>
+  <path d="M0 22v5" stroke="#142546" stroke-width="2"/><circle cy="48" r="2.6" fill="#73fff3"/>
+</g>
+<g stroke="#223e70" stroke-width="3" fill="url(#chrome)"><circle cx="113" cy="90" r="9"/><circle cx="223" cy="90" r="9"/></g>
+</svg>
