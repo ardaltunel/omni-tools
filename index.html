@@ -78,7 +78,7 @@
     <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=3">
     <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=7">
     <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=5">
-    <link rel="stylesheet" href="tools/github-unfollower/style.css?v=2">
+    <link rel="stylesheet" href="tools/github-unfollower/style.css?v=3">
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
     <link rel="stylesheet" href="tools/instagram-unfollower/style.css?v=8">
     <link rel="stylesheet" href="tools/nebuu/style.css?v=21">
@@ -4015,34 +4015,43 @@ Disallow:</code></pre>
                         </div>
 
                         <form id="github-unfollower-token-form" class="ghu-token-form" novalidate>
-                            <label for="github-unfollower-token">Kişisel erişim belirteci</label>
-                            <div class="ghu-token-input-wrap">
-                                <input id="github-unfollower-token" name="token" type="password" inputmode="text"
-                                    autocomplete="new-password" spellcheck="false" placeholder="github_pat_••••••"
-                                    aria-describedby="github-unfollower-token-help github-unfollower-token-error" required>
-                                <button id="github-unfollower-toggle-token" class="ghu-input-action" type="button" aria-label="Tokeni göster">Göster</button>
-                            </div>
-                            <p id="github-unfollower-token-error" class="ghu-field-error" role="alert" hidden></p>
+                            <div class="ghu-token-entry">
+                                <label for="github-unfollower-token">Kişisel erişim belirteci</label>
+                                <div class="ghu-token-input-wrap">
+                                    <input id="github-unfollower-token" name="token" type="password" inputmode="text"
+                                        autocomplete="new-password" spellcheck="false" placeholder="github_pat_••••••"
+                                        aria-describedby="github-unfollower-token-help github-unfollower-token-error" required>
+                                    <button id="github-unfollower-toggle-token" class="ghu-input-action" type="button" aria-label="Tokeni göster">Göster</button>
+                                </div>
+                                <p id="github-unfollower-token-error" class="ghu-field-error" role="alert" hidden></p>
 
-                            <div class="ghu-token-options">
-                                <label class="ghu-check-option">
-                                    <input id="github-unfollower-remember-token" type="checkbox">
-                                    <span aria-hidden="true"></span>
-                                    Tokeni yalnızca bu tarayıcı sekmesinde tut
-                                </label>
-                                <button id="github-unfollower-clear-token" class="ghu-text-button" type="button">Tokeni temizle</button>
-                            </div>
+                                <div class="ghu-token-options">
+                                    <label class="ghu-check-option">
+                                        <input id="github-unfollower-remember-token" type="checkbox">
+                                        <span aria-hidden="true"></span>
+                                        Yalnızca bu sekmede hatırla
+                                    </label>
+                                    <button id="github-unfollower-clear-token" class="ghu-text-button" type="button">Belirteci temizle</button>
+                                </div>
 
-                            <p id="github-unfollower-token-help" class="ghu-field-help">
-                                Ayrıntılı belirteç için <strong>Followers: Read and write (Takipçiler: Okuma ve yazma)</strong>, klasik belirteç için
-                                <strong>user:follow</strong> izni gerekir.
-                                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Belirteç oluştur ↗</a>
-                            </p>
-
-                            <div class="ghu-form-actions">
-                                <button id="github-unfollower-analyze-button" class="primary-button" type="submit">Hesabı analiz et</button>
-                                <button id="github-unfollower-cancel-button" class="secondary-button" type="button" hidden>İptal</button>
+                                <div class="ghu-form-actions">
+                                    <button id="github-unfollower-analyze-button" class="primary-button" type="submit">Hesabı analiz et</button>
+                                    <button id="github-unfollower-cancel-button" class="secondary-button" type="button" hidden>İptal</button>
+                                </div>
                             </div>
+                            <aside class="ghu-field-help" id="github-unfollower-token-help" aria-labelledby="ghu-permissions-title">
+                                <h4 id="ghu-permissions-title">
+                                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                                        <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 11.5l2.5 2.5 4.5-5"/>
+                                    </svg>
+                                    Gerekli izinler
+                                </h4>
+                                <dl>
+                                    <div><dt>Ayrıntılı belirteç</dt><dd>Followers: Read and write</dd></div>
+                                    <div><dt>Klasik belirteç</dt><dd>user:follow</dd></div>
+                                </dl>
+                                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">GitHub’da belirteç oluştur ↗</a>
+                            </aside>
                         </form>
                     </div>
                 </div>

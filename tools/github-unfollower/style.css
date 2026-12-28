@@ -118,11 +118,58 @@
 }
 
 .ghu-token-form {
-    max-width: 780px;
-    margin-top: 23px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr);
+    gap: clamp(20px, 3cqw, 36px);
+    margin-top: 22px;
+}
+.ghu-token-entry {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.ghu-token-entry .ghu-form-actions {
+    margin-top: auto;
+    padding-top: 22px;
+}
+.ghu-token-entry .ghu-form-actions .primary-button { flex: 1; }
+.ghu-token-entry .ghu-token-options { flex-wrap: wrap; }
+#github-unfollower .ghu-token-entry :is(.ghu-input-action, .ghu-text-button) {
+    font-size: 13px;
+    font-weight: 600;
+}
+#github-unfollower .ghu-field-help {
+    margin: 0;
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+}
+.ghu-field-help h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    color: var(--text);
+    margin: 0;
+}
+.ghu-field-help svg { color: var(--accent); }
+.ghu-field-help dl { margin: 13px 0; }
+.ghu-field-help dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+.ghu-field-help dd { margin: 0; color: var(--text); font-weight: 600; }
+.ghu-field-help a:hover { text-decoration: underline; }
+@container (max-width: 795px) {
+    .ghu-token-form { grid-template-columns: minmax(0, 1fr); }
+    #github-unfollower .ghu-field-help { padding: 15px; }
 }
 
-.ghu-token-form > label,
+.ghu-token-entry > label,
 .ghu-confirm-dialog label {
     display: block;
     margin-bottom: 8px;
@@ -270,7 +317,7 @@
 }
 
 .ghu-field-help a {
-    margin-left: 5px;
+    margin-left: 0;
     color: var(--ghu-accent);
     font-weight: 700;
     text-decoration: none;
