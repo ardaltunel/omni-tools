@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="rim" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffd8e4"/><stop offset="0.50" stop-color="#bb84a8"/><stop offset="1.00" stop-color="#814d86"/></linearGradient>
+<linearGradient id="frame" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#f9ecff"/><stop offset="1.00" stop-color="#d7cdfd"/></linearGradient>
+<linearGradient id="sky" x2=".45" y2="1"><stop offset="0.00" stop-color="#7849cb"/><stop offset="0.50" stop-color="#dd87cf"/><stop offset="1.00" stop-color="#ffc475"/></linearGradient>
+<linearGradient id="ridge" x2=".45" y2="1"><stop offset="0.00" stop-color="#7a67cc"/><stop offset="1.00" stop-color="#4c338b"/></linearGradient>
+<linearGradient id="sun" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffec"/><stop offset="1.00" stop-color="#ffbc6d"/></linearGradient>
+<linearGradient id="tile" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffdaaa"/><stop offset="0.50" stop-color="#ff977c"/><stop offset="1.00" stop-color="#e74c81"/></linearGradient>
+</defs>
+
+<ellipse transform="rotate(-16 168 108)" cx="168" cy="108" rx="164" ry="71" fill="none" stroke="#fff" stroke-opacity=".3"/>
+<g transform="translate(172 16) rotate(10 60 85)"><rect width="123" height="170" rx="22" fill="url(#rim)"/><rect x="8" y="8" width="107" height="154" rx="16" fill="url(#sky)"/></g>
+<g transform="translate(37 40) rotate(-9 110 76)">
+<rect y="7" width="217" height="152" rx="23" fill="url(#rim)"/>
+<rect width="217" height="152" rx="23" fill="url(#frame)"/>
+<rect x="10" y="10" width="197" height="132" rx="15" fill="url(#sky)"/>
+<circle cx="147" cy="48" r="21" fill="url(#sun)"/>
+<path d="M10 113 70 54l49 42 31-18 57 37v12q0 15-15 15H25q-15 0-15-15Z" fill="url(#ridge)"/>
+<path stroke="#fff" opacity=".55" d="M75 10v132m65 0V10M10 54h197M10 98h197"/>
+<path stroke="white" stroke-width="5" stroke-linecap="round" fill="none" d="M26 44V26h18m129 0h18v18M26 108v18h18"/></g>
+<g transform="translate(241 153) rotate(10)"><rect x="-40" y="-34" width="80" height="80" rx="22" fill="url(#rim)"/><rect x="-40" y="-40" width="80" height="80" rx="22" fill="url(#tile)" stroke="#ffded0"/><path d="M-20 4v16h16M20-4v-16H4m16 0-40 40" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+</svg>

@@ -75,7 +75,7 @@
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=7">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=11">
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=5">
-    <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=3">
+    <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=4">
     <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=7">
     <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=5">
     <link rel="stylesheet" href="tools/github-unfollower/style.css?v=3">
@@ -110,9 +110,9 @@
     <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=3">
-    <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=1">
+    <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=2">
     <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
-    <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
+    <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=2">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=3">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
@@ -2850,11 +2850,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="encoder-decoder" class="tool-panel encoder-decoder-panel" aria-labelledby="encoder-decoder-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Metin dönüşümü</span>
                         <h2 id="encoder-decoder-title">Kodlayıcı / Kod Çözücü</h2>
-                        <p>Metinleri Base64, URL, HTML, Unicode ve JWT biçimleri arasında tamamen tarayıcıda dönüştürün.</p>
+                        <p>Base64, URL, HTML ve Unicode metinlerini dönüştürün. JWT içeriğini cihazınızda görüntüleyin.</p>
                     </div>
+                    <img src="tools/encoder-decoder/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="encoder-decoder-layout">
@@ -2864,18 +2866,18 @@ Disallow:</code></pre>
                             <span id="encoder-decoder-input-state" class="encoder-decoder-state">Hazır</span>
                         </div>
                         <select id="encoder-decoder-mode">
-                            <option value="base64-encode">Base64 Encode</option>
-                            <option value="base64-decode">Base64 Decode</option>
-                            <option value="url-encode">URL Encode</option>
-                            <option value="url-decode">URL Decode</option>
-                            <option value="html-escape">HTML Escape</option>
-                            <option value="html-unescape">HTML Unescape</option>
-                            <option value="unicode-encode">Unicode Encode</option>
-                            <option value="unicode-decode">Unicode Decode</option>
-                            <option value="jwt-decode">JWT Decode</option>
+                            <option value="base64-encode">Base64 kodla</option>
+                            <option value="base64-decode">Base64 kodunu çöz</option>
+                            <option value="url-encode">URL kodla</option>
+                            <option value="url-decode">URL kodunu çöz</option>
+                            <option value="html-escape">HTML karakterlerini kodla</option>
+                            <option value="html-unescape">HTML karakterlerini çöz</option>
+                            <option value="unicode-encode">Unicode kodla</option>
+                            <option value="unicode-decode">Unicode kodunu çöz</option>
+                            <option value="jwt-decode">JWT içeriğini göster</option>
                         </select>
                         <label class="encoder-decoder-input-label" for="encoder-decoder-input">Girdi</label>
-                        <textarea id="encoder-decoder-input" rows="13" spellcheck="false" placeholder="Dönüştürmek istediğiniz metni buraya yapıştırın."></textarea>
+                        <textarea id="encoder-decoder-input" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Dönüştürmek istediğiniz metni buraya yapıştırın."></textarea>
                         <div class="encoder-decoder-actions">
                             <button id="encoder-decoder-run" class="primary-button" type="button">Dönüştür</button>
                             <button id="encoder-decoder-clear" class="ghost-button" type="button">Temizle</button>
@@ -2890,8 +2892,8 @@ Disallow:</code></pre>
                         <div id="encoder-decoder-empty" class="encoder-decoder-empty">
                             <div class="encoder-decoder-empty-mark" aria-hidden="true">&lt;/&gt;</div>
                             <div>
-                                <strong>Dönüştürülmüş metin bekleniyor</strong>
-                                <p>Bir işlem seçip girdinizi dönüştürdüğünüzde sonuç burada görünür.</p>
+                                <strong>Çıktı burada görünecek</strong>
+                                <p>Dönüşüm türünü seçin ve metni girin. Sonucu tek tıkla kopyalayabilirsiniz.</p>
                             </div>
                         </div>
                         <div id="encoder-decoder-error" class="encoder-decoder-error" role="alert" hidden></div>
@@ -2952,18 +2954,20 @@ Disallow:</code></pre>
             </section>
 
             <section id="social-media-image-resizer" class="tool-panel social-resizer-panel" aria-labelledby="social-resizer-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Görsel araçları</span>
                         <h2 id="social-resizer-title">Medya Boyutlandırıcı</h2>
-                        <p>Görsellerinizi sosyal medya platformlarına uygun ölçülerde kırparak veya sığdırarak yeniden boyutlandırın.</p>
+                        <p>Görselinizi sosyal medya ölçülerine göre kırpın veya tamamını çerçeveye sığdırın.</p>
                     </div>
+                    <img src="tools/social-media-image-resizer/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="social-resizer-layout">
                     <section class="social-resizer-upload-card" aria-labelledby="social-resizer-upload-title">
                         <input id="social-resizer-file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
                         <div id="social-resizer-drop-zone" class="social-resizer-drop-zone" tabindex="0" aria-labelledby="social-resizer-upload-title" aria-describedby="social-resizer-upload-help social-resizer-status">
-                            <div class="social-resizer-upload-icon" aria-hidden="true">▣</div>
+                            <div class="social-resizer-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2v15q0 2 2 2h15M2 5h15q2 0 2 2v15M9 15l6-6m-5 0h5v5"/></svg></div>
                             <div><h3 id="social-resizer-upload-title">Görselinizi buraya sürükleyin</h3><p id="social-resizer-upload-help">veya cihazınızdan bir dosya seçin</p></div>
                             <button id="social-resizer-browse" class="primary-button" type="button">Görsel Seç</button>
                             <small>JPG · JPEG · PNG · WEBP</small>
@@ -2988,7 +2992,7 @@ Disallow:</code></pre>
 
                     <aside class="social-resizer-result-card" aria-labelledby="social-resizer-result-title">
                         <div class="social-resizer-card-heading"><span id="social-resizer-result-title">Önizleme</span><span id="social-resizer-result-state" class="social-resizer-state">Hazır</span></div>
-                        <div id="social-resizer-empty" class="social-resizer-empty"><div class="social-resizer-empty-mark" aria-hidden="true">▣</div><div><strong>Görsel bekleniyor</strong><p>Bir görsel seçtiğinizde seçili platform ölçüsündeki önizleme burada gösterilir.</p></div></div>
+                        <div id="social-resizer-empty" class="social-resizer-empty"><div class="social-resizer-empty-mark" aria-hidden="true">↗</div><div><strong>Görsel bekleniyor</strong><p>Görseli seçtikten sonra platform ölçüsünü ve yerleştirme şeklini ayarlayabilirsiniz.</p></div></div>
                         <div id="social-resizer-result" class="social-resizer-result" hidden>
                             <canvas id="social-resizer-canvas" aria-label="Yeniden boyutlandırılmış görsel önizlemesi"></canvas>
                             <p id="social-resizer-summary"></p>
@@ -4308,11 +4312,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="kullanici-adi-arastirma" class="tool-panel username-search-panel" aria-labelledby="username-search-title">
-                <div class="panel-heading username-search-heading">
+                <div class="panel-heading username-search-heading tool-showcase">
                     <div>
+                        <span>Herkese açık profiller</span>
                         <h2 id="username-search-title">Kullanıcı Adı Araştırma</h2>
-                        <p>Bir kullanıcı adının internette hangi platformlarda kullanıldığını araştırın.</p>
+                        <p>Bir kullanıcı adının hangi platformlarda kullanıldığını kontrol edin ve sonuçları karşılaştırın.</p>
                     </div>
+                    <img src="tools/kullanici-adi-arastirma/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="username-search-hero">
@@ -4331,9 +4337,9 @@ Disallow:</code></pre>
                         <p id="username-search-error" class="username-search-error" role="alert" hidden></p>
                     </form>
                     <div class="username-search-facts" aria-label="Tarama özellikleri">
-                        <span>Kontrollü eşzamanlı tarama</span>
-                        <span>12 saniyelik istek zaman aşımı</span>
-                        <span>CORS hataları yanlış negatif sayılmaz</span>
+                        <span>Paralel kontrol</span>
+                        <span>İstek başına 12 saniye</span>
+                        <span>Erişilemeyen profiller ayrı gösterilir</span>
                     </div>
                 </div>
 
