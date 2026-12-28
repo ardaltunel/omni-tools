@@ -11,6 +11,7 @@ const defaultPageDescription = document.querySelector('meta[name="description"]'
 const defaultPageKeywords = document.querySelector('meta[name="keywords"]')?.content || "";
 const defaultCanonicalUrl = document.querySelector('link[rel="canonical"]')?.href || "";
 const legacyToolRoutes = Object.freeze({
+    "spotify-dinleme-istatistikleri": "spotify-stats",
     "alninda-ne-var": "nebuu",
     "discord-emoji-downloader": "discord-emoji-indir",
     "username-search": "kullanici-adi-arastirma",
@@ -1466,50 +1467,6 @@ function generateGradient() {
     gradientDirectionLabel.textContent = gradientDirection;
 }
 
-const turkishTypingTexts = [
-    "küçük araçlar sade bir arayüzde birleştiğinde günlük işler daha hızlı ve keyifli hale gelir",
-    "başarılı bir yazma testi kullanıcıyı bekletmeden başlar ve metin tamamlandığında sonucu açıkça gösterir",
-    "temiz bir tasarım gereksiz dikkat dağıtıcıları azaltır ve yapılan işe odaklanmayı kolaylaştırır",
-    "türkçe karakterleri doğru kullanmak hem yazma hızını hem de metin doğruluğunu daha gerçekçi ölçer",
-    "bir uygulamanın iyi hissettirmesi için yalnızca çalışması yetmez akışı da doğal ve anlaşılır olmalıdır",
-    "hızlı yazmak kadar sakin kalmak da önemlidir çünkü dikkatli ilerleyen kullanıcı daha az hata yapar",
-];
-const quoteSection = document.getElementById("quote");
-const userInput = document.getElementById("quote-input");
-const timerEl = document.getElementById("timer");
-const mistakesEl = document.getElementById("mistakes");
-const resultEl = document.getElementById("typing-result");
-const accuracyEl = document.getElementById("accuracy");
-const wpmEl = document.getElementById("wpm");
-const typingState = document.getElementById("typing-state");
-const typingSummary = document.getElementById("typing-summary");
-
-let quote = "";
-let elapsedSeconds = 0;
-let timer = null;
-let mistakes = 0;
-let testStarted = false;
-let lastTextIndex = -1;
-let startTimestamp = null;
-let nextTypingTimeout = null;
-
-userInput.addEventListener("input", compareTypingInput);
-userInput.addEventListener("keydown", handleTypingKeydown);
-document.getElementById("new-quote").addEventListener("click", () => prepareTypingTest(true));
-
-function renderNewQuote() {
-    let nextIndex = Math.floor(Math.random() * turkishTypingTexts.length);
-    if (turkishTypingTexts.length > 1) {
-        while (nextIndex === lastTextIndex) {
-            nextIndex = Math.floor(Math.random() * turkishTypingTexts.length);
-        }
-    }
-
-    lastTextIndex = nextIndex;
-    quote = turkishTypingTexts[nextIndex];
-    quoteSection.innerHTML = quote.split("").map((value) => `<span class="quote-char">${escapeHtml(value)}</span>`).join("");
-}
-
 function escapeHtml(value) {
     return value
         .replace(/&/g, "&amp;")
@@ -1519,123 +1476,10 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-function compareTypingInput() {
-    if (!testStarted && userInput.value.length > 0) {
-        startTypingTimer();
-    }
-
-    const quoteChars = Array.from(document.querySelectorAll(".quote-char"));
-    const inputChars = userInput.value.split("");
-    mistakes = 0;
-
-    quoteChars.forEach((char, index) => {
-        char.classList.remove("success", "fail");
-        if (inputChars[index] == null) return;
-        if (char.innerText === inputChars[index]) {
-            char.classList.add("success");
-        } else {
-            char.classList.add("fail");
-            mistakes++;
-        }
-    });
-    mistakes += Math.max(inputChars.length - quoteChars.length, 0);
-
-    mistakesEl.textContent = mistakes;
-    updateLiveStats();
-
-    const isComplete = quoteChars.length &&
-        inputChars.length >= quoteChars.length;
-
-    if (isComplete) finishTypingTest();
-}
-
-function handleTypingKeydown(event) {
-    if (event.key !== "Enter" || userInput.disabled) return;
-    event.preventDefault();
-    if (!testStarted && userInput.value.length > 0) {
-        startTypingTimer();
-        compareTypingInput();
-    }
-    finishTypingTest();
-}
-
-function updateTimer() {
-    if (!startTimestamp) return;
-    elapsedSeconds = Math.floor((Date.now() - startTimestamp) / 1000);
-    timerEl.textContent = `${elapsedSeconds}s`;
-}
-
-function startTypingTimer() {
-    testStarted = true;
-    startTimestamp = Date.now();
-    typingState.textContent = "Test başladı";
-    timer = setInterval(updateTimer, 250);
-}
-
-function finishTypingTest() {
-    if (!testStarted) return;
-    clearInterval(timer);
-    updateTimer();
-    testStarted = false;
-    userInput.disabled = true;
-    resultEl.style.display = "block";
-    typingState.textContent = "Tamamlandı";
-
-    const durationSeconds = Math.max((Date.now() - startTimestamp) / 1000, 1);
-    const elapsedMinutes = durationSeconds / 60;
-    const typedChars = userInput.value.length;
-    const correctChars = Math.max(typedChars - mistakes, 0);
-    const speed = (typedChars / 5 / elapsedMinutes).toFixed(2);
-    const accuracy = typedChars ? Math.round((correctChars / typedChars) * 100) : 0;
-    wpmEl.textContent = `${speed} wpm`;
-    accuracyEl.textContent = `${accuracy}%`;
-    typingSummary.textContent = `${durationSeconds.toFixed(1)} saniyede tamamlandı. Doğruluk ${accuracy}%, hız ${speed} wpm. Yeni metin hazırlandı; yazmaya başlayınca sonraki test otomatik başlar.`;
-
-    nextTypingTimeout = setTimeout(() => {
-        prepareTypingTest(false);
-        typingState.textContent = "Yeni metin hazır";
-        userInput.focus();
-    }, 900);
-}
-
-function updateLiveStats() {
-    const typedChars = userInput.value.length;
-    const correctChars = Math.max(typedChars - mistakes, 0);
-    const elapsedMinutes = Math.max(elapsedSeconds / 60, 1 / 60);
-    accuracyEl.textContent = typedChars ? `${Math.round((correctChars / typedChars) * 100)}%` : "-";
-    wpmEl.textContent = typedChars ? `${(typedChars / 5 / elapsedMinutes).toFixed(2)} wpm` : "-";
-}
-
-function resetTypingState(clearResult) {
-    clearInterval(timer);
-    clearTimeout(nextTypingTimeout);
-    elapsedSeconds = 0;
-    mistakes = 0;
-    testStarted = false;
-    startTimestamp = null;
-    userInput.value = "";
-    userInput.disabled = false;
-    timerEl.textContent = "0s";
-    mistakesEl.textContent = "0";
-    accuracyEl.textContent = "-";
-    wpmEl.textContent = "-";
-    if (clearResult) {
-        resultEl.style.display = "block";
-        typingSummary.textContent = "İlk harfi yazdığında test başlayacak. Enter ile erken bitirebilirsin.";
-    }
-    typingState.textContent = "Hazır";
-    document.querySelectorAll(".quote-char").forEach((char) => char.classList.remove("success", "fail"));
-}
-
-function prepareTypingTest(clearResult = true) {
-    resetTypingState(clearResult);
-    renderNewQuote();
-}
-
 startNumbleGame();
 generatePassword();
 generateGradient();
 generateQRCode();
-prepareTypingTest(true);
+
 // Every local tool global is initialized before a direct route can activate it.
 initializeToolRouting();
