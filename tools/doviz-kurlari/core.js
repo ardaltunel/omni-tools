@@ -86,9 +86,13 @@
             (Array.isArray(metadata) ? metadata : []).map((currency) => [currency.iso_code, currency]),
         );
 
-        return (Array.isArray(rateRows) ? rateRows : [])
-            .filter((row) => row && /^[A-Z]{3}$/.test(row.quote) && Number(row.rate) > 0)
-            .map((row) => {
+        const rows = (Array.isArray(rateRows) ? rateRows : [])
+            .filter((row) => row && /^[A-Z]{3}$/.test(row.quote) && Number.isFinite(Number(row.rate)) && Number(row.rate) > 0);
+        // A TRY-based feed can omit its own base currency.
+        if (rows.length && !rows.some((row) => row.quote === "TRY")) {
+            rows.push({ quote: "TRY", rate: 1 });
+        }
+        return rows.map((row) => {
                 const info = metadataByCode.get(row.quote) || {};
                 const name = getLocalizedCurrencyName(row.quote, info.name, displayNames);
                 return {

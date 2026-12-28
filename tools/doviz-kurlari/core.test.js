@@ -54,3 +54,13 @@ test("para birimlerini gerçek bayrak bölgelerine ve anlamlı rozetlere eşler"
     assert.equal(core.getCurrencyVisualKind("XAU"), "metal");
     assert.equal(core.getCurrencyVisualKind("TRY"), "flag");
 });
+
+test("baz kur yanıtta yoksa TL bir kez eklenir ve boş veri boş kalır", () => {
+    const rates = [{ quote: "USD", rate: 0.025 }];
+    const result = core.buildCurrencyEntries([], rates, null);
+    assert.deepEqual(result.map(entry => entry.code), ["TRY", "USD"]);
+    assert.equal(core.convertAmount(100, "TRY", "USD", result), 2.5);
+    assert.equal(core.convertAmount(100, "USD", "TRY", result), 4000);
+    assert.deepEqual(core.buildCurrencyEntries([], [], null), []);
+    assert.equal(rates.length, 1);
+});

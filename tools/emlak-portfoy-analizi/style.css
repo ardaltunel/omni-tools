@@ -1106,3 +1106,37 @@ details.real-estate-advanced { display: block; }
         transition: none;
     }
 }
+
+.real-estate-panel {
+    --studio-glow: #2a446880;
+    --studio-tone: #25426a;
+    --studio-light: #6aa9d981;
+}
+.real-estate-import, .real-estate-form-card, .real-estate-analysis-card, .real-estate-valuation-result {
+    border-radius: 18px;
+    background: linear-gradient(125deg, #1c2b42, #151e30);
+    box-shadow: inset 0 1px #ffffff08;
+}
+.real-estate-import { padding: clamp(16px, 3cqw, 30px); }
+.real-estate-import textarea {
+    background: #0f1725;
+    padding: 16px;
+    border-radius: 12px;
+    line-height: 1.5;
+}
+.real-estate-import-intro p, .real-estate-import-status, .real-estate-quick-start { font-size: 13px; }
+.real-estate-quick-start { border-top: 1px solid #ffffff1a; padding-top: 16px; }
+.real-estate-quick-start button { padding: 10px 14px; background: #213956; color: #d2eaff; }
+.real-estate-import-actions button { margin-bottom: 2px; }
+.real-estate-form-card :is(input,select) { border-radius: 10px; }
+@container (min-width: 740px) {
+    .real-estate-import { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(230px,1fr); column-gap: 26px; }
+    .real-estate-import-intro, .real-estate-quick-start { grid-column: 1 / -1; }
+    .real-estate-import > .real-estate-field { grid-row: 2 / 4; }
+    .real-estate-import-actions { grid-template-columns: 1fr; margin-top: 0; align-content: start; }
+    .real-estate-import-status { margin-bottom: 0; }
+}
+@container (max-width: 480px) {
+    .real-estate-quick-start span { flex-basis: 100%; }
+    .real-estate-quick-start button { flex: 1; border-radius: 12px; padding-inline: 8px; }
+}

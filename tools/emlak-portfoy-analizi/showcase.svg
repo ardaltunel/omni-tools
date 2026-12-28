@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="base" x2=".45" y2="1"><stop offset="0.00" stop-color="#63bbae"/><stop offset="1.00" stop-color="#136573"/></linearGradient>
+<linearGradient id="lawn" x2=".45" y2="1"><stop offset="0.00" stop-color="#aaf4bc"/><stop offset="1.00" stop-color="#48b99b"/></linearGradient>
+<linearGradient id="wall" x2=".45" y2="1"><stop offset="0.00" stop-color="#fffff5"/><stop offset="1.00" stop-color="#cddaf5"/></linearGradient>
+<linearGradient id="shade" x2=".45" y2="1"><stop offset="0.00" stop-color="#98b5df"/><stop offset="1.00" stop-color="#5577ad"/></linearGradient>
+<linearGradient id="glass" x2=".45" y2="1"><stop offset="0.00" stop-color="#153249"/><stop offset="0.50" stop-color="#427796"/><stop offset="1.00" stop-color="#a2e7ec"/></linearGradient>
+<linearGradient id="roof" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffd5ad"/><stop offset="0.50" stop-color="#ff9066"/><stop offset="1.00" stop-color="#c54540"/></linearGradient>
+<linearGradient id="leaf" x2=".45" y2="1"><stop offset="0.00" stop-color="#9cf4b4"/><stop offset="0.50" stop-color="#238f7e"/><stop offset="1.00" stop-color="#16616b"/></linearGradient>
+</defs>
+
+<path fill="url(#base)" d="M9 151v11l154 57 167-62v-11z"/>
+<path fill="url(#lawn)" d="M9 151l166-61 155 56-167 62z"/>
+<path fill="#266079" opacity=".45" d="M19 151l145-51 129 53-144 45z"/>
+<path fill="#edf2ee" d="M115 182l42-16 32 12-43 16z"/>
+<path fill="url(#shade)" d="M171 76l108-40v103l-108 41z"/>
+<path fill="url(#wall)" d="M73 144V77l49-42 52 70v76z"/>
+<path fill="url(#roof)" d="M58 78l62-56 108-21 65 72-119 35-54-72-54 48z"/>
+<path fill="#943d42" d="M120 36l54 72 119-35v7l-121 36-52-71-54 44-8-11 8 4z"/>
+<path fill="url(#glass)" d="M106 155V99l32 12v56zm5-72V62l22 8v21zM196 118l65-20v32l-65 23z"/>
+<path stroke="#d5effc" stroke-width="4" d="M218 111v35m21-42v34"/>
+<circle cx="131" cy="138" r="2.8" fill="#ffcf60"/>
+<g fill="url(#leaf)"><ellipse cx="56" cy="124" rx="21" ry="38"/><ellipse cx="293" cy="122" rx="16" ry="30"/><circle cx="79" cy="157" r="13"/></g>
+<path stroke="#245058" stroke-width="4" d="M56 166v-42m237 31v-29"/>
+
+</svg>

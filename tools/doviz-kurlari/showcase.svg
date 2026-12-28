@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="gold" x2=".45" y2="1"><stop offset="0.00" stop-color="#fffac1"/><stop offset="0.33" stop-color="#ffd46b"/><stop offset="0.67" stop-color="#e99822"/><stop offset="1.00" stop-color="#ffc44b"/></linearGradient>
+<linearGradient id="bronze" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffce58"/><stop offset="0.33" stop-color="#a24b0c"/><stop offset="0.67" stop-color="#ffb426"/><stop offset="1.00" stop-color="#a65313"/></linearGradient>
+<linearGradient id="jade" x2=".45" y2="1"><stop offset="0.00" stop-color="#b0fff1"/><stop offset="0.50" stop-color="#41e3c5"/><stop offset="1.00" stop-color="#009989"/></linearGradient>
+<linearGradient id="edge" x2=".45" y2="1"><stop offset="0.00" stop-color="#087967"/><stop offset="0.50" stop-color="#075056"/><stop offset="1.00" stop-color="#46cdb0"/></linearGradient>
+<linearGradient id="silver" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#cadff7"/><stop offset="1.00" stop-color="#7895c4"/></linearGradient>
+<linearGradient id="slate" x2=".45" y2="1"><stop offset="0.00" stop-color="#809cc5"/><stop offset="0.50" stop-color="#284576"/><stop offset="1.00" stop-color="#82acda"/></linearGradient>
+</defs>
+
+<g fill="none" stroke="#99fff1" opacity=".48" transform="rotate(-19 170 110)">
+<ellipse cx="170" cy="110" rx="168" ry="63"/><ellipse cx="170" cy="110" rx="167" ry="72" stroke-dasharray="2 7"/></g>
+<g transform="translate(79 123) rotate(-21) scale(0.79) skewY(-7)">
+<ellipse cy="9" rx="61" ry="68" fill="url(#slate)"/>
+<ellipse rx="61" ry="68" fill="url(#silver)" stroke="#fffbd9" stroke-width="1.5"/>
+<ellipse rx="53" ry="60" fill="url(#slate)"/><ellipse cy="2" rx="51" ry="57" fill="url(#silver)"/>
+<ellipse rx="47" ry="53" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2" stroke-dasharray="1 4"/>
+<g font-family="Arial,sans-serif" font-size="84" font-weight="bold" text-anchor="middle">
+<text y="33" fill="url(#slate)">€</text><text y="29" fill="#fff9db">€</text></g></g>
+<g transform="translate(237 83) rotate(22) scale(0.88) skewY(-7)">
+<ellipse cy="9" rx="61" ry="68" fill="url(#edge)"/>
+<ellipse rx="61" ry="68" fill="url(#jade)" stroke="#fffbd9" stroke-width="1.5"/>
+<ellipse rx="53" ry="60" fill="url(#edge)"/><ellipse cy="2" rx="51" ry="57" fill="url(#jade)"/>
+<ellipse rx="47" ry="53" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2" stroke-dasharray="1 4"/>
+<g font-family="Arial,sans-serif" font-size="84" font-weight="bold" text-anchor="middle">
+<text y="33" fill="url(#edge)">$</text><text y="29" fill="#fff9db">$</text></g></g>
+<g transform="translate(160 118) rotate(-8) scale(1.12) skewY(-7)">
+<ellipse cy="9" rx="61" ry="68" fill="url(#bronze)"/>
+<ellipse rx="61" ry="68" fill="url(#gold)" stroke="#fffbd9" stroke-width="1.5"/>
+<ellipse rx="53" ry="60" fill="url(#bronze)"/><ellipse cy="2" rx="51" ry="57" fill="url(#gold)"/>
+<ellipse rx="47" ry="53" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2" stroke-dasharray="1 4"/>
+<g font-family="Arial,sans-serif" font-size="84" font-weight="bold" text-anchor="middle">
+<text y="33" fill="url(#bronze)">₺</text><text y="29" fill="#fff9db">₺</text></g></g>
+<path fill="#ffefae" d="M73 25l3 12 12 3-12 3-3 12-3-12-12-3 12-3zm197 116 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+</svg>

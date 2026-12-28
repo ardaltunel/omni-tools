@@ -69,9 +69,10 @@
     <link rel="stylesheet" href="style.css?v=113">
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
-    <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=5">
-    <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=9">
-    <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=3">
+    <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=1">
+    <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=6">
+    <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=10">
+    <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=4">
     <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=3">
     <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=7">
     <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=5">
@@ -1497,12 +1498,13 @@
             </section>
 
             <section id="doviz-kurlari" class="tool-panel currency-rates-panel" aria-labelledby="currency-rates-title">
-                <div class="panel-heading currency-rates-heading">
+                <div class="panel-heading currency-rates-heading tool-showcase">
                     <div>
+                        <span>Döviz piyasası</span>
                         <h2 id="currency-rates-title">Döviz Kurları</h2>
-                        <p>Dünya para birimlerinin güncel TL karşılıklarını incele.</p>
+                        <p>Para birimleri arasında dönüşüm yapın ve kurların TL karşılığını inceleyin.</p>
                     </div>
-                    <button id="currency-rates-refresh" class="primary-button" type="button">Kurları Yenile</button>
+                    <img src="tools/doviz-kurlari/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div id="currency-rates-notice" class="currency-rates-notice" role="status" aria-live="polite" hidden></div>
@@ -1511,8 +1513,8 @@
                     <form id="currency-converter-form" class="currency-converter-card">
                         <div class="currency-card-heading">
                             <div>
-                                <span class="currency-eyebrow">DÖNÜŞTÜRÜCÜ</span>
-                                <h3>Para birimi dönüştür</h3>
+                                <span class="currency-eyebrow">HESAPLA</span>
+                                <h3>Döviz çevirici</h3>
                             </div>
                             <span id="currency-converter-status" class="currency-data-badge">Veri bekleniyor</span>
                         </div>
@@ -1525,7 +1527,7 @@
 
                         <div class="currency-pair-grid">
                             <label for="currency-from">
-                                <span>Kaynak para birimi</span>
+                                <span>Kaynak</span>
                                 <select id="currency-from" disabled>
                                     <option>Yükleniyor…</option>
                                 </select>
@@ -1537,7 +1539,7 @@
                             </button>
 
                             <label for="currency-to">
-                                <span>Hedef para birimi</span>
+                                <span>Hedef</span>
                                 <select id="currency-to" disabled>
                                     <option>Yükleniyor…</option>
                                 </select>
@@ -1552,8 +1554,8 @@
                     </form>
 
                     <aside class="currency-data-card" aria-label="Kur bilgileri">
-                        <span class="currency-eyebrow">VERİ DURUMU</span>
-                        <h3>Güncel piyasa özeti</h3>
+                        <span class="currency-eyebrow">FRANKFURTER</span>
+                        <h3>Kur bilgileri</h3>
                         <div class="currency-data-list">
                             <div>
                                 <span>Kur tarihi</span>
@@ -1568,8 +1570,9 @@
                                 <strong id="currency-total-count">—</strong>
                             </div>
                         </div>
-                        <p>Referans kurlar, merkez bankaları ve kurumsal kaynakları bir araya getiren Frankfurter API üzerinden sağlanır.</p>
+                        <p>Referans kurlar bankaların alış ve satış fiyatlarından farklı olabilir.</p>
                         <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter veri kaynağı ↗</a>
+                    <button id="currency-rates-refresh" class="primary-button" type="button">Kurları Yenile</button>
                     </aside>
                 </div>
 
@@ -5090,12 +5093,14 @@ Disallow:</code></pre>
             </section>
 
             <section id="exif-veri-goruntuleme" class="tool-panel exif-viewer-panel" aria-labelledby="exif-viewer-title">
-                <div class="panel-heading exif-viewer-heading">
+                <div class="panel-heading exif-viewer-heading tool-showcase">
                     <div>
+                        <span>Fotoğraf araçları</span>
                         <h2 id="exif-viewer-title">EXIF Veri Görüntüleme</h2>
-                        <p>Fotoğrafın içindeki EXIF, GPS, kamera, tarih, XMP, IPTC ve teknik üst veri alanlarını ayrıntılı incele.</p>
+                        <p>Fotoğrafın kamera ayarlarını, çekim tarihini ve varsa konum bilgilerini cihazınızda inceleyin.</p>
                     </div>
-                    <button id="exif-viewer-new" class="secondary-button" type="button" hidden>Yeni Fotoğraf Analiz Et</button>
+                    <img src="tools/exif-veri-goruntuleme/showcase.svg" width="340" height="220" alt="" loading="lazy">
+                    <button id="exif-viewer-new" class="secondary-button" type="button" hidden>Yeni fotoğraf seç</button>
                 </div>
 
                 <section id="exif-viewer-upload" class="exif-viewer-upload" aria-labelledby="exif-viewer-upload-title">
@@ -5105,7 +5110,7 @@ Disallow:</code></pre>
                         <div class="exif-viewer-upload-icon" aria-hidden="true"><span></span></div>
                         <div>
                             <h3 id="exif-viewer-upload-title">Fotoğrafınızı buraya sürükleyin</h3>
-                            <p>veya dosya seçin</p>
+                            <p>veya cihazınızdan bir fotoğraf seçin</p>
                         </div>
                         <button id="exif-viewer-browse" class="primary-button" type="button">Fotoğraf Seç</button>
                         <small>JPG <b>•</b> JPEG <b>•</b> PNG <b>•</b> WEBP</small>
@@ -5854,19 +5859,21 @@ Disallow:</code></pre>
             </section>
 
             <section id="emlak-portfoy-analizi" class="tool-panel real-estate-panel" aria-labelledby="real-estate-title">
-                <div class="panel-heading real-estate-heading">
+                <div class="panel-heading real-estate-heading tool-showcase">
                     <div>
+                        <span>Gayrimenkul</span>
                         <h2 id="real-estate-title">Emlak Portföy Analizi</h2>
-                        <p>Bu ev ya da arsa istenen fiyata değer mi? Bilgileri girin, emsallerle karşılaştırın, tahmini değer aralığını görün.</p>
+                        <p>Konut veya arsanızı emsalleriyle karşılaştırın, tahmini değer aralığını görün.</p>
                     </div>
+                    <img src="tools/emlak-portfoy-analizi/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <section class="real-estate-import" aria-labelledby="real-estate-import-title">
-                    <div class="real-estate-import-intro"><svg class="real-estate-import-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8"/></svg><div><span class="real-estate-eyebrow">DAHA AZ BİLGİ GİRİN, DAHA HIZLI KARAR VERİN</span><h3 id="real-estate-import-title">İlan metnini yapıştırın, bilgiler dolsun.</h3><p>Fiyat ve özellikleri kopyalayıp yapıştırın veya aşağıdaki alanları kendiniz doldurun.</p></div></div>
-                    <label class="real-estate-field" for="real-estate-listing-text"><span>İlanın fiyatını ve özelliklerini birlikte kopyalayın</span><textarea id="real-estate-listing-text" rows="5" maxlength="50000" placeholder="Satılık daire · İstanbul / Kadıköy&#10;Fiyat: 6.500.000 TL&#10;m² (Brüt): 110&#10;m² (Net): 85&#10;Oda Sayısı: 2+1"></textarea></label>
+                    <div class="real-estate-import-intro"><svg class="real-estate-import-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8"/></svg><div><span class="real-estate-eyebrow">HIZLI GİRİŞ</span><h3 id="real-estate-import-title">İlandan bilgileri aktarın</h3><p>Metinden fiyat, alan ve oda sayısı gibi bilgileri otomatik alın.</p></div></div>
+                    <label class="real-estate-field" for="real-estate-listing-text"><span>İlan metni</span><textarea id="real-estate-listing-text" rows="5" maxlength="50000" placeholder="Satılık daire · İstanbul / Kadıköy&#10;Fiyat: 6.500.000 TL&#10;m² (Brüt): 110&#10;m² (Net): 85&#10;Oda Sayısı: 2+1"></textarea></label>
                     <div class="real-estate-import-actions"><label class="real-estate-field" for="real-estate-import-target"><span>Nasıl kullanılsın?</span><select id="real-estate-import-target"><option value="property">Bu mülkü analiz et</option><option value="comparable">Emsal olarak ekle</option></select></label><button id="real-estate-parse-text" class="primary-button" type="button">Bilgileri Doldur</button></div>
                     <p id="real-estate-import-status" class="real-estate-import-status" role="status" aria-live="polite">İlan metnini yapıştırın veya aşağıdaki alanları doldurun.</p>
-                    <div class="real-estate-quick-start"><span>Ya da kendiniz girin.</span><button type="button" data-estate-example="housing">Örnek ev analizi</button><button type="button" data-estate-example="land">Örnek arsa analizi</button></div>
+                    <div class="real-estate-quick-start"><span>Örneklerle deneyin</span><button type="button" data-estate-example="housing">Örnek ev analizi</button><button type="button" data-estate-example="land">Örnek arsa analizi</button></div>
                 </section>
 
                 <div class="real-estate-layout">
@@ -6138,7 +6145,7 @@ Disallow:</code></pre>
     <script src="tools/farkli-rengi-bul/config.js?v=7"></script>
     <script src="tools/farkli-rengi-bul/core.js?v=5"></script>
     <script src="tools/farkli-rengi-bul/app.js?v=11"></script>
-    <script src="tools/doviz-kurlari/core.js?v=3"></script>
+    <script src="tools/doviz-kurlari/core.js?v=4"></script>
     <script src="tools/doviz-kurlari/app.js?v=5"></script>
     <script src="tools/emlak-portfoy-analizi/config.js?v=6"></script>
     <script src="tools/emlak-portfoy-analizi/core.js?v=2"></script>

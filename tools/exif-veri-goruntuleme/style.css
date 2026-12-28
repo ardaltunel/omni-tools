@@ -892,3 +892,32 @@
         height: 68px;
     }
 }
+
+.exif-viewer-panel {
+    --studio-glow: #44347570;
+    --studio-tone: #38356d;
+    --studio-light: #9679ff80;
+}
+.exif-viewer-upload, .exif-viewer-overview, .exif-viewer-details, .exif-viewer-raw, .exif-viewer-json {
+    border-radius: 18px;
+    background: linear-gradient(130deg, #1b2439, #191a30);
+}
+.exif-viewer-upload { padding: 12px; }
+.exif-viewer-drop-zone {
+    min-height: clamp(340px, 45vh, 470px);
+    border-radius: 14px;
+    border-color: #8588bd94;
+    background: radial-gradient(ellipse at top, #6159a036, transparent 75%);
+}
+.exif-viewer-upload-icon {
+    border-radius: 22px;
+    box-shadow: inset 0 2px #ffffff30, 0 5px #203454, 0 14px 26px #07091c66;
+    background: linear-gradient(140deg, #42598a, #263960);
+}
+.exif-viewer-drop-zone h3 { font-size: clamp(19px, 2.4cqw, 28px); letter-spacing: -.03em; }
+#exif-viewer-browse { min-width: min(100%, 190px); }
+.exif-viewer-drop-zone > span { line-height: 1.55; }
+@container (max-width: 500px) {
+    .exif-viewer-upload { padding: 8px; }
+    .exif-viewer-drop-zone { padding: 24px 12px; gap: 12px; }
+}

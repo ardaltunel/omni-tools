@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="body" x2=".45" y2="1"><stop offset="0.00" stop-color="#68709e"/><stop offset="0.50" stop-color="#303654"/><stop offset="1.00" stop-color="#171a39"/></linearGradient>
+<linearGradient id="edge" x2=".45" y2="1"><stop offset="0.00" stop-color="#cbe2ff"/><stop offset="0.50" stop-color="#807cc9"/><stop offset="1.00" stop-color="#484779"/></linearGradient>
+<linearGradient id="metal" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#cfd6fc"/><stop offset="1.00" stop-color="#989acd"/></linearGradient>
+<linearGradient id="rubber" x2=".45" y2="1"><stop offset="0.00" stop-color="#43496e"/><stop offset="0.50" stop-color="#19192f"/><stop offset="1.00" stop-color="#0e0d25"/></linearGradient>
+<linearGradient id="iris" x2=".45" y2="1"><stop offset="0.00" stop-color="#5cf4f1"/><stop offset="0.33" stop-color="#215688"/><stop offset="0.67" stop-color="#18113c"/><stop offset="1.00" stop-color="#764eba"/></linearGradient>
+<linearGradient id="lens" x2=".45" y2="1"><stop offset="0.00" stop-color="#acfff7"/><stop offset="0.25" stop-color="#635bdb"/><stop offset="0.50" stop-color="#151334"/><stop offset="0.75" stop-color="#040822"/><stop offset="1.00" stop-color="#383084"/></linearGradient>
+</defs>
+
+<g transform="rotate(-9 170 110)">
+<rect x="41" y="44" width="254" height="145" rx="23" fill="url(#edge)"/>
+<rect x="58" y="27" width="45" height="22" rx="8" fill="url(#metal)"/>
+<rect x="44" y="52" width="254" height="142" rx="22" fill="url(#body)"/>
+<path fill="url(#metal)" d="M44 92V72q0-20 22-20h56l11-21q4-9 15-9h52q13 0 17 10l10 20h50q21 0 21 20v20z"/>
+<rect x="146" y="33" width="57" height="20" rx="6" fill="#464875"/><rect x="150" y="36" width="49" height="13" rx="4" fill="#fff"/>
+<rect x="55" y="88" width="45" height="97" rx="15" fill="url(#rubber)"/>
+<circle cx="265" cy="72" r="7" fill="#ff687b"/>
+<g transform="translate(179 125)">
+<circle cy="9" r="77" fill="#0c0d27" opacity=".55"/>
+<circle r="78" fill="url(#edge)"/>
+<circle r="74" fill="url(#rubber)"/>
+<circle r="67" fill="url(#metal)"/>
+<circle r="60" fill="url(#body)"/>
+<circle r="54" fill="url(#rubber)"/>
+<circle r="49" fill="url(#iris)"/>
+<circle r="43" fill="url(#rubber)"/>
+<circle r="34" fill="url(#lens)"/>
+<circle r="23" fill="url(#iris)"/>
+<circle r="16" fill="#080e2c"/><circle cx="-14" cy="-19" r="10" fill="white" opacity=".77"/><circle cx="16" cy="14" r="5" fill="#aefbff"/>
+</g></g>
+<path fill="#fff8c6" d="M272 3l5 20 20 5-20 5-5 20-5-20-20-5 20-5zM310 36l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+</svg>

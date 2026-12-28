@@ -1,0 +1,72 @@
+.tool-panel:has(> .tool-showcase) {
+    container-type: inline-size;
+    background: radial-gradient(ellipse 900px 540px at 90% 0, var(--studio-glow), transparent 85%), #10151f;
+    border-radius: 20px;
+    padding: clamp(14px, 2.5vw, 38px);
+}
+.tool-panel:has(> .tool-showcase) > * {
+    max-width: 1160px;
+    margin-inline: auto;
+}
+.panel-heading.tool-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 31%;
+    align-items: center;
+    gap: 14px 20px;
+    padding: 14px 4%;
+    border: 1px solid #ffffff29;
+    border-radius: 22px;
+    background: radial-gradient(ellipse 42% 120% at 80% 65%, var(--studio-light), transparent),
+                linear-gradient(115deg, #152335, var(--studio-tone));
+    box-shadow: inset 0 1px #ffffff0c, 0 14px 28px #0002;
+}
+.tool-showcase > div > span {
+    color: #83f3dc;
+    font-size: 14px;
+    font-weight: 750;
+}
+.tool-showcase h2 {
+    margin: 10px 0;
+    font-size: clamp(29px, 4.45cqw, 52px);
+    line-height: 1.06;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+.panel-heading.tool-showcase p {
+    color: #d6e3f3;
+    max-width: 56ch;
+    text-wrap: pretty;
+}
+.tool-showcase img {
+    grid-area: 1 / 2 / 3;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 14px 10px #060c254d);
+}
+.tool-showcase:where(:not(:has(button:not([hidden])))) img { grid-row: 1; }
+.tool-showcase button { justify-self: start; }
+.tool-panel:has(> .tool-showcase) .primary-button {
+    background: linear-gradient(#a0f6e7, #57d5c5);
+    color: #072831;
+    border-radius: 12px;
+    min-height: 46px;
+    box-shadow: inset 0 1px #ffffff87, 0 3px #16776f;
+}
+.tool-panel:has(> .tool-showcase) .primary-button:hover:not(:disabled) { filter: brightness(1.08); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tool-showcase img { transition: transform .4s ease; }
+    .tool-showcase:hover img { transform: translateY(-4px) rotate(2deg); }
+}
+@container (max-width: 710px) {
+    .panel-heading.tool-showcase { padding: 22px; }
+    .tool-showcase p { font-size: 14px; }
+}
+@container (max-width: 530px) {
+    .panel-heading.tool-showcase { padding: 18px 15px; gap: 12px 4px; grid-template-columns: 1fr 34%; }
+    .tool-showcase > div { display: contents; }
+    .tool-showcase h2 { font-size: clamp(21px, 6.8cqw, 30px); margin: 0; }
+    .tool-showcase > div > span { font-size: 12px; }
+    .panel-heading.tool-showcase img { grid-row: 1 / 3; }
+    .tool-showcase p, .tool-showcase button { grid-column: 1 / -1; }
+    .tool-showcase button { width: 100%; }
+}

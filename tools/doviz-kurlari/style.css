@@ -596,3 +596,55 @@
         transition: none;
     }
 }
+
+.currency-rates-panel {
+    --studio-glow: #15474880;
+    --studio-tone: #10474b;
+    --studio-light: #2bbd9a63;
+}
+.currency-rates-layout { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
+.currency-converter-card, .currency-data-card, .currency-directory {
+    border-radius: 18px;
+    background: linear-gradient(125deg, #1b2939, #151d2a);
+    min-width: 0;
+}
+.currency-data-card { grid-template-columns: minmax(0, 1fr); }
+.currency-data-list > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    border-bottom: 1px solid #ffffff1a;
+    background: transparent;
+    border-radius: 0;
+    padding: 8px 0;
+}
+.currency-data-list { margin: 12px 0; }
+#currency-rates-refresh { margin: 18px 0 4px; }
+.currency-converter-result:not(.is-error) {
+    background: radial-gradient(ellipse at right bottom, #207f7880, transparent 75%), #112d34;
+    border-radius: 15px;
+    padding: 18px;
+}
+.currency-converter-result:not(.is-error) strong { color: #95f3de; font-size: clamp(26px, 4cqw, 42px); }
+.currency-rate-card, .currency-converter-result { font-variant-numeric: tabular-nums; }
+.currency-rate-card { border-radius: 13px; background: #111b29; }
+.currency-rate-value strong { color: #9beede; }
+.currency-rates-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr)); }
+.currency-pair-grid label, .currency-pair-grid select { min-width: 0; }
+.currency-swap-button { border-radius: 50%; background: #214344; }
+@container (max-width: 760px) {
+    .currency-rates-layout { grid-template-columns: minmax(0, 1fr); }
+    .currency-directory-heading { flex-direction: column; align-items: stretch; }
+    .currency-search { width: 100%; min-width: 0; }
+}
+@container (max-width: 500px) {
+    .currency-card-heading { gap: 8px; }
+    .currency-data-badge { width: fit-content; }
+    .currency-pair-grid { grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr); gap: 6px; }
+    .currency-pair-grid label:last-child { grid-column: auto; }
+    .currency-pair-grid select { padding-inline: 6px; }
+    .currency-rate-card { padding: 10px; gap: 6px; }
+    .currency-rate-identity { gap: 6px; }
+}
