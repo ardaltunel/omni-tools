@@ -100,7 +100,7 @@
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
     <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=8">
     <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=2">
-    <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=1">
+    <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=2">
     <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=2">
     <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=2">
     <link rel="stylesheet" href="tools/omni-ai/style.css?v=11">
@@ -2091,16 +2091,17 @@
             </section>
 
             <section id="meta-tag-generator" class="tool-panel meta-tag-panel" aria-labelledby="meta-tag-title">
-                <div class="panel-heading meta-tag-heading">
+                <div class="panel-heading meta-tag-heading tool-showcase">
                     <div>
-                        <span class="meta-tag-eyebrow">SEO Aracı</span>
+                        <span>SEO ve sosyal medya</span>
                         <h2 id="meta-tag-title">Meta Etiket Oluşturucu</h2>
-                        <p>Web siteniz için SEO, Open Graph ve Twitter/X meta etiketlerini oluşturun ve paylaşım önizlemelerini kontrol edin.</p>
+                        <p>Sayfanızın arama sonuçlarında ve sosyal medyada nasıl görüneceğini inceleyin, HTML etiketlerini kopyalayın.</p>
                     </div>
+                    <img src="tools/meta-etiket-olusturucu/showcase.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
                 <div class="meta-tag-layout">
                     <section class="meta-tag-card" aria-labelledby="meta-tag-form-title">
-                        <div class="meta-tag-card-heading"><span class="meta-tag-kicker">Bilgiler</span><h3 id="meta-tag-form-title">Sayfa bilgilerini girin</h3></div>
+                        <div class="meta-tag-card-heading"><div><span class="meta-tag-kicker">İçerik</span><h3 id="meta-tag-form-title">Sayfa bilgileri</h3></div><button id="meta-tag-sample" class="ghost-button" type="button">Örnek yükle</button></div>
                         <form id="meta-tag-form" class="meta-tag-form">
                             <section class="meta-tag-form-section" aria-label="Temel sayfa bilgileri">
                                 <div class="meta-tag-form-grid">
@@ -2154,23 +2155,23 @@
                         <section class="meta-tag-preview-box" aria-labelledby="meta-tag-google-preview-title">
                             <span class="meta-tag-kicker">Arama Sonucu</span><h3 id="meta-tag-google-preview-title">Google Önizlemesi</h3>
                             <div class="meta-tag-google-card"><strong id="meta-tag-google-title">Sayfa başlığınız burada görünecek</strong><span id="meta-tag-google-url">https://example.com</span><p id="meta-tag-google-description">Sayfa açıklamanız burada görünecek.</p></div>
-                            <p class="meta-tag-preview-note">Önizleme yaklaşık gösterimdir. Arama motorları görünümü değiştirebilir.</p>
+                            <p class="meta-tag-preview-note">Görünüm arama motoruna göre değişebilir.</p>
                         </section>
 
                         <section class="meta-tag-preview-box" aria-labelledby="meta-tag-social-preview-title">
                             <span class="meta-tag-kicker">Paylaşım Kartı</span><h3 id="meta-tag-social-preview-title">Sosyal Medya Önizlemesi</h3>
-                            <div class="meta-tag-social-card"><div class="meta-tag-social-media"><img id="meta-tag-social-image" alt="Paylaşım görseli önizlemesi" hidden><span id="meta-tag-social-placeholder" class="meta-tag-social-placeholder">OG IMAGE</span></div><div class="meta-tag-social-copy"><small id="meta-tag-preview-site">example.com</small><strong id="meta-tag-preview-title">Paylaşım başlığı</strong><p id="meta-tag-preview-description">Paylaşım açıklaması burada görünecek.</p></div></div>
+                            <div class="meta-tag-social-card"><div class="meta-tag-social-media"><img id="meta-tag-social-image" alt="Paylaşım görseli önizlemesi" hidden><span id="meta-tag-social-placeholder" class="meta-tag-social-placeholder"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 19 5-5 3 3 6-7 5 6"/></svg>Paylaşım görseli</span></div><div class="meta-tag-social-copy"><small id="meta-tag-preview-site">example.com</small><strong id="meta-tag-preview-title">Paylaşım başlığı</strong><p id="meta-tag-preview-description">Paylaşım açıklaması burada görünecek.</p></div></div>
                         </section>
 
                         <section class="meta-tag-code-box" aria-labelledby="meta-tag-code-title">
-                            <div class="meta-tag-code-heading"><div><span class="meta-tag-kicker">HTML Çıktısı</span><h3 id="meta-tag-code-title">Meta Etiket Kodu</h3></div><div class="meta-tag-output-tabs" role="tablist" aria-label="Kod çıktısı bölümü"><button class="is-active" data-meta-output="all" type="button" role="tab" aria-selected="true">Tümü</button><button data-meta-output="seo" type="button" role="tab" aria-selected="false">SEO</button><button data-meta-output="openGraph" type="button" role="tab" aria-selected="false">Open Graph</button><button data-meta-output="twitter" type="button" role="tab" aria-selected="false">Twitter/X</button></div></div>
+                            <div class="meta-tag-code-heading"><div><span class="meta-tag-kicker">HTML Çıktısı</span><h3 id="meta-tag-code-title">Meta etiketleri</h3></div><div class="meta-tag-output-tabs" role="tablist" aria-label="Kod çıktısı bölümü"><button class="is-active" data-meta-output="all" type="button" role="tab" aria-selected="true">Tümü</button><button data-meta-output="seo" type="button" role="tab" aria-selected="false">SEO</button><button data-meta-output="openGraph" type="button" role="tab" aria-selected="false">Open Graph</button><button data-meta-output="twitter" type="button" role="tab" aria-selected="false">Twitter/X</button></div></div>
                             <pre class="meta-tag-code"><code id="meta-tag-code">Alanları doldurduğunuzda meta etiketleri burada gösterilir.</code></pre>
                             <div class="meta-tag-check-section"><h4>SEO Kontrolü</h4><ul id="meta-tag-checks" class="meta-tag-checks"></ul><ul id="meta-tag-issues" class="meta-tag-issues" hidden></ul></div>
-                            <div class="meta-tag-actions"><button id="meta-tag-generate" class="primary-button" type="button">Meta Etiketleri Oluştur</button><button id="meta-tag-copy" class="secondary-button" type="button" disabled>Kodu Kopyala</button><button id="meta-tag-download" class="secondary-button" type="button" disabled>HTML Olarak İndir</button><button id="meta-tag-sample" class="ghost-button" type="button">Örnek Veri Yükle</button><button id="meta-tag-clear" class="ghost-button" type="button">Temizle</button></div>
+                            <div class="meta-tag-actions"><button id="meta-tag-generate" class="primary-button" type="button">Meta Etiketleri Oluştur</button><button id="meta-tag-copy" class="secondary-button" type="button" disabled>Kodu Kopyala</button><button id="meta-tag-download" class="secondary-button" type="button" disabled>HTML Olarak İndir</button><button id="meta-tag-clear" class="ghost-button" type="button">Temizle</button></div>
                             <p id="meta-tag-status" class="meta-tag-status" aria-live="polite" hidden></p>
                         </section>
 
-                        <section class="meta-tag-seo-links" aria-labelledby="meta-tag-seo-tools-title"><div><strong id="meta-tag-seo-tools-title">SEO Araçları</strong><span>Sitemap ve tarama kurallarınızı da hazırlayın.</span></div><div><button id="meta-tag-open-sitemap" class="ghost-button" type="button">Sitemap Oluşturucuya Git</button><button id="meta-tag-open-robots" class="ghost-button" type="button">Robots.txt Oluşturucuya Git</button></div></section>
+                        <section class="meta-tag-seo-links" aria-labelledby="meta-tag-seo-tools-title"><div><strong id="meta-tag-seo-tools-title">SEO Araçları</strong><span>Sitemap ve tarama kurallarınızı da hazırlayın.</span></div><div><button id="meta-tag-open-sitemap" class="ghost-button" type="button">Sitemap</button><button id="meta-tag-open-robots" class="ghost-button" type="button">Robots.txt</button></div></section>
                     </aside>
                 </div>
             </section>
