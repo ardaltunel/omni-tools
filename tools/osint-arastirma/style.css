@@ -20,7 +20,7 @@
     display: block;
     margin-bottom: 7px;
     color: var(--accent);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.12em;
 }
@@ -42,7 +42,7 @@
 .osint-workbench,
 .osint-history {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
 }
 
@@ -107,7 +107,7 @@
 .osint-subdomain-filter {
     width: 100%;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     outline: none;
     background: var(--panel);
     color: var(--text);
@@ -165,7 +165,7 @@
     min-width: 0;
     min-height: 78px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
     color: var(--text);
     padding: 11px;
@@ -202,7 +202,7 @@
     background: var(--panel-2);
     color: var(--muted);
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
 }
 
@@ -220,12 +220,12 @@
 
 .osint-module-card strong {
     margin-bottom: 4px;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .osint-module-card small {
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.35;
 }
 
@@ -308,7 +308,7 @@
 .osint-progress {
     margin-top: 16px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--panel);
     padding: 13px;
 }
@@ -353,7 +353,7 @@
 .osint-result-toolbar {
     margin-top: 16px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--panel);
     padding: 9px 10px 9px 13px;
 }
@@ -375,7 +375,7 @@
 .osint-result-toolbar button {
     min-height: 34px;
     padding: 0 11px;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .osint-results {
@@ -390,7 +390,7 @@
     align-content: center;
     gap: 8px;
     border: 1px dashed var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     color: var(--muted);
     padding: 24px;
     text-align: center;
@@ -442,7 +442,7 @@
 .osint-result-section,
 .osint-partial-warning {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--panel);
 }
 
@@ -460,7 +460,7 @@
 .osint-summary-card span {
     margin-bottom: 7px;
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 750;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -510,7 +510,7 @@
 .osint-result-section-head p {
     margin: 3px 0 0;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.4;
 }
 
@@ -536,7 +536,7 @@
     min-width: 0;
     min-height: 68px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 13px;
     background: var(--surface);
     padding: 11px 12px;
     transition: border-color 0.18s ease, background 0.18s ease;
@@ -554,7 +554,7 @@
 .osint-kv-label {
     grid-area: label;
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 750;
     letter-spacing: 0.045em;
     line-height: 1.3;
@@ -579,7 +579,7 @@
     color: var(--accent);
     padding: 3px;
     cursor: pointer;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 750;
 }
 
@@ -605,7 +605,7 @@
 .osint-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .osint-table th,
@@ -618,7 +618,7 @@
 
 .osint-table th {
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
 }
@@ -651,7 +651,7 @@
     padding: 6px 9px;
     overflow-wrap: anywhere;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .osint-partial-warning {
@@ -660,7 +660,7 @@
     background: rgba(244, 211, 94, 0.05);
     padding: 11px 13px;
     color: #f8e69c;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -672,7 +672,7 @@
     padding: 11px 13px;
     color: var(--muted);
     cursor: pointer;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -685,7 +685,7 @@
     color: #c9d1df;
     padding: 13px;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.55;
     white-space: pre-wrap;
     word-break: break-word;
@@ -701,7 +701,7 @@
     color: var(--text);
     padding: 0 10px;
     text-decoration: none;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 750;
 }
 
@@ -736,7 +736,7 @@
     border-bottom: 1px solid var(--line);
     color: var(--muted);
     padding: 10px 14px;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.45;
 }
 
@@ -749,7 +749,7 @@
 .osint-history-empty {
     color: var(--muted);
     padding: 24px 14px;
-    font-size: 10px;
+    font-size: 12px;
     text-align: center;
 }
 
@@ -779,7 +779,7 @@
     max-width: 190px;
     overflow: hidden;
     margin-bottom: 4px;
-    font-size: 10px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -798,7 +798,7 @@
     border-top: 1px solid var(--line);
     color: var(--muted);
     padding-top: 13px;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -807,7 +807,7 @@
     color: var(--accent);
 }
 
-@media (max-width: 1240px) {
+@container workspace (max-width: 1240px) {
     .osint-module-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -817,7 +817,7 @@
     }
 }
 
-@media (max-width: 1050px) {
+@container workspace (max-width: 1050px) {
     .osint-module-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -836,7 +836,7 @@
     }
 }
 
-@media (max-width: 760px) {
+@container workspace (max-width: 760px) {
     .osint-module-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -865,7 +865,7 @@
     }
 }
 
-@media (max-width: 620px) {
+@container workspace (max-width: 620px) {
     .osint-heading,
     .osint-section-heading,
     .osint-result-toolbar,
@@ -927,4 +927,36 @@
         animation: none;
         width: 100%;
     }
+}
+
+.osint-atlas {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 29%;
+    align-items: center;
+    padding: clamp(16px, 3cqw, 36px);
+    margin-bottom: 26px;
+    border: 1px solid #5deacc38;
+    border-radius: 20px;
+    background: linear-gradient(100deg,#132333 20%,#0f282f77),
+        linear-gradient(#5deacc12 1px, transparent 1px) center/25px 25px,
+        linear-gradient(90deg,#5deacc12 1px, transparent 1px) center/25px 25px, #10353b;
+}
+.osint-atlas img { grid-area: 1 / 2 / 3; width: 100%; }
+.osint-atlas .osint-quick-card { margin: 0; padding: 0; border: 0; background: none; }
+.osint-atlas .osint-section-heading { flex-wrap: wrap; align-items: center; }
+.osint-atlas .osint-kicker { display: none; }
+.osint-atlas .osint-quick-form input { min-height: 50px; }
+.osint-module-card { padding: 14px; }
+.osint-module-code { font-size: 13px; }
+@container workspace (max-width: 830px) {
+    .osint-atlas { grid-template-columns: minmax(0,1fr) 27%; }
+    .osint-atlas img { grid-row: 1; }
+    .osint-atlas .osint-quick-card { grid-column: 1/-1; }
+}
+@container workspace (max-width: 620px) {
+    .osint-atlas .osint-section-heading { flex-direction: row; gap: 8px; }
+    .osint-atlas .osint-heading { display: contents; }
+    .osint-atlas .osint-heading > div { display: contents; }
+    .osint-atlas .osint-heading p { grid-column: 1/-1; margin: 4px 0 16px; font-size: 14px; }
+    .osint-atlas img { grid-row: 1/3; }
 }

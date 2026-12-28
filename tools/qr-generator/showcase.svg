@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+<defs>
+<linearGradient id="face" x2=".38" y2="1"><stop offset="0.00" stop-color="#fffcea"/><stop offset="1.00" stop-color="#ffdca5"/></linearGradient>
+<linearGradient id="side" x2=".38" y2="1"><stop offset="0.00" stop-color="#f7b680"/><stop offset="1.00" stop-color="#ca6552"/></linearGradient>
+<linearGradient id="left" x2=".38" y2="1"><stop offset="0.00" stop-color="#a85e69"/><stop offset="1.00" stop-color="#6e3751"/></linearGradient>
+<linearGradient id="green" x2=".38" y2="1"><stop offset="0.00" stop-color="#94ffea"/><stop offset="1.00" stop-color="#36bfa8"/></linearGradient>
+<filter id="shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="8" stdDeviation="6" flood-opacity=".35" flood-color="#070924"/></filter></defs>
+<g filter="url(#shade)"><g transform="translate(140 22)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(116 36)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(164 36)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(92 67)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(140 50)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(188 67)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(68 64)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(116 81)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(164 81)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(212 64)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(44 78)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(92 78)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(140 78)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(188 78)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(236 78)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(68 92)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(116 109)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(164 109)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(212 92)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(92 123)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(140 106)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g>
+<g transform="translate(188 123)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(116 137)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(164 137)"><path d="M-22 13 0 26V35L-22 22" fill="url(#left)"/><path d="M22 13 0 26V35L22 22" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#green)"/></g>
+<g transform="translate(140 134)"><path d="M-22 13 0 26V52L-22 39" fill="url(#left)"/><path d="M22 13 0 26V52L22 39" fill="url(#side)"/><path d="M0 0 22 13 0 26-22 13Z" fill="url(#face)"/></g></g>
+</svg>

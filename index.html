@@ -69,6 +69,7 @@
     <link rel="stylesheet" href="style.css?v=113">
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
+    <link rel="stylesheet" href="tools/assets/workspaces.css?v=1">
     <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=2">
     <link rel="stylesheet" href="tools/medya-veri-temizleyici/style.css?v=2">
     <link rel="stylesheet" href="tools/assets/studio-panels.css?v=2">
@@ -76,7 +77,7 @@
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=11">
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=5">
     <link rel="stylesheet" href="tools/kullanici-adi-arastirma/style.css?v=4">
-    <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=7">
+    <link rel="stylesheet" href="tools/osint-arastirma/style.css?v=8">
     <link rel="stylesheet" href="tools/discord-emoji-indir/style.css?v=5">
     <link rel="stylesheet" href="tools/github-unfollower/style.css?v=3">
     <link rel="stylesheet" href="tools/github-md-generator/style.css?v=3">
@@ -95,21 +96,21 @@
     <link rel="stylesheet" href="tools/typing/style.css?v=3">
     <link rel="stylesheet" href="tools/spotify-stats/style.css?v=5">
     <link rel="stylesheet" href="tools/slot-game/style.css?v=28">
-    <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=9">
+    <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=10">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=9">
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
     <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=8">
-    <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=2">
+    <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=3">
     <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=2">
     <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=3">
-    <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=2">
+    <link rel="stylesheet" href="tools/prompt-gelistirici/style.css?v=3">
     <link rel="stylesheet" href="tools/omni-ai/style.css?v=13">
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
     <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
-    <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=3">
+    <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=4">
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=2">
     <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=2">
@@ -1610,13 +1611,14 @@
                 <div class="panel-heading">
                     <div>
                         <h2 id="qr-title">QR Kod Oluşturucu</h2>
-                        <p>Metin veya bağlantı için renkli QR kod üret.</p>
+                        <p>Renkleri ve boyutu seçin, QR kodunuzu PNG olarak indirin.</p>
                     </div>
                 </div>
                 <div class="qr-grid">
                     <div class="control-card">
+                        <div class="qr-design"><img class="studio-object" src="tools/qr-generator/showcase.svg" width="136" height="97" alt="" loading="lazy"><div><strong>Kod tasarımı</strong><p>Okunabilirlik için açık ve koyu renkler arasında belirgin kontrast bırakın.</p></div></div>
                         <div class="field-group">
-                            <label for="qr-text">QR metni</label>
+                            <label for="qr-text">Metin veya bağlantı</label>
                             <input id="qr-text" class="text-input" type="text" placeholder="Metin veya URL girin" value="https://ardaltunel.vercel.app">
                         </div>
                         <div class="qr-controls">
@@ -1727,7 +1729,7 @@
                     <section class="qr-scanner-upload-card" aria-labelledby="qr-scanner-upload-title">
                         <input id="qr-scanner-file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
                         <div id="qr-scanner-drop-zone" class="qr-scanner-drop-zone" tabindex="0" aria-labelledby="qr-scanner-upload-title" aria-describedby="qr-scanner-upload-help qr-scanner-status">
-                            <div class="qr-scanner-upload-icon" aria-hidden="true"><span>QR</span></div>
+                            <div class="qr-scanner-upload-icon" aria-hidden="true"><img class="studio-object" src="tools/qr-code-scanner/showcase.svg" width="185" height="132" alt="" loading="lazy"></div>
                             <div>
                                 <h3 id="qr-scanner-upload-title">QR görselinizi buraya sürükleyin</h3>
                                 <p id="qr-scanner-upload-help">veya cihazınızdan bir dosya seçin</p>
@@ -1756,7 +1758,7 @@
                         </div>
                         <div id="qr-scanner-result-empty" class="qr-scanner-empty-result">
                             <div class="qr-scanner-empty-copy">
-                                <div class="qr-scanner-empty-mark" aria-hidden="true"><span>QR</span></div>
+                                <div class="qr-scanner-empty-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 11V4h7m12 0h7v7m0 10v7h-7m-12 0H3v-7M1 16h30"/></svg></div>
                                 <div>
                                     <strong>QR kod bekleniyor</strong>
                                     <p>Bir görsel seçtiğinizde bulunan içerik burada gösterilir.</p>
@@ -1949,11 +1951,11 @@
             </section>
 
             <section id="prompt-developer" class="tool-panel prompt-developer-panel" aria-labelledby="prompt-developer-title">
-                <div class="panel-heading prompt-developer-heading">
+                <div class="panel-heading prompt-developer-heading"><img class="studio-object" src="tools/prompt-gelistirici/showcase.svg" width="148" height="106" alt="" loading="lazy">
                     <div>
-                        <span class="prompt-developer-eyebrow">Yapay Zekâ Aracı</span>
+                        <span class="prompt-developer-eyebrow">Yazım atölyesi</span>
                         <h2 id="prompt-developer-title">Prompt Geliştirici</h2>
-                        <p>Basit fikirlerinizi daha net, detaylı ve etkili yapay zekâ promptlarına dönüştürün.</p>
+                        <p>Fikrinizi yazın. Ayrıntı düzeyini ve çıktı biçimini seçip iki sürümü karşılaştırın.</p>
                     </div>
                 </div>
 
@@ -1975,7 +1977,7 @@
                 <div class="prompt-developer-layout">
                     <section class="prompt-developer-editor-card" aria-labelledby="prompt-developer-input-title">
                         <div class="prompt-developer-editor-heading">
-                            <div><span class="prompt-developer-kicker">Girdi</span><h3 id="prompt-developer-input-title">Orijinal Prompt</h3></div>
+                            <div><span class="prompt-developer-kicker">01 / Taslak</span><h3 id="prompt-developer-input-title">Orijinal Prompt</h3></div>
                             <span id="prompt-developer-input-count" class="prompt-developer-count">0 karakter · 0 kelime</span>
                         </div>
                         <label class="sr-only" for="prompt-developer-input">Geliştirilecek prompt</label>
@@ -1995,11 +1997,11 @@
 
                     <section class="prompt-developer-editor-card" aria-labelledby="prompt-developer-result-title">
                         <div class="prompt-developer-editor-heading">
-                            <div><span class="prompt-developer-kicker">Sonuç</span><h3 id="prompt-developer-result-title">Geliştirilmiş Prompt</h3></div>
+                            <div><span class="prompt-developer-kicker">02 / Sonuç</span><h3 id="prompt-developer-result-title">Geliştirilmiş Prompt</h3></div>
                             <span id="prompt-developer-result-count" class="prompt-developer-count">0 karakter · 0 kelime</span>
                         </div>
                         <div id="prompt-developer-result-empty" class="prompt-developer-empty">
-                            <div><strong>Geliştirilmiş prompt burada görünecek</strong><p>Promptunuzu ve ayarları hazırladıktan sonra “Promptu Geliştir” butonunu kullanın.</p></div>
+                            <div><strong>Sonuç için hazır</strong><p>Geliştirilen metni burada düzenleyebilir ve kopyalayabilirsiniz.</p></div>
                         </div>
                         <label class="sr-only" for="prompt-developer-result">Geliştirilmiş ve düzenlenebilir prompt</label>
                         <textarea id="prompt-developer-result" maxlength="40000" rows="10" hidden></textarea>
@@ -2171,11 +2173,11 @@
             </section>
 
             <section id="robots-txt-generator" class="tool-panel robots-txt-panel" aria-labelledby="robots-txt-title">
-                <div class="panel-heading robots-txt-heading">
+                <div class="panel-heading robots-txt-heading"><img class="studio-object" src="tools/robots-txt-olusturucu/showcase.svg" width="132" height="94" alt="" loading="lazy">
                     <div>
-                        <span class="robots-txt-eyebrow">SEO Aracı</span>
+                        <span class="robots-txt-eyebrow">Arama motorları</span>
                         <h2 id="robots-txt-title">Robots.txt Oluşturucu</h2>
-                        <p>Web siteniz için arama motoru botlarına uygun robots.txt dosyasını kolayca oluşturun.</p>
+                        <p>Botların tarayabileceği yolları belirleyin ve dosyayı indirmeden önce kuralları kontrol edin.</p>
                     </div>
                 </div>
 
@@ -2669,7 +2671,7 @@ Disallow:</code></pre>
                 <div class="panel-heading">
                     <div>
                         <h2 id="pdf-toolbox-title">PDF Araç Kutusu</h2>
-                        <p>PDF dosyalarını birleştirin, düzenleyin; metin, filigran veya imza ekleyin ve görsellerden PDF oluşturun.</p>
+                        <p>Sayfaları düzenleyin, belgelerinizi imzalayın veya görsellerden PDF oluşturun.</p>
                     </div>
                 </div>
 
@@ -2685,7 +2687,7 @@ Disallow:</code></pre>
                     <section class="pdf-toolbox-upload-card" aria-labelledby="pdf-toolbox-upload-title">
                         <input id="pdf-toolbox-file-input" type="file" multiple accept="application/pdf,.pdf" hidden>
                         <div id="pdf-toolbox-drop-zone" class="pdf-toolbox-drop-zone" tabindex="0" aria-labelledby="pdf-toolbox-upload-title" aria-describedby="pdf-toolbox-upload-help pdf-toolbox-status">
-                            <div class="pdf-toolbox-upload-icon" aria-hidden="true">PDF</div>
+                            <img class="studio-object" src="tools/pdf-toolbox/showcase.svg" width="165" height="118" alt="" loading="lazy">
                             <div>
                                 <h3 id="pdf-toolbox-upload-title">PDF dosyalarınızı buraya sürükleyin</h3>
                                 <p id="pdf-toolbox-upload-help">veya cihazınızdan dosya seçin</p>
@@ -2704,7 +2706,7 @@ Disallow:</code></pre>
                         </div>
 
                         <div id="pdf-toolbox-empty-options" class="pdf-toolbox-empty-options">
-                            <div class="pdf-toolbox-empty-mark" aria-hidden="true">↗</div>
+                            <div class="pdf-toolbox-empty-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></div>
                             <div>
                                 <strong>Dosya bekleniyor</strong>
                                 <p>Seçtiğiniz işleme göre gerekli ayarlar burada görünür.</p>
@@ -4410,9 +4412,10 @@ Disallow:</code></pre>
             </section>
 
             <section id="osint-arastirma" class="tool-panel osint-panel" aria-labelledby="osint-title">
+                <div class="osint-atlas">
                 <header class="panel-heading osint-heading">
                     <div>
-                        <span class="osint-eyebrow">HERKESE AÇIK İNTERNET ARAŞTIRMASI</span>
+                        <span class="osint-eyebrow">AÇIK KAYNAKLAR</span>
                         <h2 id="osint-title">OSINT Araştırma</h2>
                         <p>Alan adı, IP, DNS, URL ve diğer herkese açık internet bilgilerini araştırın.</p>
                     </div>
@@ -4434,6 +4437,9 @@ Disallow:</code></pre>
                     </form>
                     <p id="osint-quick-error" class="osint-inline-error" role="alert" hidden></p>
                 </section>
+
+                <img class="studio-object" src="tools/osint-arastirma/showcase.svg" width="275" height="196" alt="" loading="lazy">
+                </div>
 
                 <section class="osint-modules" aria-labelledby="osint-modules-title">
                     <div class="osint-section-heading">

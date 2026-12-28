@@ -1,0 +1,77 @@
+/* Shared spacing, typography and actions. Each workspace supplies its own palette. */
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) {
+    container: workspace / inline-size;
+    --line: #d3ddff23;
+    --muted: #bcc7d9;
+    --panel: #0e1521;
+    --panel-2: #101824;
+    --surface: #182131;
+    --radius: 13px;
+    --radius-lg: 18px;
+    --accent-strong: var(--accent);
+    border-radius: 20px;
+    padding: clamp(14px, 2.5vw, 38px);
+    background: radial-gradient(ellipse 85% 540px at 75% 0, var(--wash), transparent), #10151f;
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) > * {
+    max-width: 1160px;
+    margin-inline: auto;
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(input,textarea,select) {
+    min-width: 0;
+    font-size: 16px;
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) h2 {
+    font-size: clamp(26px, 4.1cqw, 46px);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    margin: 0 0 10px;
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) .primary-button {
+    min-height: 46px;
+    background: linear-gradient(var(--tint),var(--accent));
+    border: 0;
+    border-radius: 12px;
+    font-weight: 750;
+    color: #101520;
+    box-shadow: inset 0 1px #fff8, 0 3px color-mix(in srgb, var(--accent) 53%, #0d1324);
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(.secondary-button,.ghost-button) {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #ffffff07;
+    color: var(--text);
+    min-height: 44px;
+}
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(button,a):hover:not(:disabled) { filter: brightness(1.12); }
+.studio-object { display: block; height: auto; max-width: 100%; pointer-events: none; }
+#osint-arastirma { --accent: #6ce5ca; --tint: #aeffec; --wash: #10545155; }
+#pdf-toolbox { --accent: #ff8774; --tint: #ffbfaa; --wash: #84303c44; --surface: #211f2b; }
+#prompt-developer { --accent: #bca0ff; --tint: #e7daff; --wash: #643bc94a; }
+#qr-code-scanner { --accent: #69e5ff; --tint: #b6faff; --wash: #174d8055; }
+#qr { --accent: #78e2cf; --tint: #b2ffea; --wash: #1a695e55; }
+#robots-txt-generator { --accent: #fbb85e; --tint: #ffe3a8; --wash: #774c1844; }
+
+/* QR design and print preview */
+#qr .qr-grid { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1fr); gap: 20px; align-items: stretch; }
+#qr :is(.control-card,.qr-preview-card) { display: grid; align-content: center; gap: 22px; padding: clamp(16px,3cqw,32px); min-width: 0; border-radius: 18px; border: 1px solid var(--line); background: #182433; }
+#qr .qr-design { display: flex; align-items: center; gap: 14px; }
+#qr .qr-design img { width: 32%; }
+#qr .qr-design strong { font-size: 21px; }
+#qr .qr-design p { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 6px 0 0; }
+#qr .qr-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#qr .qr-controls input { width: 100%; height: 48px; cursor: pointer; }
+#qr .qr-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#qr .qr-actions > * { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; }
+#qr .qr-preview-card { background: radial-gradient(#76c9bc29 1px, transparent 1.2px) center / 14px 14px, #101c25; grid-template-columns: minmax(0,1fr); }
+#qr .qr-preview-top { color: #c4f8ed; }
+#qr .qr-output { width: min(100%,390px); aspect-ratio: 1; min-height: 0; margin: auto; border-radius: 9px; padding: 10%; color: #172a3b; background: white; box-shadow: 0 18px 38px #04080f66, 0 5px #a1bbc1; }
+@container workspace (max-width: 760px) {
+    #qr .qr-grid { grid-template-columns: minmax(0,1fr); }
+    #qr .qr-design img { width: 25%; }
+}
+
+#qr .qr-controls label:last-child { grid-column: 1/-1; }
+#qr .qr-controls select { width: 100%; }
+#qr .qr-controls input[type="color"] { border-radius: 10px; background: var(--panel); padding: 4px; border: 1px solid var(--line); }
+#qr .qr-controls input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }

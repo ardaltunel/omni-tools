@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+<defs>
+<linearGradient id="red" x2=".38" y2="1"><stop offset="0.00" stop-color="#ffb397"/><stop offset="0.50" stop-color="#ff6757"/><stop offset="1.00" stop-color="#b42543"/></linearGradient>
+<linearGradient id="edge" x2=".38" y2="1"><stop offset="0.00" stop-color="#c87078"/><stop offset="1.00" stop-color="#67264b"/></linearGradient>
+<linearGradient id="white" x2=".38" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#fdeee7"/><stop offset="1.00" stop-color="#ffc4be"/></linearGradient>
+<linearGradient id="page" x2=".38" y2="1"><stop offset="0.00" stop-color="#ffebe4"/><stop offset="1.00" stop-color="#f78b75"/></linearGradient>
+<filter id="shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="8" stdDeviation="6" flood-opacity=".35" flood-color="#070924"/></filter></defs>
+<g filter="url(#shade)">
+<g transform="rotate(-18 140 105)"><rect x="63" y="25" width="125" height="145" rx="15" fill="url(#edge)"/><rect x="63" y="20" width="125" height="145" rx="15" fill="url(#red)"/></g>
+<rect x="77" y="17" width="127" height="152" rx="15" fill="url(#page)" stroke="#ffded4"/>
+<g transform="rotate(13 145 99)">
+<path id="sheet" d="M101 14H174L212 52V156Q212 174 194 174H101Q85 174 85 158V30Q85 14 101 14" fill="url(#white)"/>
+<path d="M174 14 212 52H185Q174 52 174 41" fill="#ff9983"/>
+<path d="M108 51h38m-38 21h79m-79 19h63" stroke="#b36567" stroke-width="8" stroke-linecap="round"/>
+<rect x="65" y="113" width="111" height="51" rx="13" fill="#952943"/><rect x="65" y="108" width="111" height="51" rx="13" fill="url(#red)" stroke="#ffc7b0"/>
+<text x="120" y="144" font-family="Arial,sans-serif" font-size="31" font-weight="900" text-anchor="middle" fill="white">PDF</text></g></g>
+</svg>

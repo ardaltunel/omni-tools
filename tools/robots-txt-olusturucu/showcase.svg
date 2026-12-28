@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+<defs>
+<linearGradient id="shell" x2=".38" y2="1"><stop offset="0.00" stop-color="#fffbd8"/><stop offset="0.50" stop-color="#ffd380"/><stop offset="1.00" stop-color="#de852a"/></linearGradient>
+<linearGradient id="ink" x2=".38" y2="1"><stop offset="0.00" stop-color="#3c4353"/><stop offset="1.00" stop-color="#161b26"/></linearGradient>
+<linearGradient id="steel" x2=".38" y2="1"><stop offset="0.00" stop-color="#f8fdff"/><stop offset="0.50" stop-color="#8795a6"/><stop offset="1.00" stop-color="#474962"/></linearGradient>
+<filter id="shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="8" stdDeviation="6" flood-opacity=".35" flood-color="#070924"/></filter></defs>
+<g filter="url(#shade)" transform="rotate(-7 140 100)">
+<rect x="46" y="76" width="188" height="48" rx="14" fill="url(#steel)"/>
+<path d="M140 55V23" stroke="#ffa54d" stroke-width="9"/><circle cx="140" cy="19" r="11" fill="url(#shell)"/>
+<rect x="62" y="46" width="156" height="118" rx="33" fill="#a55423"/>
+<rect x="62" y="39" width="156" height="118" rx="33" fill="url(#shell)" stroke="#fff2bf" stroke-width="2"/>
+<rect x="74" y="56" width="132" height="72" rx="22" fill="url(#ink)"/>
+<path d="M102 92l10 10 17-21" stroke="#82ffd0" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M158 84l18 18m0-18-18 18" stroke="#ff9585" stroke-width="8" stroke-linecap="round"/>
+<path d="M127 143h26" stroke="#984a24" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
