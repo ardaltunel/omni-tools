@@ -1,0 +1,143 @@
+/* Pair each illustration with its own control palette. */
+#github-user { --tint: #88c3ff; --studio-tone: #213e70; }
+#github-md-generator { --tint: #b4a1ff; --studio-tone: #39306a; }
+#github-unfollower { --tint: #73dfbf; --studio-tone: #154d50; }
+#image-compressor { --tint: #7dd7ff; --studio-tone: #154965; }
+#gradient { --tint: #f3a0e2; --studio-tone: #593066; }
+#instagram-unfollower { --tint: #ff9fbb; --studio-tone: #672d53; }
+
+:is(#github-user, #github-md-generator, #github-unfollower, #image-compressor, #gradient, #instagram-unfollower) {
+    --studio-start: color-mix(in srgb, var(--studio-tone) 30%, #121826);
+    --studio-glow: color-mix(in srgb, var(--studio-tone) 55%, transparent);
+    --studio-light: color-mix(in srgb, var(--tint) 32%, transparent);
+    --studio-label: color-mix(in srgb, var(--tint) 62%, white);
+    --studio-button: var(--tint);
+    --studio-depth: color-mix(in srgb, var(--studio-tone) 65%, var(--tint));
+    --studio-ink: #11172a;
+    --accent: var(--tint);
+    --accent-strong: var(--studio-label);
+    --surface: color-mix(in srgb, var(--studio-tone) 19%, #161e2a);
+    --panel-2: color-mix(in srgb, var(--studio-tone) 10%, #0c1220);
+    --line: color-mix(in srgb, var(--tint) 17%, #1a2330);
+    --border-strong: color-mix(in srgb, var(--tint) 35%, #1a2330);
+    --muted: #bdc9db;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --iuf-accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+    --image-compressor-accent-soft: var(--iuf-accent-soft);
+    --ghu-accent-soft: var(--iuf-accent-soft);
+}
+#github-user .github-grid, #instagram-unfollower .iuf-layout { width: 100%; }
+#github-user .github-grid { grid-template-columns: minmax(0,1fr); }
+#github-user .github-result:empty { display: none; }
+#github-user :is(.github-search,.github-result),
+#github-md-generator .github-md-form,
+#gradient :is(.gradient-controls,.gradient-preview-card),
+#image-compressor :is(.image-compressor-upload-card,.image-compressor-result-card),
+#github-unfollower .ghu-connection-card,
+#instagram-unfollower :is(.iuf-source-card,.iuf-guide-card) {
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: linear-gradient(125deg, var(--surface), #161d2b);
+    border-radius: 18px;
+    box-shadow: inset 0 1px #ffffff08;
+    padding: clamp(15px, 3cqw, 30px);
+}
+#github-user .github-search-row { grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+.github-handle { display: flex; gap: 10px; align-items: center; color: var(--accent); padding: 0 15px; font-size: 20px; }
+.github-handle input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--text); background: transparent; outline: none; border: none; padding: 0; }
+#github-user .github-search button { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding-inline: 26px; }
+#github-user .github-result { overflow-wrap: anywhere; min-height: 0; }
+#github-user .github-avatar { border-radius: 50%; box-shadow: 0 0 0 4px var(--line); }
+#github-user :is(.github-stats div,.github-repo-card,.github-meta p) { background: var(--panel-2); border-radius: 13px; }
+#github-user .github-stats strong { color: var(--accent-strong); font-size: 22px; }
+#github-user .github-meta p { background: transparent; border: 0; }
+#github-user .github-repos { grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 12px; }
+#github-user .github-repo-card { padding: 17px; }
+#github-user .github-repo-card:hover { border-color: var(--border-strong); }
+#github-user .github-repo-heading { flex-wrap: wrap; }
+#github-user .github-repo-heading a { color: var(--accent-strong); }
+#github-user .github-empty-mark { color: var(--accent); background: var(--panel-2); border-color: var(--line); }
+#github-user .is-error .github-empty-mark { color: var(--danger); }
+
+#github-md-generator .github-md-field small,
+#github-md-generator .github-md-form-footer p,
+#github-unfollower .ghu-field-help,
+#instagram-unfollower .iuf-source-status p { font-size: 13px; line-height: 1.55; }
+#github-md-generator .github-md-field textarea { min-height: 96px; }
+#github-md-generator .github-md-form-footer button { flex-shrink: 0; }
+#github-md-generator .github-md-field > span em { color: var(--accent); font-size: 11px; }
+#github-md-generator .github-md-field :is(input,select),
+#github-user .github-handle,
+#github-unfollower .ghu-token-input-wrap input {
+    min-height: 50px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+}
+#github-user .github-handle:focus-within,
+#github-md-generator .github-md-field :is(input,select):focus,
+#github-unfollower .ghu-token-input-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--line); }
+#github-md-generator .github-md-field input[aria-invalid="true"],
+#github-unfollower .ghu-token-input-wrap input[aria-invalid="true"] { border-color: var(--danger); }
+#github-unfollower .ghu-connection-card { grid-template-columns: minmax(0,1fr); }
+#github-unfollower .ghu-step-badge { display: none; }
+#github-unfollower .ghu-connection-content { padding: 0; }
+#github-unfollower .ghu-field-help { background: var(--panel-2); padding: 14px 16px; border-radius: 12px; }
+#github-unfollower .ghu-form-actions button { min-width: min(100%,200px); }
+
+#image-compressor .image-compressor-layout, #gradient .gradient-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+#image-compressor .image-compressor-drop-zone {
+    min-height: 290px;
+    background: radial-gradient(ellipse at top,var(--image-compressor-accent-soft),transparent);
+    border-color: var(--border-strong);
+}
+#image-compressor .image-compressor-drop-zone:is(:hover,.is-dragging,:focus-visible) { border-color: var(--accent); }
+#image-compressor .image-compressor-upload-icon,
+#instagram-unfollower .iuf-source-icon {
+    background: linear-gradient(135deg,var(--studio-light),var(--studio-tone));
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: inset 0 1px #ffffff38, 0 4px var(--panel-2);
+}
+#gradient .gradient-preview-card { display: grid; grid-template-rows: auto 1fr; min-height: 0; align-content: stretch; }
+#gradient .gradient-preview { min-height: 230px; box-shadow: inset 0 1px 2px #fff5; border-radius: 14px; }
+#gradient .gradient-controls { gap: 20px; }
+#gradient .gradient-color-row input { width: 100%; height: 56px; cursor: pointer; padding: 4px; }
+#gradient input::-webkit-color-swatch { border: none; border-radius: 7px; }
+#gradient :is(.direction-grid button, .gradient-color-row input, textarea) { background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; }
+#gradient .direction-grid button:hover { border-color: var(--accent); }
+#gradient .direction-grid button.active { color: var(--studio-ink); background: var(--accent); }
+#gradient .gradient-code-card textarea { padding: 12px; min-height: 90px; color: var(--accent-strong); }
+#gradient .gradient-preview-top strong { color: var(--accent-strong); }
+#instagram-unfollower :is(.iuf-steps li > span,.iuf-message:not(.iuf-error),.iuf-state[data-state="idle"]) { border-color: var(--border-strong); }
+#instagram-unfollower .iuf-source-status { background: var(--panel-2); border-radius: 12px; }
+#instagram-unfollower .iuf-actions > * { min-height: 46px; border-radius: 12px; }
+@container (max-width: 770px) {
+    #image-compressor .image-compressor-layout, #gradient .gradient-grid, #instagram-unfollower .iuf-layout { grid-template-columns: minmax(0,1fr); }
+    #gradient .gradient-preview-card { grid-row: 1; }
+    #gradient .gradient-preview { min-height: 135px; }
+    #github-md-generator .github-md-form-footer { flex-direction: column; align-items: stretch; gap: 14px; }
+}
+@container (max-width: 520px) {
+    #github-user .github-search-row, #github-md-generator .github-md-form-grid { grid-template-columns: minmax(0,1fr); }
+    #github-user .github-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #github-user .github-profile { grid-template-columns: 60px minmax(0,1fr); }
+    #github-user .github-avatar { width: 60px; height: 60px; }
+    #github-user .github-profile h3 { font-size: 18px; }
+    #github-unfollower .ghu-card-heading, #instagram-unfollower .iuf-card-heading { flex-wrap: wrap; }
+    #instagram-unfollower .iuf-actions > * { width: 100%; }
+    #github-unfollower .ghu-token-options { flex-wrap: wrap; }
+}
+#github-md-generator .github-md-field :is(input,textarea)::placeholder,
+#github-unfollower .ghu-token-input-wrap input::placeholder,
+.github-handle input::placeholder { color: #a0adc4; font-weight: 400; opacity: 1; }
+#github-unfollower .ghu-form-actions .primary-button { font-weight: 700; }
+@container (max-width: 490px) {
+    #github-md-generator .github-md-field :is(input,select,textarea) { font-size: 16px; font-weight: 400; }
+    #github-unfollower .ghu-token-input-wrap input { font-size: 16px; }
+}

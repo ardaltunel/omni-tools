@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="rim" x2=".45" y2="1"><stop offset="0.00" stop-color="#e8f3ff"/><stop offset="0.50" stop-color="#91a4dc"/><stop offset="1.00" stop-color="#414e88"/></linearGradient>
+<linearGradient id="ink" x2=".45" y2="1"><stop offset="0.00" stop-color="#455585"/><stop offset="0.50" stop-color="#18284f"/><stop offset="1.00" stop-color="#101735"/></linearGradient>
+<linearGradient id="pink" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffdae7"/><stop offset="0.50" stop-color="#ff81b9"/><stop offset="1.00" stop-color="#c5378b"/></linearGradient>
+<linearGradient id="orange" x2=".45" y2="1"><stop offset="0.00" stop-color="#fff2a5"/><stop offset="0.50" stop-color="#ffa16e"/><stop offset="1.00" stop-color="#f05474"/></linearGradient>
+</defs>
+<ellipse cx="170" cy="112" rx="158" ry="70" transform="rotate(-15 170 112)" fill="none" stroke="white" stroke-opacity=".24"/>
+<g transform="translate(78 27) rotate(-10 86 80)"><rect y="9" width="174" height="158" rx="47" fill="url(#ink)"/><rect y="5" width="174" height="158" rx="47" fill="url(#rim)"/><rect width="174" height="158" rx="47" fill="url(#pink)" stroke="white" stroke-opacity=".62" stroke-width="2"/><rect x="31" y="23" width="112" height="112" rx="33" stroke="white" stroke-width="9" fill="none"/><circle cx="87" cy="79" r="28" stroke="white" stroke-width="9" fill="none"/><circle cx="120" cy="46" r="7" fill="white"/></g><g transform="translate(215 97) rotate(10)"><rect y="9" width="82" height="78" rx="25" fill="url(#ink)"/><rect y="5" width="82" height="78" rx="25" fill="url(#rim)"/><rect width="82" height="78" rx="25" fill="url(#ink)" stroke="white" stroke-opacity=".62" stroke-width="2"/><g transform="translate(41 38) scale(0.54)"><path d="M-40 36C-40-12 40-12 40 36Q40 49 0 49T-40 36" fill="url(#orange)"/><circle cy="-24" r="25" fill="url(#orange)"/></g></g>
+<path fill="#fff" opacity=".9" d="M50 30l2 10 10 2-10 2-2 10-2-10-10-2 10-2zm232 2 3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/>
+</svg>

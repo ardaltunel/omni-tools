@@ -70,6 +70,7 @@
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
     <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=2">
+    <link rel="stylesheet" href="tools/assets/studio-panels.css?v=1">
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=7">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=11">
     <link rel="stylesheet" href="tools/exif-veri-goruntuleme/style.css?v=5">
@@ -2465,11 +2466,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="image-compressor" class="tool-panel image-compressor-panel" aria-labelledby="image-compressor-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Görsel araçları</span>
                         <h2 id="image-compressor-title">Görüntü Sıkıştırıcı</h2>
-                        <p>Görsellerinizi kalite ayarıyla cihazınızda sıkıştırın, boyut farkını inceleyin ve indirin.</p>
+                        <p>Görseli cihazınızda sıkıştırın, kaliteyi ayarlayın ve dosya boyutlarını karşılaştırın.</p>
                     </div>
+                    <img src="tools/assets/image-compressor.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="image-compressor-layout">
@@ -3085,11 +3088,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="gradient" class="tool-panel gradient-panel" aria-labelledby="gradient-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Renk stüdyosu</span>
                         <h2 id="gradient-title">Gradient Oluşturucu</h2>
-                        <p>CSS linear-gradient kodu oluştur ve kopyala.</p>
+                        <p>İki renk ve bir yön seçin. Geçişi anında görün ve CSS kodunu kopyalayın.</p>
                     </div>
+                    <img src="tools/assets/gradient.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
                 <div class="gradient-grid">
                     <div class="gradient-controls">
@@ -3831,66 +3836,39 @@ Disallow:</code></pre>
             </section>
 
             <section id="github-user" class="tool-panel" aria-labelledby="github-title">
-                <div class="panel-heading">
+                <div class="panel-heading tool-showcase">
                     <div>
+                        <span>Geliştirici profili</span>
                         <h2 id="github-title">GitHub Kullanıcı</h2>
-                        <p>GitHub kullanıcı profilini API üzerinden getir.</p>
+                        <p>Bir kullanıcının profilini, takipçi sayılarını ve son güncellediği depoları inceleyin.</p>
                     </div>
+                    <img src="tools/assets/github-user.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
                 <div class="github-grid">
-                    <div class="github-command">
-                        <form id="github-form" class="github-search">
-                            <label for="github-username">Kullanıcı adı</label>
-                            <div class="github-search-row">
-                                <input id="github-username" class="text-input" type="text" placeholder="GitHub kullanıcı adı" autocomplete="off">
-                                <button class="primary-button" type="submit">Ara</button>
+                    <form id="github-form" class="github-search">
+                        <label for="github-username">GitHub kullanıcı adı</label>
+                        <div class="github-search-row">
+                            <div class="github-handle">
+                                <span aria-hidden="true">@</span>
+                                <input id="github-username" type="text" placeholder="Örn. octocat" autocomplete="off" autocapitalize="none" spellcheck="false">
                             </div>
-                        </form>
-                        <div class="github-hints">
-                            <div>
-                                <strong>Profil</strong>
-                                <span>Avatar, bio ve bağlantılar</span>
-                            </div>
-                            <div>
-                                <strong>İstatistik</strong>
-                                <span>Repo, takipçi ve gist sayıları</span>
-                            </div>
-                            <div>
-                                <strong>Son repolar</strong>
-                                <span>Güncel herkese açık projeler</span>
-                            </div>
+                            <button class="primary-button" type="submit">Profili ara
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                            </button>
                         </div>
-                    </div>
-                    <div id="github-result" class="github-result empty-state">
-                        <div class="github-empty-content">
-                            <div class="github-empty-mark" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" focusable="false">
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M2.5 20.5v-1.4A6.6 6.6 0 0 1 9 12.5c1.4 0 2.7.4 3.8 1.2"></path>
-                                    <circle cx="17" cy="17" r="3.2"></circle>
-                                    <path d="m19.4 19.4 2.1 2.1"></path>
-                                </svg>
-                            </div>
-                            <div class="github-empty-copy">
-                                <strong>Henüz profil aranmadı</strong>
-                                <span>Kullanıcı adını yazıp Ara butonuna bastığında profil özeti burada görünecek.</span>
-                            </div>
-                            <div class="github-empty-tags" aria-hidden="true">
-                                <span>Profil</span>
-                                <span>İstatistik</span>
-                                <span>Repolar</span>
-                            </div>
-                        </div>
-                    </div>
+                    </form>
+                    <div id="github-result" class="github-result" aria-live="polite"></div>
                 </div>
             </section>
 
             <section id="github-md-generator" class="tool-panel github-md-panel" aria-labelledby="github-md-title">
-                <div class="panel-heading github-md-heading">
+                <div class="panel-heading github-md-heading tool-showcase">
                     <div>
+                        <span>Proje belgeleri</span>
                         <h2 id="github-md-title">GitHub MD Oluşturucu</h2>
-                        <p>Herkese açık GitHub deponuzu analiz edin; projeye özel README, güvenlik, destek veya katkı belgesi oluşturun.</p>
+                        <p>Herkese açık bir depodan README, güvenlik, destek veya katkı belgesi oluşturun.</p>
                     </div>
+                    <img src="tools/assets/github-md-generator.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <form id="github-md-form" class="github-md-form" novalidate>
@@ -3899,7 +3877,7 @@ Disallow:</code></pre>
                             <span>GitHub Depo Adresi</span>
                             <input id="github-md-url" class="text-input" name="repository-url" type="url"
                                 inputmode="url" autocomplete="url" spellcheck="false"
-                                placeholder="https://github.com/username/project" required>
+                                placeholder="https://github.com/user/repo" required>
                             <small>Yalnızca herkese açık depoların ana bağlantıları desteklenir.</small>
                         </label>
 
@@ -3929,14 +3907,14 @@ Disallow:</code></pre>
 
                         <label class="github-md-field github-md-field-wide" for="github-md-additional">
                             <span>Ek Bilgi <em>İsteğe bağlı</em></span>
-                            <textarea id="github-md-additional" name="additional-information" rows="5"
-                                placeholder="Projenin amacı, doğrulanmış özellikleri, kurulum notları veya dokümana eklenmesini istediğiniz diğer bilgiler…"></textarea>
-                            <small>Boş bırakabilirsiniz; README, manifest ve temsilî proje dosyaları incelenerek projenin amacı çıkarılır.</small>
+                            <textarea id="github-md-additional" name="additional-information" rows="3"
+                                placeholder="Projenin amacı, özellikleri veya kurulum notları…"></textarea>
+                            <small>Boş bırakırsanız proje bilgileri depodaki dosyalardan alınır.</small>
                         </label>
                     </div>
 
                     <div class="github-md-form-footer">
-                        <p><strong>Gizlilik:</strong> Depo bilgileri ve seçilen herkese açık proje dosyalarının sınırlı bölümleri GitHub API'siyle alınır. Yapay zekâ yapılandırılmışsa bu proje kanıtları ve taslak güvenli ara katman üzerinden OpenAI'ye gönderilir; API anahtarı tarayıcıya aktarılmaz. Yapay zekâ kullanılamazsa akıllı şablon otomatik olarak devreye girer.</p>
+                        <p><strong>Veri kullanımı</strong> · Yapay zekâ etkinse depo bilgileri, seçili dosyalardan kısa bölümler ve taslak OpenAI’ye gönderilir. Aksi halde belge şablonla hazırlanır.</p>
                         <button id="github-md-submit" class="primary-button" type="submit">Analiz Et ve Oluştur</button>
                     </div>
                 </form>
@@ -4014,11 +3992,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="github-unfollower" class="tool-panel github-unfollower-panel" aria-labelledby="github-unfollower-title">
-                <div class="panel-heading github-unfollower-heading">
+                <div class="panel-heading github-unfollower-heading tool-showcase">
                     <div>
+                        <span>GitHub bağlantıları</span>
                         <h2 id="github-unfollower-title">GitHub Takip Etmeyenler</h2>
-                        <p>Seni geri takip etmeyen hesapları bul, listeyi incele ve yalnızca seçtiklerini takipten çıkar.</p>
+                        <p>Sizi geri takip etmeyen hesapları inceleyin ve takipten çıkarmak istediklerinizi seçin.</p>
                     </div>
+                    <img src="tools/assets/github-unfollower.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="ghu-card ghu-connection-card">
@@ -4028,16 +4008,16 @@ Disallow:</code></pre>
                             <div>
                                 <span class="ghu-kicker">GitHub bağlantısı</span>
                                 <h3>Hesabını analiz et</h3>
-                                <p>Belirteç dağıtım dosyalarına eklenmez ve kalıcı olarak saklanmaz.</p>
+                                <p>Belirteciniz GitHub’a bağlanmak için kullanılır ve kalıcı olarak saklanmaz.</p>
                             </div>
-                            <span class="ghu-privacy-pill"><span aria-hidden="true">●</span> Yerel işlem</span>
+                            <span class="ghu-privacy-pill"><span aria-hidden="true">●</span> Geçici erişim</span>
                         </div>
 
                         <form id="github-unfollower-token-form" class="ghu-token-form" novalidate>
                             <label for="github-unfollower-token">Kişisel erişim belirteci</label>
                             <div class="ghu-token-input-wrap">
                                 <input id="github-unfollower-token" name="token" type="password" inputmode="text"
-                                    autocomplete="new-password" spellcheck="false" placeholder="github_pat_••••••••••••••••"
+                                    autocomplete="new-password" spellcheck="false" placeholder="github_pat_••••••"
                                     aria-describedby="github-unfollower-token-help github-unfollower-token-error" required>
                                 <button id="github-unfollower-toggle-token" class="ghu-input-action" type="button" aria-label="Tokeni göster">Göster</button>
                             </div>
@@ -4180,11 +4160,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="instagram-unfollower" class="tool-panel instagram-unfollower-panel" aria-labelledby="instagram-unfollower-title">
-                <div class="panel-heading instagram-unfollower-heading">
+                <div class="panel-heading instagram-unfollower-heading tool-showcase">
                     <div>
+                        <span>Instagram bağlantıları</span>
                         <h2 id="instagram-unfollower-title">Insta Takip Etmeyenler</h2>
-                        <p>Seni geri takip etmeyen hesapları, Instagram oturumunda çalışan güncel betikle incele.</p>
+                        <p>Instagram oturumunuzda çalışan betikle sizi geri takip etmeyen hesapları inceleyin.</p>
                     </div>
+                    <img src="tools/assets/instagram-unfollower.svg" width="340" height="220" alt="" loading="lazy">
                 </div>
 
                 <div class="iuf-layout">
