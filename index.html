@@ -110,7 +110,7 @@
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=1">
     <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=1">
-    <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=2">
+    <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=3">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
     <link rel="stylesheet" href="tools/wordle/table.css?v=1">
     <link rel="stylesheet" href="tools/tabu/table.css?v=1">
@@ -3010,9 +3010,17 @@ Disallow:</code></pre>
                         </div>
                         <button class="lp-submit" type="submit"><span>Önizlemeyi göster</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
                     </div>
-                    <div class="lp-foot"><p>Kontrol tarayıcınızda yapılır. Bazı siteler dışarıdan erişimi engelleyebilir.</p><button id="lp-example" type="button">Omni Tools ile dene</button></div>
+                    <div class="lp-foot"><p>Önce tarayıcınızdan kontrol edilir. Gerekirse Microlink ile deneyebilirsiniz.</p><button id="lp-example" type="button">Omni Tools ile dene</button></div>
                 </form>
 
+                <div id="link-preview-alternative" role="status" hidden>
+                    <div>
+                        <strong>Tarayıcı sayfayı doğrudan okuyamadı</strong>
+                        <p>Site dışarıdan erişimi kısıtlıyor olabilir. Devam ederseniz aşağıdaki adres Microlink’e gönderilir. Yalnızca herkese açık bağlantıları paylaşın.</p>
+                        <small id="link-preview-address"></small>
+                    </div>
+                    <button type="button" id="link-preview-remote" class="lp-submit">Microlink ile önizle</button>
+                </div>
                 <div id="link-preview-error" class="link-preview-error" role="alert" hidden></div>
                 <div id="link-preview-results" class="link-preview-results" hidden>
                     <section class="link-preview-card" aria-labelledby="link-preview-share-title">
@@ -6224,7 +6232,7 @@ Disallow:</code></pre>
     <script src="tools/encoder-decoder/app.js?v=1"></script>
     <script src="tools/timestamp-converter/app.js?v=3"></script>
     <script src="tools/social-media-image-resizer/app.js?v=2"></script>
-    <script src="tools/link-preview-tester/app.js?v=3"></script>
+    <script src="tools/link-preview-tester/app.js?v=4"></script>
     <script src="tools/chess-coach/jquery-1.12.4.min.js"></script>
     <script src="tools/chess-coach/chessboard-1.0.0.min.js"></script>
     <script src="tools/chess-coach/chess.js?v=1"></script>

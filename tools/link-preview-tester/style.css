@@ -109,3 +109,12 @@
     .lp-shell[aria-busy=true] .lp-stack { animation:none; }
     .lp-link { transition:none; }
 }
+
+#link-preview-alternative {
+    display:flex; align-items:center; flex-wrap:wrap; gap:20px;
+    padding:20px; background:#192538; border:1px solid #3b536c; border-radius:16px;
+}
+#link-preview-alternative div { flex:1 1 360px; min-width:0; }
+#link-preview-alternative p { color:var(--lp-muted); font-size:14px; line-height:1.55; margin:7px 0; }
+#link-preview-address { color:var(--lp-mint); overflow-wrap:anywhere; }
+@container preview (max-width:540px) { #link-preview-remote { width:100%; } }
