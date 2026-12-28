@@ -1,5 +1,5 @@
 /* Shared spacing, typography and actions. Each workspace supplies its own palette. */
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) {
     container: workspace / inline-size;
     --line: #d3ddff23;
     --muted: #bcc7d9;
@@ -13,21 +13,21 @@
     padding: clamp(14px, 2.5vw, 38px);
     background: radial-gradient(ellipse 85% 540px at 75% 0, var(--wash), transparent), #10151f;
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) > * {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) > * {
     max-width: 1160px;
     margin-inline: auto;
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(input,textarea,select) {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) :is(input,textarea,select) {
     min-width: 0;
     font-size: 16px;
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) h2 {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) h2 {
     font-size: clamp(26px, 4.1cqw, 46px);
     letter-spacing: -.045em;
     line-height: 1.1;
     margin: 0 0 10px;
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) .primary-button {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) .primary-button {
     min-height: 46px;
     background: linear-gradient(var(--tint),var(--accent));
     border: 0;
@@ -36,14 +36,14 @@
     color: #101520;
     box-shadow: inset 0 1px #fff8, 0 3px color-mix(in srgb, var(--accent) 53%, #0d1324);
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(.secondary-button,.ghost-button) {
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) :is(.secondary-button,.ghost-button) {
     border: 1px solid var(--line);
     border-radius: 12px;
     background: #ffffff07;
     color: var(--text);
     min-height: 44px;
 }
-:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator) :is(button,a):hover:not(:disabled) { filter: brightness(1.12); }
+:is(#osint-arastirma,#pdf-toolbox,#prompt-developer,#qr-code-scanner,#qr,#robots-txt-generator,#sitemap-generator,#password-strength-analysis,#password,#timestamp-converter) :is(button,a):hover:not(:disabled) { filter: brightness(1.12); }
 .studio-object { display: block; height: auto; max-width: 100%; pointer-events: none; }
 #osint-arastirma { --accent: #6ce5ca; --tint: #aeffec; --wash: #10545155; }
 #pdf-toolbox { --accent: #ff8774; --tint: #ffbfaa; --wash: #84303c44; --surface: #211f2b; }
@@ -75,3 +75,26 @@
 #qr .qr-controls select { width: 100%; }
 #qr .qr-controls input[type="color"] { border-radius: 10px; background: var(--panel); padding: 4px; border: 1px solid var(--line); }
 #qr .qr-controls input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+
+#sitemap-generator { --accent: #80ccff; --tint: #bfedff; --wash: #173e704d; }
+#password-strength-analysis { --accent: #78f0c4; --tint: #abffdb; --wash: #12685644; }
+#timestamp-converter { --accent: #b1a4ff; --tint: #e1d7ff; --wash: #654bc945; }
+#password { --accent: #ffc361; --tint: #ffe4aa; --wash: #9d612836; }
+#password .password-grid { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 18px; align-items: stretch; }
+#password .password-card { min-width: 0; grid-template-columns: minmax(0,1fr); align-content: center; border-radius: 20px; background: #1a202d; padding: clamp(16px,2.4cqw,30px); }
+#password .password-card:first-child { background: radial-gradient(ellipse at 50% 0,#68483570,transparent 66%),#1c1f29; }
+#password .key-art { display: grid; place-items: center; background: radial-gradient(ellipse at center, #ffc3521c, transparent 65%); }
+#password .password-card > label, #password .control-label { color: #fff4e3; font-size: 17px; font-weight: 700; }
+#password-output { min-height: 52px; font: 600 17px/1.4 ui-monospace,monospace; letter-spacing: .04em; background: #10121d; color: #ffe5b9; }
+#password .password-options label { min-height: 52px; border-radius: 12px; background: #101623; padding: 9px 14px; cursor: pointer; }
+#password .password-options label:has(:checked) { background: #ffc56a0c; border-color: #ffc56a42; }
+#password .password-options input { margin-left: auto; order: 1; flex: 0 0 auto; }
+#password-length { width: 100%; accent-color: var(--accent); }
+#password-length-value { color: var(--accent); font-size: 20px; }
+@container workspace (max-width: 720px) {
+    #password .password-grid { grid-template-columns: minmax(0,1fr); }
+    #password .key-art img { width: 128px; }
+}
+@container workspace (max-width: 475px) {
+    #password .password-output-row { grid-template-columns: minmax(0,1fr); }
+}

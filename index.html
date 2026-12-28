@@ -69,7 +69,7 @@
     <link rel="stylesheet" href="style.css?v=113">
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
-    <link rel="stylesheet" href="tools/assets/workspaces.css?v=1">
+    <link rel="stylesheet" href="tools/assets/workspaces.css?v=2">
     <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=2">
     <link rel="stylesheet" href="tools/medya-veri-temizleyici/style.css?v=2">
     <link rel="stylesheet" href="tools/assets/studio-panels.css?v=2">
@@ -99,7 +99,7 @@
     <link rel="stylesheet" href="tools/qr-code-scanner/style.css?v=10">
     <link rel="stylesheet" href="tools/mikrofon-testi/style.css?v=9">
     <link rel="stylesheet" href="tools/url-cleaner/style.css?v=3">
-    <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=8">
+    <link rel="stylesheet" href="tools/sitemap-olusturucu/style.css?v=9">
     <link rel="stylesheet" href="tools/robots-txt-olusturucu/style.css?v=3">
     <link rel="stylesheet" href="tools/meta-etiket-olusturucu/style.css?v=2">
     <link rel="stylesheet" href="tools/metin-duzeltici/style.css?v=3">
@@ -108,11 +108,11 @@
     <link rel="stylesheet" href="tools/json-formatter/style.css?v=6">
     <link rel="stylesheet" href="tools/image-compressor/style.css?v=1">
     <link rel="stylesheet" href="tools/ats-cv-kontrolu/style.css?v=5">
-    <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=3">
+    <link rel="stylesheet" href="tools/sifre-gucu-analizi/style.css?v=4">
     <link rel="stylesheet" href="tools/sifre-oyunu/style.css?v=3">
     <link rel="stylesheet" href="tools/pdf-toolbox/style.css?v=4">
     <link rel="stylesheet" href="tools/encoder-decoder/style.css?v=2">
-    <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=1">
+    <link rel="stylesheet" href="tools/timestamp-converter/style.css?v=2">
     <link rel="stylesheet" href="tools/social-media-image-resizer/style.css?v=2">
     <link rel="stylesheet" href="tools/link-preview-tester/style.css?v=3">
     <link rel="stylesheet" href="tools/ambient-display/style.css?v=7">
@@ -2262,10 +2262,11 @@ Disallow:</code></pre>
             <section id="sitemap-generator" class="tool-panel sitemap-generator-panel" aria-labelledby="sitemap-generator-title">
                 <div class="panel-heading sitemap-generator-heading">
                     <div>
-                        <span class="sitemap-generator-eyebrow">SEO Aracı</span>
+                        <span class="sitemap-generator-eyebrow">Site haritası</span>
                         <h2 id="sitemap-generator-title">Sitemap Oluşturucu</h2>
                         <p>URL listenizden SEO uyumlu bir sitemap.xml dosyası oluşturun.</p>
                     </div>
+                    <img class="studio-object" src="tools/sitemap-olusturucu/showcase.svg" width="208" height="149" alt="">
                 </div>
 
                 <div class="sitemap-simple-layout">
@@ -2274,11 +2275,12 @@ Disallow:</code></pre>
                             <div><span>URL Listesi</span><h3 id="sitemap-simple-input-title">Sayfa adreslerini girin</h3></div>
                             <small>Her satıra bir URL</small>
                         </div>
-                        <textarea id="sitemap-simple-input" rows="14" autocapitalize="off" spellcheck="false" placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
+                        <textarea id="sitemap-simple-input" rows="9" autocapitalize="off" spellcheck="false" placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
                         <div class="sitemap-simple-input-footer">
                             <div class="sitemap-simple-counts"><span>Toplam <strong id="sitemap-simple-total">0</strong></span><span>Geçerli <strong id="sitemap-simple-valid">0</strong></span><span>Hatalı <strong id="sitemap-simple-invalid">0</strong></span></div>
                             <div class="sitemap-simple-small-actions"><button id="sitemap-simple-sample" class="ghost-button" type="button">Örnek Yükle</button><button id="sitemap-simple-clear" class="ghost-button" type="button" disabled>Temizle</button></div>
                         </div>
+                        <button id="sitemap-simple-generate" class="primary-button" type="button">Sitemap Oluştur</button>
                         <p id="sitemap-simple-input-message" class="sitemap-simple-message" aria-live="polite" hidden></p>
                     </section>
 
@@ -2292,7 +2294,6 @@ Disallow:</code></pre>
                 <div class="sitemap-simple-footer">
                     <p id="sitemap-simple-output-message" class="sitemap-simple-message" aria-live="polite" hidden></p>
                     <div class="sitemap-simple-actions">
-                        <button id="sitemap-simple-generate" class="primary-button" type="button">Sitemap Oluştur</button>
                         <button id="sitemap-simple-copy" class="secondary-button" type="button" disabled>XML’i Kopyala</button>
                         <button id="sitemap-simple-download" class="secondary-button" type="button" disabled>sitemap.xml İndir</button>
                     </div>
@@ -2911,6 +2912,24 @@ Disallow:</code></pre>
                     </div>
                 </div>
 
+                <section class="timestamp-converter-current" aria-label="Güncel Unix zaman damgası">
+                    <svg class="studio-object" width="150" height="107" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+<defs>
+<linearGradient id="ts-rim" x2=".38" y2="1"><stop offset="0.00" stop-color="#f4eaff"/><stop offset="0.33" stop-color="#bcb3ff"/><stop offset="0.67" stop-color="#7273b8"/><stop offset="1.00" stop-color="#493e91"/></linearGradient>
+<linearGradient id="ts-face" x2=".38" y2="1"><stop offset="0.00" stop-color="#38417b"/><stop offset="0.50" stop-color="#181c46"/><stop offset="1.00" stop-color="#10142f"/></linearGradient>
+<filter id="ts-shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="8" stdDeviation="6" flood-opacity=".35" flood-color="#070924"/></filter></defs>
+<g filter="url(#ts-shade)" transform="translate(140 94)">
+<circle cy="7" r="86" fill="#453c84"/>
+<circle r="86" fill="url(#ts-rim)" stroke="#eee9ff" stroke-width="2"/>
+<circle r="74" fill="url(#ts-face)" stroke="#42367b" stroke-width="3"/>
+<path transform="rotate(0)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(6)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(12)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(18)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(24)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(30)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(36)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(42)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(48)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(54)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(60)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(66)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(72)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(78)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(84)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(90)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(96)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(102)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(108)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(114)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(120)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(126)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(132)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(138)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(144)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(150)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(156)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(162)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(168)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(174)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(180)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(186)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(192)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(198)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(204)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(210)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(216)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(222)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(228)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(234)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(240)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(246)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(252)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(258)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(264)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(270)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(276)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(282)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(288)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(294)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(300)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(306)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(312)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(318)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(324)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(330)" d="M0-67v10" stroke="#f6f3ff" stroke-width="3"/><path transform="rotate(336)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(342)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(348)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/><path transform="rotate(354)" d="M0-67v4" stroke="#918fcf" stroke-width="1"/>
+<g stroke-linecap="round"><path id="time-hour" d="M0 0V-34" stroke="#f5eeff" stroke-width="8"/><path id="time-minute" d="M0 0V-50" stroke="#b5b7ff" stroke-width="5"/><path id="time-second" d="M0 12V-58" stroke="#ffab86" stroke-width="2"/></g>
+<circle r="6" fill="#ffc3a7"/></g>
+</svg>
+
+                    <div><span>Güncel Unix zaman damgası</span><strong id="timestamp-converter-current-seconds">—</strong><small id="timestamp-converter-current-milliseconds">—</small></div>
+                    <button id="timestamp-converter-copy-current" class="secondary-button" type="button">Milisaniyeyi kopyala</button>
+                </section>
                 <div class="timestamp-converter-layout">
                     <form id="timestamp-converter-unix-form" class="timestamp-converter-card">
                         <div class="timestamp-converter-card-heading"><span>Unix zaman damgası</span><span id="timestamp-converter-unix-state" class="timestamp-converter-state">Hazır</span></div>
@@ -2943,10 +2962,6 @@ Disallow:</code></pre>
                     </div>
                 </section>
 
-                <section class="timestamp-converter-current" aria-label="Güncel Unix zaman damgası">
-                    <div><span>Güncel Unix zaman damgası</span><strong id="timestamp-converter-current-seconds">—</strong><small id="timestamp-converter-current-milliseconds">—</small></div>
-                    <button id="timestamp-converter-copy-current" class="secondary-button" type="button">Güncel Değeri Kopyala</button>
-                </section>
                 <p id="timestamp-converter-live" class="sr-only" aria-live="assertive"></p>
             </section>
 
@@ -3531,9 +3546,9 @@ Disallow:</code></pre>
             </section>
 
             <section id="password-strength-analysis" class="tool-panel password-strength-panel" aria-labelledby="password-strength-analysis-title">
-                <div class="panel-heading password-strength-heading">
+                <div class="panel-heading password-strength-heading"><img class="studio-object" src="tools/sifre-gucu-analizi/showcase.svg" width="115" height="82" alt="">
                     <div>
-                        <span class="password-strength-eyebrow">Güvenlik Aracı</span>
+                        <span class="password-strength-eyebrow">Parola kontrolü</span>
                         <h2 id="password-strength-analysis-title">Şifre Gücü Analizi</h2>
                         <p>Şifrenizin ne kadar güvenli olduğunu analiz edin ve tahmini kırılma süresini görün.</p>
                     </div>
@@ -3543,7 +3558,7 @@ Disallow:</code></pre>
                     <section class="password-strength-input-card" aria-labelledby="password-strength-input-title">
                         <div class="password-strength-card-heading"><div><span>Gerçek zamanlı analiz</span><h3 id="password-strength-input-title">Şifrenizi girin</h3></div><small id="password-strength-length-label">0 karakter</small></div>
                         <div class="password-strength-input-row">
-                            <input id="password-strength-input" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="password-strength-privacy-note" placeholder="Analiz etmek istediğiniz şifreyi yazın veya yapıştırın">
+                            <input id="password-strength-input" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="password-strength-privacy-note" placeholder="Şifrenizi girin">
                             <button id="password-strength-toggle" class="secondary-button" type="button" aria-pressed="false">Göster</button>
                             <button id="password-strength-clear" class="ghost-button" type="button" disabled>Temizle</button>
                         </div>
@@ -3593,12 +3608,12 @@ Disallow:</code></pre>
                 <div class="panel-heading">
                     <div>
                         <h2 id="password-title">Şifre Oluşturucu</h2>
-                        <p>Güvenli, özelleştirilebilir parola üretici.</p>
+                        <p>Uzunluğu ve karakterleri seçin, oluşturduğunuz şifreyi kopyalayın.</p>
                     </div>
-                    <button id="generate-password" class="primary-button" type="button">Yeni Parola</button>
                 </div>
                 <div class="password-grid">
                     <div class="password-card">
+                        <div class="key-art"><img class="studio-object" src="tools/password-generator/showcase.svg" width="192" height="137" alt=""></div>
                         <label for="password-output">Oluşturulan parola</label>
                         <div class="password-output-row">
                             <input id="password-output" class="text-input" type="text" readonly>
@@ -3618,6 +3633,7 @@ Disallow:</code></pre>
                             </div>
                             <input id="password-length" type="range" min="8" max="64" value="18" step="1">
                         </div>
+                        <button id="generate-password" class="primary-button" type="button">Yeni Parola</button>
                     </div>
                     <div class="password-card">
                         <span class="control-label">Karakter seçenekleri</span>
@@ -6291,7 +6307,7 @@ Disallow:</code></pre>
     <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
     <script src="tools/pdf-toolbox/app.js?v=3"></script>
     <script src="tools/encoder-decoder/app.js?v=1"></script>
-    <script src="tools/timestamp-converter/app.js?v=3"></script>
+    <script src="tools/timestamp-converter/app.js?v=4"></script>
     <script src="tools/social-media-image-resizer/app.js?v=2"></script>
     <script src="tools/link-preview-tester/app.js?v=4"></script>
     <script src="tools/chess-coach/jquery-1.12.4.min.js"></script>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+<defs>
+<linearGradient id="gold" x2=".38" y2="1"><stop offset="0.00" stop-color="#fffcd4"/><stop offset="0.33" stop-color="#ffc85c"/><stop offset="0.67" stop-color="#e18527"/><stop offset="1.00" stop-color="#ffe397"/></linearGradient>
+<linearGradient id="edge" x2=".38" y2="1"><stop offset="0.00" stop-color="#cb7234"/><stop offset="0.50" stop-color="#94451a"/><stop offset="1.00" stop-color="#74361e"/></linearGradient>
+<linearGradient id="glint" x2=".38" y2="1"><stop offset="0.00" stop-color="#fffce8"/><stop offset="1.00" stop-color="#ffe7ae"/></linearGradient>
+<filter id="shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="8" stdDeviation="6" flood-opacity=".35" flood-color="#070924"/></filter></defs>
+<defs><path id="key" fill-rule="evenodd" d="M114 84a55 55 0 1 0 0 34h38v20h23v-20h19v28h23v-28h21l20-17-20-17ZM62 100a16 16 0 1 0-32 0 16 16 0 1 0 32 0"/></defs>
+<g filter="url(#shade)" transform="rotate(-23 140 100) translate(7 -7)">
+<use href="#key" y="10" fill="url(#edge)"/><use href="#key" fill="url(#gold)" stroke="#fff3bc" stroke-width="2"/>
+<path d="M111 96h126" stroke="#9f551e" stroke-width="6" stroke-linecap="round"/>
+<path d="M111 99h126" stroke="#fff0be" stroke-width="4" stroke-linecap="round"/>
+<path d="M21 78a46 46 0 0 1 75-8" stroke="#fff6cc" stroke-linecap="round" stroke-width="5" fill="none"/>
+</g><path d="M123 8q1 20 20 21-19 1-20 21-1-20-20-21 19-1 20-21M231 119q2 15 16 17-14 2-16 17-2-15-16-17 14-2 16-17" fill="url(#glint)"/>
+</svg>

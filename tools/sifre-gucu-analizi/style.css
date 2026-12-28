@@ -24,7 +24,7 @@
     display: block;
     margin-bottom: 6px;
     color: var(--accent);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -66,7 +66,7 @@
 .password-strength-card-heading span,
 .password-strength-detail-heading small {
     color: var(--password-muted);
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -82,7 +82,7 @@
 
 .password-strength-card-heading > small {
     color: var(--password-muted);
-    font-size: 10px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -115,21 +115,21 @@
 .password-strength-input-row button {
     min-height: 46px;
     padding: 0 13px;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .password-strength-input-note,
 .password-strength-estimate-note {
     margin: 7px 0 0;
     color: var(--password-muted);
-    font-size: 9px;
+    font-size: 13px;
     line-height: 1.45;
 }
 
 .password-strength-meter-heading {
     margin: 18px 0 8px;
     color: var(--password-muted);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .password-strength-meter-heading strong {
@@ -178,7 +178,7 @@
 .password-strength-summary-grid span,
 .password-strength-summary-grid small {
     color: var(--password-muted);
-    font-size: 9px;
+    font-size: 13px;
 }
 
 .password-strength-summary-grid strong {
@@ -223,7 +223,7 @@
 
 .password-strength-score-ring span {
     color: var(--password-muted);
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -238,7 +238,7 @@
 
 .password-strength-score-ring small {
     color: var(--password-muted);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .password-strength-score-card > strong {
@@ -250,7 +250,7 @@
     max-width: 230px;
     margin: 0;
     color: var(--password-muted);
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -315,7 +315,7 @@
     background: var(--password-raised);
     color: var(--password-muted);
     padding: 7px 9px;
-    font-size: 10px;
+    font-size: 13px;
 }
 
 .password-strength-checklist li > span:first-child {
@@ -327,7 +327,7 @@
     border-radius: 50%;
     background: rgba(255, 95, 109, 0.1);
     color: var(--danger, #ff5f6d);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 900;
 }
 
@@ -362,7 +362,7 @@
     background: rgba(255, 95, 109, 0.06);
     color: var(--text);
     padding: 9px 10px;
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.45;
 }
 
@@ -376,7 +376,7 @@
     position: relative;
     color: var(--password-muted);
     padding-left: 17px;
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -405,7 +405,7 @@
 
 .password-strength-generator-card span {
     color: var(--accent);
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -414,14 +414,14 @@
 .password-strength-generator-card p {
     margin: 0;
     color: var(--password-muted);
-    font-size: 10px;
+    font-size: 13px;
 }
 
 .password-strength-generator-card button {
     flex: 0 0 auto;
 }
 
-@media (max-width: 940px) {
+@container workspace (max-width: 845px) {
     .password-strength-layout {
         grid-template-columns: 1fr;
     }
@@ -442,7 +442,7 @@
     }
 }
 
-@media (max-width: 700px) {
+@container workspace (max-width: 700px) {
     .password-strength-detail-grid,
     .password-strength-summary-grid {
         grid-template-columns: 1fr;
@@ -458,7 +458,7 @@
     }
 }
 
-@media (max-width: 520px) {
+@container workspace (max-width: 520px) {
     .password-strength-input-row {
         grid-template-columns: 1fr 1fr;
     }
@@ -486,4 +486,20 @@
     .password-strength-meter span {
         transition: none;
     }
+}
+.password-strength-panel { --password-surface: #172533; --password-raised: #0d1925; --password-muted: var(--muted); }
+.password-strength-heading { justify-content: flex-start; align-items: center; gap: 14px; }
+.password-strength-heading p { margin: 0; }
+.password-strength-input-card { padding: clamp(15px, 2cqw, 24px); }
+.password-strength-meter { height: 12px; mask: repeating-linear-gradient(90deg,black 0 calc(5% - 3px),transparent calc(5% - 3px) 5%); }
+.password-strength-score-card { background: radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--password-tone) 13%,transparent),transparent 75%), #101b27; gap: 16px; }
+.password-strength-score-ring { box-shadow: 0 9px 16px #030b1577, inset 0 2px 3px #ffffff35, 0 0 0 5px #91b4bf1c; }
+.password-strength-score-ring::before { background: linear-gradient(150deg,#213444,#0b1623); box-shadow: inset 0 3px 8px #091627; }
+.password-strength-summary-grid article { min-width: 0; overflow-wrap: anywhere; }
+.password-strength-detail-heading, .password-strength-card-heading, .password-strength-meter-heading { flex-wrap: wrap; }
+@container workspace (max-width: 570px) {
+    .password-strength-panel .password-strength-heading { display: grid; grid-template-columns: 1fr 24%; gap: 6px; }
+    .password-strength-heading > div { display: contents; }
+    .password-strength-heading img { grid-area: 1/2/3; }
+    .password-strength-heading p { grid-column: 1/-1; font-size: 14px; }
 }
