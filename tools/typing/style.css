@@ -123,3 +123,23 @@
     #ty-hint { padding:6px; }
     .ty-stats { grid-template-columns:1fr 1.25fr 1.2fr .85fr .75fr; }
 }
+
+.ty-audio { position:relative; display:flex; align-items:center; z-index:3; }
+#typing .ty-volume {
+    position:absolute; right:100%; top:50%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:8px; padding:5px 12px;
+    border:1px solid #40506a; border-radius:24px; background:#10172c;
+    box-shadow:0 6px 20px #03061944; visibility:hidden;
+}
+#typing .ty-audio:focus-within .ty-volume { visibility:visible; }
+@media (hover:hover) {
+    #typing .ty-audio:hover .ty-volume { visibility:visible; }
+}
+#typing #ty-volume {
+    width:110px; height:30px; padding:0; margin:0; min-height:0;
+    border:none; accent-color:var(--ice); cursor:pointer; touch-action:pan-y;
+}
+#ty-level { display:grid; place-items:center; width:40px; color:var(--ice); font:700 13px/1 system-ui; }
+@container (max-width:520px) {
+    #typing .ty-volume { top:100%; right:0; transform:none; padding-block:7px; }
+}

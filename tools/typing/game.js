@@ -43,11 +43,11 @@
         }
         get("board").append(line);
     }
-    let audio, sound = true, limit = 0, last = -1, text, previous, started, timer, done;
+    let audio, level = 50, lastLevel = 50, limit = 0, last = -1, text, previous, started, timer, done;
     let attempts, errors, streak, peak, correct, next, best;
     const recordKey = () => "omni.typing.best." + limit;
     function tone(hz, duration = .055) {
-        if (!sound || !window.AudioContext) return;
+        if (!level || !window.AudioContext) return;
         try {
             audio ||= new AudioContext();
             if (audio.state === "suspended") audio.resume().catch(() => {});
@@ -55,11 +55,11 @@
             const at = audio.currentTime;
             note.frequency.value = hz;
             volume.gain.setValueAtTime(0, at);
-            volume.gain.linearRampToValueAtTime(.032, at + .004);
+            volume.gain.linearRampToValueAtTime(.032 * level / 50, at + .004);
             volume.gain.exponentialRampToValueAtTime(.0001, at + duration);
             note.connect(volume).connect(audio.destination);
             note.start(); note.stop(at + duration);
-        } catch { sound = false; get("sound").setAttribute("aria-pressed", "false"); }
+        } catch { setVolume(0); }
     }
     function appendText() {
         let index = Math.floor(Math.random() * texts.length);
@@ -203,7 +203,7 @@
     input.addEventListener("click", () => input.setSelectionRange(input.value.length, input.value.length));
     document.addEventListener("keydown", event => {
         if (!root.classList.contains("active") || done || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (event.target.closest("textarea,input,select,[contenteditable]")) return;
+        if (event.target !== get("volume") && event.target.closest("textarea,input,select,[contenteditable]")) return;
         if (/^[a-zA-ZıİğĞşŞüÜöÖçÇ]$/.test(event.key)) input.focus({ preventScroll: true });
     });
     for (const mode of modes) mode.onclick = () => {
@@ -215,11 +215,45 @@
     };
     get("reset").onclick = () => reset();
     get("retry").onclick = () => reset();
-    get("sound").onclick = () => {
-        sound = !sound;
-        get("sound").setAttribute("aria-pressed", String(sound));
+    const slider = get("volume"), speaker = get("sound");
+    const audioPanel = speaker.parentElement;
+    function setVolume(value) {
+        level = value;
+        if (level > 0) lastLevel = level;
+        speaker.setAttribute("aria-pressed", String(level > 0));
+        slider.value = String(level);
+        get("level").value = "%" + level;
+        try { localStorage.setItem("omni.typing.volume", JSON.stringify({ level, lastLevel })); } catch {}
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem("omni.typing.volume"));
+        if (Number.isInteger(saved?.level) && saved.level >= 0 && saved.level <= 100) {
+            if (Number.isInteger(saved.lastLevel) && saved.lastLevel > 0 && saved.lastLevel <= 100) lastLevel = saved.lastLevel;
+            setVolume(saved.level);
+        }
+    } catch {}
+    slider.oninput = () => setVolume(slider.valueAsNumber);
+    slider.onchange = () => tone(600);
+    let openOnTap = false;
+    speaker.onpointerdown = event => {
+        openOnTap = event.pointerType !== "mouse" && !audioPanel.matches(":focus-within");
+    };
+    speaker.onclick = event => {
+        if (openOnTap && event.detail) {
+            openOnTap = false;
+            speaker.focus({ preventScroll: true });
+            return;
+        }
+        setVolume(level ? 0 : lastLevel);
         tone(600);
     };
+    audioPanel.addEventListener("pointerleave", event => {
+        if (event.pointerType === "mouse" && !event.buttons && audioPanel.contains(document.activeElement)
+            && !document.activeElement.matches(":focus-visible")) document.activeElement.blur();
+    });
+    document.addEventListener("pointerdown", event => {
+        if (!audioPanel.contains(event.target) && audioPanel.contains(document.activeElement)) document.activeElement.blur();
+    });
     get("full").hidden = !document.fullscreenEnabled;
     get("full").onclick = async () => {
         try {
