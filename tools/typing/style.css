@@ -126,11 +126,13 @@
 
 .ty-audio { position:relative; display:flex; align-items:center; z-index:3; }
 #typing .ty-volume {
-    position:absolute; right:100%; top:50%; transform:translateY(-50%);
+    position:absolute; right:calc(100% + 12px); top:50%; transform:translateY(-50%);
     display:flex; align-items:center; gap:8px; padding:5px 12px;
     border:1px solid #40506a; border-radius:24px; background:#10172c;
     box-shadow:0 6px 20px #03061944; visibility:hidden;
 }
+/* Keep hover active across the gap between the slider and speaker. */
+#typing .ty-volume::after { content:""; position:absolute; inset:0 -14px 0 100%; }
 #typing .ty-audio:focus-within .ty-volume { visibility:visible; }
 @media (hover:hover) {
     #typing .ty-audio:hover .ty-volume { visibility:visible; }
@@ -141,5 +143,6 @@
 }
 #ty-level { display:grid; place-items:center; width:40px; color:var(--ice); font:700 13px/1 system-ui; }
 @container (max-width:520px) {
-    #typing .ty-volume { top:100%; right:0; transform:none; padding-block:7px; }
+    #typing .ty-volume { top:calc(100% + 12px); right:0; transform:none; padding-block:7px; }
+    #typing .ty-volume::after { inset:-14px 0 100%; }
 }
