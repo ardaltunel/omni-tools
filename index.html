@@ -70,6 +70,7 @@
     <link rel="stylesheet" href="tools/crypto/market.css?v=1">
     <link rel="stylesheet" href="tools/weather-app/forecast.css?v=3">
     <link rel="stylesheet" href="tools/assets/tool-showcase.css?v=2">
+    <link rel="stylesheet" href="tools/medya-veri-temizleyici/style.css?v=1">
     <link rel="stylesheet" href="tools/assets/studio-panels.css?v=2">
     <link rel="stylesheet" href="tools/doviz-kurlari/style.css?v=7">
     <link rel="stylesheet" href="tools/emlak-portfoy-analizi/style.css?v=11">
@@ -5188,11 +5189,13 @@ Disallow:</code></pre>
             </section>
 
             <section id="medya-veri-temizleyici" class="tool-panel metadata-cleaner-panel" aria-labelledby="metadata-cleaner-title">
-                <div class="panel-heading metadata-cleaner-heading">
+                <div class="panel-heading metadata-cleaner-heading tool-showcase">
                     <div>
+                        <span>Fotoğraf gizliliği</span>
                         <h2 id="metadata-cleaner-title">Medya Veri Temizleyici</h2>
-                        <p>Fotoğraflarını değiştirmeden EXIF, XMP, IPTC, GPS ve diğer mahremiyet verilerini temizle.</p>
+                        <p>Fotoğraflarınızdan konum, çekim tarihi ve kamera bilgilerini görüntü kalitesini koruyarak kaldırın.</p>
                     </div>
+                    <img src="tools/medya-veri-temizleyici/showcase.svg" width="340" height="220" loading="lazy" alt="">
                 </div>
 
                 <div class="metadata-cleaner-shell">
@@ -5200,38 +5203,36 @@ Disallow:</code></pre>
                         <section id="metadata-drop-zone" class="metadata-drop-zone" tabindex="0" aria-labelledby="metadata-drop-title">
                             <input id="metadata-file-input" type="file" multiple
                                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden>
-                            <div class="metadata-upload-icon" aria-hidden="true">
-                                <span></span>
-                            </div>
+                            <svg class="metadata-upload-symbol" width="68" height="68" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 26V7m-8 8 8-8 8 8M7 23v6a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4v-6"/>
+                            </svg>
                             <div>
-                                <h3 id="metadata-drop-title">Görselleri buraya sürükleyin</h3>
-                                <p>veya dosya seçin · Ctrl+V ile panodan yapıştırabilirsiniz</p>
+                                <h3 id="metadata-drop-title"><span>Görselleri buraya sürükleyin</span><span class="metadata-touch-title">Fotoğraf ekleyin</span></h3>
+                                <p>veya <kbd>Ctrl</kbd> + <kbd>V</kbd> ile yapıştırın</p>
                             </div>
-                            <button id="metadata-browse" class="primary-button" type="button">Dosya Seç</button>
-                            <small>JPEG / JPG · PNG · WebP</small>
+                            <button id="metadata-browse" class="primary-button" type="button">Fotoğraf seç</button>
+                            <small>JPEG · PNG · WebP</small>
                             <p id="metadata-upload-status" class="metadata-upload-status" aria-live="polite"></p>
                         </section>
 
                         <aside class="metadata-batch-card" aria-labelledby="metadata-batch-title">
                             <div>
-                                <h3 id="metadata-batch-title">Toplu İşlem</h3>
-                                <p>En fazla 20 fotoğrafı sırayla analiz edin, temizleyin ve ZIP olarak indirin.</p>
+                                <h3 id="metadata-batch-title">Toplu işlem</h3>
+                                <p>Fotoğrafları birlikte temizleyin ve tek bir ZIP dosyası olarak indirin.</p>
                             </div>
                             <div class="metadata-batch-actions">
-                                <button id="metadata-clean-all" class="primary-button" type="button" disabled>META VERİLERİ TEMİZLE</button>
-                                <button id="metadata-download-zip" class="secondary-button" type="button" disabled>ZIP OLARAK İNDİR</button>
-                                <button id="metadata-clear-all" class="secondary-button" type="button" disabled>Listeyi Temizle</button>
+                                <button id="metadata-clean-all" class="primary-button" type="button" disabled>Üst verileri temizle</button>
+                                <button id="metadata-download-zip" class="secondary-button" type="button" disabled>ZIP olarak indir</button>
+                                <button id="metadata-clear-all" class="secondary-button" type="button" disabled>Listeyi temizle</button>
                             </div>
                             <div class="metadata-batch-progress" aria-live="polite">
                                 <div class="metadata-progress-track" aria-hidden="true"><span id="metadata-progress-bar"></span></div>
                                 <span id="metadata-progress-text">Dosya bekleniyor</span>
                             </div>
-                            <div class="metadata-format-notes">
-                                <span>JPEG, PNG ve WebP kayıpsız temizlenir</span>
-                                <span>Video desteği yakında</span>
-                                <span>HEIC/HEIF bu sürümde desteklenmiyor</span>
+                            <div class="metadata-local">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+                                <span>Fotoğraflarınız cihazınızda işlenir.</span>
                             </div>
-                            <p class="metadata-purpose-note">Bu araç yalnızca dosya mahremiyeti içindir; herhangi bir içerik tespit sistemini atlatma garantisi vermez.</p>
                         </aside>
                     </div>
 
@@ -6232,7 +6233,7 @@ Disallow:</code></pre>
     <script src="tools/exif-veri-goruntuleme/core.js?v=2"></script>
     <script src="tools/exif-veri-goruntuleme/app.js?v=3"></script>
     <script src="tools/medya-veri-temizleyici/core.js?v=3"></script>
-    <script src="tools/medya-veri-temizleyici/app.js?v=5"></script>
+    <script src="tools/medya-veri-temizleyici/app.js?v=6"></script>
     <script src="tools/qr-code-scanner/app.js?v=1"></script>
     <script src="tools/mikrofon-testi/core.js?v=1"></script>
     <script src="tools/mikrofon-testi/app.js?v=8"></script>

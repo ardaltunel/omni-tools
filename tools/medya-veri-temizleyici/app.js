@@ -247,14 +247,14 @@
         elements["metadata-clean-all"].disabled = !readyCount || state.batchRunning;
         elements["metadata-download-zip"].disabled = !completedCount || state.batchRunning;
         elements["metadata-clear-all"].disabled = !state.items.length || state.batchRunning;
-        elements["metadata-clean-all"].textContent = readyCount > 1 ? `HEPSİNİ TEMİZLE (${readyCount})` : "META VERİLERİ TEMİZLE";
-        elements["metadata-download-zip"].textContent = completedCount > 1 ? `ZIP OLARAK İNDİR (${completedCount})` : "ZIP OLARAK İNDİR";
+        elements["metadata-clean-all"].textContent = readyCount > 1 ? `Hepsini temizle (${readyCount})` : "Üst verileri temizle";
+        elements["metadata-download-zip"].textContent = completedCount > 1 ? `ZIP olarak indir (${completedCount})` : "ZIP olarak indir";
         elements["metadata-file-count"].textContent = state.items.length
             ? `${state.items.length} dosya · ${completedCount} temizlendi`
             : "Henüz dosya eklenmedi.";
         elements["metadata-upload-status"].textContent = state.items.some((item) => item.state === "analyzing")
             ? "Dosya analiz ediliyor..."
-            : "JPEG, PNG ve WebP · En fazla 20 dosya / dosya başına 250 MB";
+            : "En fazla 20 dosya · Dosya başına 250 MB · Toplam 600 MB";
     }
 
     function renderFileList() {

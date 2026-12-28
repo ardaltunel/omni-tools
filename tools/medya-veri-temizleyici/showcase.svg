@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220">
+<defs>
+<linearGradient id="edge" x2=".45" y2="1"><stop offset="0.00" stop-color="#97beff"/><stop offset="0.50" stop-color="#6378b6"/><stop offset="1.00" stop-color="#223967"/></linearGradient>
+<linearGradient id="frame" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#f3f8ff"/><stop offset="1.00" stop-color="#b1c8ec"/></linearGradient>
+<linearGradient id="sky" x2=".45" y2="1"><stop offset="0.00" stop-color="#6385f9"/><stop offset="0.50" stop-color="#9ce5ff"/><stop offset="1.00" stop-color="#fde7ce"/></linearGradient>
+<linearGradient id="ridge" x2=".45" y2="1"><stop offset="0.00" stop-color="#8ccdda"/><stop offset="0.50" stop-color="#339bb7"/><stop offset="1.00" stop-color="#264789"/></linearGradient>
+<linearGradient id="hill" x2=".45" y2="1"><stop offset="0.00" stop-color="#44d4b0"/><stop offset="0.50" stop-color="#057e8a"/><stop offset="1.00" stop-color="#145475"/></linearGradient>
+<linearGradient id="metal" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.33" stop-color="#b5fff2"/><stop offset="0.67" stop-color="#42c5b9"/><stop offset="1.00" stop-color="#228883"/></linearGradient>
+<linearGradient id="green" x2=".45" y2="1"><stop offset="0.00" stop-color="#3ceaca"/><stop offset="0.33" stop-color="#00bba3"/><stop offset="0.67" stop-color="#007d89"/><stop offset="1.00" stop-color="#075071"/></linearGradient>
+<linearGradient id="sun" x2=".45" y2="1"><stop offset="0.00" stop-color="#ffffea"/><stop offset="0.50" stop-color="#ffc363"/><stop offset="1.00" stop-color="#ff8f6f"/></linearGradient>
+</defs>
+
+<ellipse cx="170" cy="112" rx="165" ry="69" transform="rotate(-14 170 112)" fill="none" stroke="white" stroke-opacity=".22"/>
+<g transform="translate(76 30) rotate(8 100 72)">
+<rect width="204" height="147" rx="22" fill="url(#edge)" stroke="#cdeeff"/>
+<rect x="9" y="9" width="186" height="129" rx="15" fill="#536bd8"/>
+</g>
+<g transform="translate(39 33) rotate(-11 104 76)">
+<rect y="7" width="209" height="153" rx="22" fill="url(#edge)"/>
+<rect width="209" height="153" rx="22" fill="url(#frame)" stroke="white" stroke-width="2"/>
+<rect x="11" y="11" width="187" height="131" rx="14" fill="url(#sky)"/>
+<circle cx="143" cy="46" r="21" fill="url(#sun)"/>
+<path d="M11 114 68 47Q73 40 79 47L164 142H25Q11 142 11 128Z" fill="url(#ridge)"/>
+<path d="m47 72 21-25q5-7 11 0l21 24-17-6-9 9-9-10z" fill="#eafaff"/>
+<path d="M11 112Q51 95 98 114L136 142H25Q11 142 11 128Z" fill="url(#hill)"/>
+<path d="M55 142Q116 80 198 81V128Q198 142 184 142Z" fill="url(#hill)"/>
+</g>
+<g transform="translate(236 132) rotate(11)">
+<path id="guard" d="M0-70Q26-52 60-50V-8Q60 45 0 72Q-60 45-60-8V-50Q-26-52 0-70Z" fill="url(#metal)" stroke="#d9fff3" stroke-width="2"/>
+<path d="M0-59Q22-44 51-42V-8Q51 36 0 62Q-51 36-51-8V-42Q-22-44 0-59Z" fill="url(#green)"/>
+<path d="M0-59Q22-44 51-42V-8Q51 36 0 62Z" fill="#05445c" opacity=".2"/>
+<path d="m-24 2 17 17 32-36" fill="none" stroke="#06605a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m-24-2 17 17 32-36" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path fill="#d8fffe" d="M39 13l3 13 13 3-13 3-3 13-3-13-13-3 13-3zm252 11 4 16 16 4-16 4-4 16-4-16-16-4 16-4z"/>
+</svg>
