@@ -155,7 +155,7 @@
         tick();
     }
     let enabledSince=0, deliveryError=false, watched, subscription=0;
-    const watchName=()=> $("watch").selectedOptions[0].textContent;
+    const watchName=()=>[...$("watch").options].find(o=>o.value===watched)?.textContent;
     function selectWatch(key){
         subscription++;
         watched=key;
@@ -165,30 +165,49 @@
         if(snapshots.has(key)) known.set(key,snapshots.get(key));
         try {localStorage.setItem(storeKey+"watch",key)} catch {}
     }
-    $("watch").onchange=()=>{
-        selectWatch($("watch").value);
-        updateAlerts();
-        pollWatch();
-    };
     const permission=()=>window.isSecureContext && window.Notification?.requestPermission
         ? Notification.permission : "unsupported";
-    function updateAlerts() {
-        const mode=permission(), full=notifications && mode==="granted" && !deliveryError;
+    function updateAlerts(){
+        const mode=permission(),full=notifications && mode==="granted" && !deliveryError;
         const bell=$("bell");
-        bell.setAttribute("aria-pressed",String(notifications));
+        bell.dataset.on=String(notifications);
         bell.querySelector("span").textContent=full?"Bildirimler açık":notifications?"Sayfa uyarıları açık":"Bildirimleri aç";
-        bell.title=notifications?"Uyarıları kapat":"Yeni sunucuları bildir";
-        $("alerts").hidden=!notifications;
-        $("alerts").dataset.limited=String(!full);
-        $("retry").hidden=mode!=="default";
-        $("alert-title").textContent=watchName()+" · "+(full?"Tarayıcı bildirimleri açık":"Sayfa içi uyarılar");
-        const hint=mode==="denied"?"Bildirimler engelli. Adres çubuğundaki site ayarlarından bildirimlere izin ver."
-            :mode==="unsupported"?"Bu tarayıcıda sistem bildirimleri kullanılamıyor."
-            :mode==="default"?"Tarayıcı izni verilmedi. İzni tekrar isteyebilirsin."
-            :deliveryError?"Tarayıcı bildirimi gönderilemedi. Site ve cihaz izinlerini kontrol et."
-            :"Yalnızca seçtiğin gruptaki yeni açılışlar bildirilir. Bu sekmeyi açık tut.";
-        $("alert-detail").textContent=hint+(audio?.state==="running"?" Ses açık.":" Ses için testi dene.");
+        bell.title=notifications?watchName()+" · Bildirim ayarları":"Bildirim ayarları";
+        $("test").hidden=$("stop").hidden=!notifications;
+        $("save").textContent=!notifications?"Bildirimleri aç":mode==="default"?"İzin iste":"Kaydet";
+        $("alert-detail").textContent=mode==="denied"?"Yalnızca sayfa içi uyarı alırsın. Sistem bildirimleri için siteye izin ver."
+            :mode==="unsupported"?"Bu tarayıcıda yalnızca sayfa içi uyarı alabilirsin."
+            :deliveryError?"Sistem bildirimi gönderilemedi. Site izinlerini kontrol et."
+            :"Yalnızca seçtiğin grup için uyarı alırsın. Bu sekmeyi açık tut.";
     }
+    function closeSettings(focus=true){
+        $("alerts").hidden=true;
+        $("bell").setAttribute("aria-expanded","false");
+        if(focus) $("bell").focus();
+    }
+    $("bell").onclick=()=>{
+        if(!$("alerts").hidden) return closeSettings();
+        let saved;
+        try {saved=localStorage.getItem(storeKey+"watch")} catch {}
+        $("watch").value=watched || ([...$("watch").options].some(o=>o.value===saved)?saved:group());
+        updateAlerts();
+        $("alerts").hidden=false;
+        $("bell").setAttribute("aria-expanded","true");
+        $("watch").focus();
+    };
+    $("close").onclick=()=>closeSettings();
+    function dismissOutside(event){
+        if(!$("alerts").hidden && !$("alerts").contains(event.target) && !$("bell").contains(event.target)) closeSettings(false);
+    }
+    document.addEventListener("pointerdown",dismissOutside);
+    document.addEventListener("focusin",dismissOutside);
+    document.addEventListener("keydown",event=>{
+        if(event.key==="Escape" && !$("alerts").hidden){
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            closeSettings();
+        }
+    },true);
     function enableSound() {
         try {
             audio ||= new AudioContext();
@@ -244,32 +263,28 @@
         // Ask in the click handler, before awaiting audio or network operations.
         let request;
         try {if(permission()==="default") request=Notification.requestPermission()} catch {}
-        if(!notifications){
-            let saved;
-            try {saved=localStorage.getItem(storeKey+"watch")} catch {}
-            selectWatch([...$("watch").options].some(o=>o.value===saved)?saved:group());
-        }
+        if(!notifications || watched!==$("watch").value) selectWatch($("watch").value);
         notifications=true;
         deliveryError=false;
         enableSound();
+        closeSettings();
         updateAlerts();
+        pollWatch();
         if(request){
-            $("retry").disabled=true;
             try {await request} catch {}
-            $("retry").disabled=false;
+            updateAlerts();
         }
-        updateAlerts();
-        if(notifications) pollWatch();
     }
-    $("bell").onclick=()=>{
-        if(!notifications) return startAlerts();
+    $("save").onclick=startAlerts;
+    $("stop").onclick=()=>{
         notifications=false;
+        subscription++;
         known.clear();
+        closeSettings();
         updateAlerts();
-        toast("Bildirimler kapatıldı.");
     };
-    $("retry").onclick=startAlerts;
     $("test").onclick=()=>{
+        closeSettings();
         enableSound();
         notify("Bildirim testi · "+(permission()==="granted"?"Sistem ve ses kontrolü":"Sayfa içi uyarı"),true);
     };
@@ -376,6 +391,7 @@
         const next=visible();
         if(active===next) return;
         active=next;
+        if(!active) closeSettings(false);
         clearInterval(timer);
         if(active){
             load();

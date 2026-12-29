@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
     <link rel="stylesheet" href="tools/tabu/online.css?v=8">
-    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=5">
+    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=6">
 </head>
 
 <body class="is-app-home">
@@ -1486,20 +1486,26 @@
                     <header class="rr-head">
                         <div><small class="rr-tag">SUNUCU RADARI</small><h2 id="rr-title">Rob Run <span>Server List</span></h2></div>
                         <div class="rr-actions">
-                            <button id="rr-bell" aria-controls="rr-alerts" aria-pressed="false" title="Bildirimleri aç ve takip edeceğin sunucu grubunu seç">
+                            <button id="rr-bell" aria-controls="rr-alerts" aria-expanded="false" aria-haspopup="dialog" title="Bildirim ayarları">
                                 <svg viewBox="0 0 24 24"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4"/></svg><span>Bildirimleri aç</span>
                             </button>
+                            <div id="rr-alerts" role="dialog" aria-labelledby="rr-alert-title" hidden>
+                                <div class="rr-alert-top"><b id="rr-alert-title">Bildirim ayarları</b><button id="rr-close" aria-label="Kapat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+                                <label for="rr-watch">Yeni sunucu açılışları</label>
+                                <select id="rr-watch"><option value="eu-first-timers">Avrupa · Normal</option><option value="eu-veterans">Avrupa · Veteran</option><option value="na-first-timers">Kuzey Amerika · Normal</option><option value="na-veterans">Kuzey Amerika · Veteran</option></select>
+                                <span id="rr-alert-detail" role="status"></span>
+                                <div class="rr-alert-buttons">
+                                    <button id="rr-test" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>Test et</button>
+                                    <button id="rr-stop" hidden>Uyarıları kapat</button>
+                                    <button id="rr-save">Bildirimleri aç</button>
+                                </div>
+                            </div>
                             <button id="rr-full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
                         </div>
                     </header>
                     <div class="rr-scope">
                         <div class="rr-switch" role="group" aria-label="Bölge"><button data-region="eu" aria-pressed="true">Avrupa</button><button data-region="na" aria-pressed="false">Kuzey Amerika</button></div>
                         <div class="rr-switch" role="group" aria-label="Sunucu türü"><button data-type="first-timers" aria-pressed="true">Normal</button><button data-type="veterans" aria-pressed="false">Veteran</button></div>
-                    </div>
-                    <div id="rr-alerts" hidden>
-                        <div role="status"><b id="rr-alert-title"></b><span id="rr-alert-detail"></span><label for="rr-watch">Bildirim grubu <select id="rr-watch"><option value="eu-first-timers">Avrupa · Normal</option><option value="eu-veterans">Avrupa · Veteran</option><option value="na-first-timers">Kuzey Amerika · Normal</option><option value="na-veterans">Kuzey Amerika · Veteran</option></select></label></div>
-                        <button id="rr-retry" hidden>İzin iste</button>
-                        <button id="rr-test"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>Test et</button>
                     </div>
                     <div class="rr-metrics">
                         <div class="rr-plan"><small id="rr-est-label">Tahmini yeni açılış</small><strong id="rr-est">—</strong><span id="rr-sample"></span>
@@ -1511,7 +1517,7 @@
                             </svg>
                         </div>
                         <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Son açılan sunucu</small><strong id="rr-age">—</strong><span id="rr-recent"></span></div>
-                        <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Sıradaki wipe</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
+                        <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Wipe</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
                     </div>
                     <div class="rr-info"><span id="rr-state" role="status">Kayıtlar alınıyor…</span><span>Günlük plan · <b id="rr-when"></b> · <b id="rr-next">—</b></span><span id="rr-zone"></span></div>
                     <div class="rr-list">
@@ -1520,7 +1526,7 @@
                             <input type="search" id="rr-search" aria-label="Sunucu adı veya ID" placeholder="Sunucu adı veya ID ara">
                             <select id="rr-sort" aria-label="Sıralama"><option value="new">En yeni</option><option value="old">En eski</option><option value="name">Ada göre</option><option value="busy">Doluluk</option><option value="soon">İlk wipe</option></select>
                         </div>
-                        <div class="rr-row rr-labels" aria-hidden="true"><span>Sunucu</span><span>Doluluk</span><span>Açılış</span><span id="rr-last">Tahmini wipe</span></div>
+                        <div class="rr-row rr-labels" aria-hidden="true"><span>Sunucu</span><span>Doluluk</span><span>Açılış</span><span id="rr-last">Wipe</span></div>
                         <div id="rr-rows"></div>
                         <div class="rr-pages"><span id="rr-count"></span><button id="rr-prev" aria-label="Önceki sayfa">‹</button><button id="rr-forward" aria-label="Sonraki sayfa">›</button></div>
                     </div>
@@ -6332,7 +6338,7 @@ Disallow:</code></pre>
     </script>
     <script src="index.js?v=home17"></script>
     <script src="tools/typing/game.js?v=2"></script>
-    <script src="tools/rob-run/tracker.js?v=10"></script>
+    <script src="tools/rob-run/tracker.js?v=11"></script>
     <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>
