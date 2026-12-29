@@ -66,3 +66,16 @@ test("inactive tracker does not trigger its own class observer",()=>{
     observer();
     assert.equal(writes,0);
 });
+
+test("archived starts inform the estimate without appearing in the active list",()=>{
+    const start=Date.UTC(2026,11,29,8);
+    const rows=[{startTs:start}];
+    for(const [i,gap] of [1812,2040,2383,2506,3873].entries()){
+        const startTs=start-[2,7,6,8,3][i]*24*hour;
+        rows.push({startTs},{startTs:startTs+gap*1000});
+    }
+    const result=timeline(rows,start);
+    assert.equal(result.estimate,start+2506000);
+    assert.ok(result.live.every(s=>s.startTs>start-168*hour));
+    assert.equal(timeline([],start).estimate,null);
+});
