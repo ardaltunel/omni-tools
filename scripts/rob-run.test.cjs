@@ -48,3 +48,21 @@ test("alerts only for newly opened, confirmed servers since opt-in",()=>{
     assert.deepEqual(newOpenings(prior,record,now-30000,now),[opened]);
     assert.deepEqual(newOpenings(record,record,now-30000,now),[]);
 });
+
+test("inactive tracker does not trigger its own class observer",()=>{
+    const source=require("node:fs").readFileSync(require.resolve("../tools/rob-run/tracker.js"),"utf8");
+    const classes=new Set(["tool-panel"]);
+    let observer,writes=0;
+    const root={
+        classList:{contains:key=>classes.has(key),remove(key){writes++;classes.delete(key)}},
+        querySelector:()=>({}),querySelectorAll:()=>[]
+    };
+    const events={addEventListener(){}};
+    require("node:vm").runInNewContext(source,{
+        URL,window:events,document:{...events,getElementById:()=>root,currentScript:{src:"https://example.org/tracker.js"}},
+        MutationObserver:class {constructor(fn){observer=fn} observe(){}},
+        setInterval(){},clearInterval(){}
+    });
+    observer();
+    assert.equal(writes,0);
+});

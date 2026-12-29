@@ -295,11 +295,18 @@
     };
     document.addEventListener("fullscreenchange",fullscreen);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"){root.classList.remove("rr-expanded");fullscreen()}});
+    let active=false;
     function activate(){
+        const next=visible();
+        if(active===next) return;
+        active=next;
         clearInterval(timer);
-        if(visible()){
-            load();timer=setInterval(tick,1000);
-        }else root.classList.remove("rr-expanded");
+        if(active){
+            load();
+            timer=setInterval(tick,1000);
+        }else if(root.classList.contains("rr-expanded")){
+            root.classList.remove("rr-expanded");
+        }
     }
     new MutationObserver(activate).observe(root,{attributes:true,attributeFilter:["class"]});
     window.addEventListener("online",load);
