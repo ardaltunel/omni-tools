@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const {join} = require("node:path");
 const {setTimeout:wait} = require("node:timers/promises");
-const interval = 600000;
+const interval = 300000;
 const key = row => row.id + ":" + row.startTs;
 const timestamp = n => Number.isSafeInteger(n) && n > 1e12 && n < 1e13;
 function check(ok, reason) { if (!ok) throw Error(reason); }
@@ -57,7 +57,7 @@ async function main(dir) {
     const state = read("state.json",{groups:{}});
     if (state.retryAt > Date.now()) return;
     let throttle = 0, failed = false;
-    for (const type of ["first-timers","veterans"]) for (const region of ["eu","na"]) {
+    for (const type of ["veterans","first-timers"]) for (const region of ["na","eu"]) {
         const group = region+"-"+type, file = group+".json";
         const prior = read(file,null);
         const started = Date.now();
@@ -71,7 +71,7 @@ async function main(dir) {
                 const response = await fetch(url,{headers:{"User-Agent":"OmniTools-ROB-RUN/1.0 (+https://github.com/ardaltunel/omni-tools)",Accept:"application/json"},signal:AbortSignal.timeout(18000)});
                 if (response.status===429) {
                     const value = response.headers.get("Retry-After");
-                    state.retryAt = Math.max(Date.now()+interval,Number(value)*1000+Date.now() || Date.parse(value) || 0);
+                    state.retryAt = Math.max(Date.now()+600000,Number(value)*1000+Date.now() || Date.parse(value) || 0);
                 }
                 check(response.ok,"MetaForge HTTP "+response.status);
                 return validate(await response.json(),region,type,page);

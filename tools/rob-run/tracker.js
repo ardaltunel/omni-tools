@@ -32,6 +32,17 @@
         }
         return {live,closed,latest,next,estimate,samples:gaps.length};
     }
+    // Bridge one missed four-hour cycle only when both historical windows agree.
+    // A projected opening never becomes a server, a notification or a history entry.
+    function forecast(rows,now,plan,at) {
+        const result=timeline(rows,now,plan);
+        const {latest,estimate}=result;
+        if(!estimate || estimate>now || !(at<estimate) || now>=estimate+4*HOUR ||
+           estimate-latest.startTs!==4*HOUR || (plan && plan<=estimate)) return result;
+        const following=timeline([{startTs:estimate},...rows],now,plan);
+        if(following.estimate!==estimate+4*HOUR) return result;
+        return {...result,estimate:following.estimate,projected:true,samples:following.samples};
+    }
     function newOpenings(prior,record,since,now){
         if(record.at<=prior.at) return [];
         const ids=new Set(prior.rows.map(identity));
@@ -45,8 +56,8 @@
         const days=Math.floor(minutes/1440), hours=Math.floor(minutes/60)%24, mins=minutes%60;
         return [days&&days+" gün",hours&&hours+" sa",mins&&mins+" dk"].filter(Boolean).join(" ")+(elapsed?" önce":"");
     }
-    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration};return}
-    let refreshAt=Infinity, openedAt;
+    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration,forecast};return}
+    let refreshAt=Infinity, openedAt, projected=false;
     const root = document.getElementById("rob-run-server-tracker");
     const $ = id => root.querySelector("#rr-"+id);
     const source = "https://raw.githubusercontent.com/ardaltunel/omni-tools/rob-run-data/";
@@ -80,9 +91,9 @@
                 kind==="wipe"?duration(time-now):countdown(time-now);
             if(element.textContent!==value) element.textContent=value;
         }
-        const old=stale || now-data?.at>900000;
+        const old=projected || stale || now-data?.at>900000;
         // Record freshness and the forecast deadline are independent.
-        const label=title()+(old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
+        const label=title()+(projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
         if($("est-label").textContent!==label) $("est-label").textContent=label;
         $("state").dataset.old=old;
         $("state").textContent=data?(old?"Güncelleme bekleniyor · Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
@@ -96,13 +107,15 @@
     function render() {
         const rows=data?.rows || [];
         const now=Date.now();
-        const {live,latest,next,estimate,samples}=timeline(rows,now,data?.next);
+        const result=forecast(rows,now,data?.next,data?.at);
+        const {live,latest,next,estimate,samples}=result;
+        projected=!!result.projected;
         const wipe=next?next.startTs+span:null;
         openedAt=latest?.startTs;
-        refreshAt=wipe??Infinity;
+        refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity);
         clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Yeni kayıt bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
-        $("sample").textContent=estimate?date(estimate)+" · "+samples+" aralık":"Yeterli geçmiş yok";
+        $("sample").textContent=estimate?date(estimate)+(projected?" · Önceki açılış henüz doğrulanmadı":" · "+samples+" aralık"):"Yeterli geçmiş yok";
         $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
         $("first").textContent=next?next.name+" · #"+next.id+" · "+shortDate.format(wipe):"—";
         $("active-count").textContent="Aktif sunucular · "+live.length;
@@ -274,7 +287,7 @@
         const path=key+".json";
         let record=await json(source+path).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
-        if(!record?.at || Date.now()-record.at>600000){
+        if(!record?.at || Date.now()-record.at>300000){
             try {
                 if(Date.now()-revisionAt>120000){
                     revisionAt=Date.now();

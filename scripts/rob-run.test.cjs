@@ -163,3 +163,27 @@ test("only the subscribed group fires, even after browsing another list",async()
     poll();
     assert.equal(calls.length,2);
 });
+
+test("NA Veteran bridges one missed four-hour opening without inventing an active server",()=>{
+    const {forecast}=require("../tools/rob-run/tracker.js");
+    const startTs=Date.UTC(2026,11,29,8,19,58);
+    const due=startTs+4*hour, now=due+325000;
+    const rows=[{id:2158,startTs}];
+    for(let i=1;i<=5;i++){
+        const start=startTs-24*i*hour;
+        rows.push({startTs:start},{startTs:start+4*hour},{startTs:start+8*hour});
+    }
+    const at=Date.UTC(2026,11,29,12,11,30);
+    const result=forecast(rows,now,null,at);
+    assert.equal(result.projected,true);
+    assert.equal(result.estimate-now,(3*3600+54*60+35)*1000);
+    assert.equal(result.latest.id,2158);
+    assert.equal(result.live.length,rows.length);
+    assert.equal(forecast(rows,now,null,now).estimate,due);
+    assert.equal(forecast(rows,due+4*hour,null,at).estimate,due);
+    assert.equal(forecast(rows,now,due+hour,at).estimate,due);
+    const confirmed=forecast([{id:2009,startTs:due},...rows],now,null,now);
+    assert.equal(confirmed.latest.id,2009);
+    assert.equal(confirmed.estimate,result.estimate);
+    assert.ok(!confirmed.projected);
+});
