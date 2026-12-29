@@ -312,7 +312,7 @@
             try {
                 if(Date.now()-revisionAt>90000){
                     revisionAt=Date.now();
-                    revision=json("https://api.github.com/repos/ardaltunel/omni-tools/git/ref/heads/rob-run-data")
+                    revision=json("https://api.github.com/repos/ardaltunel/omni-tools/git/ref/heads/rob-run-data?v="+Math.floor(revisionAt/90000))
                         .then(result=>result.object.sha);
                 }
                 const sha=await revision;
