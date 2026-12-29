@@ -2,7 +2,7 @@ name: ROB RUN server cache
 on:
   workflow_dispatch:
   schedule:
-    - cron: '4,14,24,34,44,54 * * * *'
+    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
   push:
     branches: [main]
     paths:

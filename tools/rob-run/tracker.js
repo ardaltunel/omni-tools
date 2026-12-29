@@ -1,10 +1,41 @@
 (() => {
     "use strict";
+    const DAY=86400000, HOUR=3600000, span=7*DAY;
+    function timeline(rows,now,plan) {
+        const live=[], closed=[];
+        for(const s of rows) {
+            if(s.lastSeen || s.startTs+span<=now) closed.push(s);
+            else if(!s.unconfirmed && s.startTs<=now) live.push(s);
+        }
+        live.sort((a,b)=>b.startTs-a.startTs);
+        const latest=live[0], next=live.at(-1);
+        const similar=[], recent=[];
+        for(let i=1;i<live.length;i++) {
+            const age=latest.startTs-live[i].startTs;
+            const gap=live[i-1].startTs-live[i].startTs;
+            if(gap<=0) continue;
+            if(i<=30) recent.push(gap);
+            // Compare opening times across midnight, independent of the viewer's time zone.
+            if(age<6*DAY && Math.abs((age+DAY/2)%DAY-DAY/2)<=HOUR) similar.push(gap);
+        }
+        const gaps=similar.length>=5?similar:recent;
+        let estimate=null;
+        if(gaps.length>=5) {
+            gaps.sort((a,b)=>a-b);
+            // Ignore a single unusually long gap. Never slide an expired prediction forward.
+            const bound=gaps===similar?gaps.at(-2):gaps[Math.floor(.9*(gaps.length-1))];
+            estimate=latest.startTs+Math.min(bound,4*HOUR);
+            if(plan>latest.startTs) estimate=Math.min(estimate,plan);
+        }
+        return {live,closed,latest,next,estimate,samples:gaps.length};
+    }
+    if(typeof module!=="undefined" && module.exports) {module.exports={timeline};return}
+    let refreshAt=Infinity, openedAt;
     const root = document.getElementById("rob-run-server-tracker");
     const $ = id => root.querySelector("#rr-"+id);
     const source = "https://raw.githubusercontent.com/ardaltunel/omni-tools/rob-run-data/";
     const storeKey = "omni.rr.";
-    const fmt = new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    const fmt = new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
     const date = t => fmt.format(t);
     const identity = s => s.id+":"+s.startTs;
     let region="eu", type="first-timers", status="live", page=0, list=[], clocks=[], data, stale=true;
@@ -18,29 +49,18 @@
         clearTimeout(toastTimer);
         toastTimer=setTimeout(()=>$("toast").textContent="",4800);
     }
-    function median(values) {
-        if(values.length<5) return null;
-        values.sort((a,b)=>a-b);
-        const i=Math.floor(values.length/2);
-        return (values[i]+values[values.length-1-i])/2;
-    }
-    function metrics(rows) {
-        const sorted=rows.slice().sort((a,b)=>b.startTs-a.startTs);
-        const gaps=sorted.slice(1,31).map((s,i)=>sorted[i].startTs-s.startTs).filter(d=>d>0);
-        const lifetimes=sorted.filter(s=>s.lastSeen>s.startTs).sort((a,b)=>b.lastSeen-a.lastSeen).slice(0,50).map(s=>s.lastSeen-s.startTs);
-        const gap=median(gaps);
-        return {estimate:gap?sorted[0].startTs+gap:null,span:median(lifetimes),samples:gaps.length};
-    }
     function countdown(ms) {
-        if(ms<=0) return "Süre doldu";
+        if(ms<=0) return "00:00:00";
         const secs=Math.ceil(ms/1000);
         const days=Math.floor(secs/86400);
         return (days?days+"g ":"")+[Math.floor(secs/3600)%24,Math.floor(secs/60)%60,secs%60].map(x=>String(x).padStart(2,"0")).join(":");
     }
     function tick() {
         const now=Date.now();
+        if(now>=refreshAt) {render();return}
+        $("age").textContent=openedAt?countdown(Math.floor((now-openedAt)/1000)*1000):"—";
         for(const [element,time,expired] of clocks) element.textContent=time?(time<=now?expired:countdown(time-now)):"—";
-        const old=stale || now-data?.at>1500000;
+        const old=stale || now-data?.at>900000;
         $("state").dataset.old=old;
         $("state").textContent=data?(old?"Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
     }
@@ -52,14 +72,16 @@
     }
     function render() {
         const rows=data?.rows || [];
-        const live=rows.filter(s=>!s.lastSeen&&!s.unconfirmed);
-        const closed=rows.filter(s=>s.lastSeen);
-        const {span,estimate,samples}=metrics(rows);
-        const next=live.filter(s=>span && s.startTs+span>Date.now()).sort((a,b)=>a.startTs-b.startTs)[0];
-        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Aralık aşıldı"],[$("wipe"),next?next.startTs+span:null,"Süre doldu"]];
+        const now=Date.now();
+        const {live,closed,latest,next,estimate,samples}=timeline(rows,now,data?.next);
+        const wipe=next?next.startTs+span:null;
+        openedAt=latest?.startTs;
+        refreshAt=wipe??Infinity;
+        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Açılış bekleniyor"],[$("wipe"),wipe,"Süre doldu"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
         $("sample").textContent=estimate?date(estimate)+" · "+samples+" aralık":"Yeterli geçmiş yok";
-        $("first").textContent=next?next.name+" · #"+next.id:"Yeterli kayıt yok";
+        $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
+        $("first").textContent=next?next.name+" · #"+next.id+" · "+date(wipe):"—";
         const past=status==="closed";
         $("last").textContent=past?"Son görülme":"Tahmini wipe";
         for(const b of root.querySelectorAll("[data-status]")) b.textContent=b.dataset.status==="closed"?"Kapanmış ("+closed.length+")":"Aktif ("+live.length+")";
@@ -87,8 +109,8 @@
             const level=node("span",past?"—":(["Düşük","Orta","Yüksek"][s.occupancy]??"Seviye "+s.occupancy),"rr-level");
             if(!past) level.dataset.level=s.occupancy;
             const opened=node("span",date(s.startTs),"rr-open");
-            const end=node("span",past?date(s.lastSeen):"—","rr-end");
-            if(!past && span) {clocks.push([end,s.startTs+span,"Süre doldu"]);end.title=date(s.startTs+span)}
+            const end=node("span",past?(s.lastSeen?date(s.lastSeen):"Kapanış doğrulanıyor"):"—","rr-end");
+            if(!past) {clocks.push([end,s.startTs+span,"Süre doldu"]);end.title=date(s.startTs+span)}
             row.append(info,level,opened,end);box.append(row);
         }
         if(!list.length) box.append(node("p",data?"Eşleşen sunucu yok.":loading?"Sunucular alınıyor…":"Bu grup için kayıt alınamadı.","rr-empty"));
@@ -144,12 +166,12 @@
             if(seq!==generation) return;
             if(!Array.isArray(record.rows)||!record.at||record.at<(data?.at||0)) throw Error("cache");
             const info=state.groups[key];
-            stale=!info?.ok || info.at!==record.at || Date.now()-record.at>1500000;
+            stale=!info?.ok || info.at!==record.at || Date.now()-record.at>900000;
             data=record;snapshots.set(key,record);
             try {localStorage.setItem(storeKey+key,JSON.stringify(record))} catch {}
             if(notifications && !stale) {
                 const prior=known.get(key);
-                const fresh=record.rows.filter(s=>prior && !s.lastSeen&&!s.unconfirmed&&!prior.ids.has(identity(s))&&s.startTs>=prior.at-120000);
+                const fresh=record.rows.filter(s=>prior && s.startTs+span>Date.now() && !s.lastSeen&&!s.unconfirmed&&!prior.ids.has(identity(s))&&s.startTs>=prior.at-120000);
                 known.set(key,{at:record.at,ids:new Set(record.rows.map(identity))});
                 if(fresh.length) notify(fresh);
             }

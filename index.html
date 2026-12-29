@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
     <link rel="stylesheet" href="tools/tabu/online.css?v=8">
-    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=1">
+    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=2">
 </head>
 
 <body class="is-app-home">
@@ -1497,7 +1497,7 @@
                         <div class="rr-switch" role="group" aria-label="Sunucu türü"><button data-type="first-timers" aria-pressed="true">Normal</button><button data-type="veterans" aria-pressed="false">Veteran</button></div>
                     </div>
                     <div class="rr-metrics">
-                        <div class="rr-plan"><small>Planlanan açılış</small><strong id="rr-next">—</strong><span id="rr-when"></span>
+                        <div class="rr-plan"><small>Yeni açılış · tahmini üst sınır</small><strong id="rr-est">—</strong><span id="rr-sample"></span>
                             <svg class="rr-radar" viewBox="-100 -100 200 200" aria-hidden="true">
                                 <defs><linearGradient id="rr-beam"><stop stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".5"/></linearGradient></defs>
                                 <g fill="none" stroke="currentColor" opacity=".5"><circle r="89"/><circle r="66"/><circle r="42"/><circle r="19"/><path d="M-98 0H98M0-98V98"/></g>
@@ -1505,10 +1505,10 @@
                                 <g fill="currentColor"><circle cx="-27" cy="32" r="4"/><circle cx="33" cy="-57" r="4"/><circle cx="50" cy="43" r="3"/></g>
                             </svg>
                         </div>
-                        <div><small>Tahmini açılış</small><strong id="rr-est">—</strong><span id="rr-sample"></span></div>
-                        <div><small>En yakın wipe · tahmini</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
+                        <div><small>Son açılıştan beri</small><strong id="rr-age">—</strong><span id="rr-recent"></span></div>
+                        <div><small>Sıradaki wipe · 7 gün</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
                     </div>
-                    <div class="rr-info"><span id="rr-state" role="status">Kayıtlar alınıyor…</span><span id="rr-zone"></span></div>
+                    <div class="rr-info"><span id="rr-state" role="status">Kayıtlar alınıyor…</span><span>Günlük plan · <b id="rr-when"></b> · <b id="rr-next">—</b></span><span id="rr-zone"></span></div>
                     <div class="rr-list">
                         <div class="rr-toolbar">
                             <div class="rr-switch" role="group" aria-label="Durum"><button data-status="live" aria-pressed="true">Aktif</button><button data-status="closed" aria-pressed="false">Kapanmış</button></div>
@@ -1521,7 +1521,7 @@
                     </div>
                     <footer>Veri kaynağı <a href="https://metaforge.app" target="_blank" rel="noopener">MetaForge ↗</a> · <a href="https://metaforge.app/rob-run/servers" target="_blank" rel="noopener">Sunucu listesi ↗</a>
                         <details><summary>Sayaçlar ve bildirimler nasıl çalışıyor?</summary>
-                        Planlanan saat MetaForge’dan gelir. Tahmini açılış son 30 açılış aralığının ortancasına, wipe ise son 50 kapanmış kaydın açılış ile son görülme arasındaki ortanca süreye dayanır. En az beş örnek gerekir. Tahminler kesin değildir. Doluluk oyunun bildirdiği seviyedir. Kapanan sunucuların son görülme saati gösterilir. Veriler yaklaşık 10 dakikada bir kontrol edilir. Bildirimler bu sayfa açıkken seçili bölge ve tür için çalışır ve veri yenilendiğinde ulaşır.</details>
+                        Günlük plan MetaForge’dan gelir. Açılış tahmini son altı günde benzer saatlerde başlayan aralıkların ikinci en uzunu üzerinden hesaplanır. Örnek azsa son 30 aralığın yüzde 90’lık dilimi kullanılır. Tahmin en fazla dört saattir ve daha erken bir plan varsa o saati geçmez. Sunucu daha erken veya geç açılabilir. Wipe süresi yedi gündür. Süresi dolan kayıtlar kapanış teyidi beklerken aktif sayılmaz. Doluluk oyunun bildirdiği seviyedir. Kapanan sunucuların son görülme saati gösterilir. Veriler yaklaşık 10 dakikada bir kontrol edilir. Bildirimler bu sayfa açıkken seçili bölge ve tür için çalışır ve veri yenilendiğinde ulaşır.</details>
                     </footer>
                     <div id="rr-toast" role="status"></div>
                 </div>
@@ -6327,7 +6327,7 @@ Disallow:</code></pre>
     </script>
     <script src="index.js?v=home17"></script>
     <script src="tools/typing/game.js?v=2"></script>
-    <script src="tools/rob-run/tracker.js?v=1"></script>
+    <script src="tools/rob-run/tracker.js?v=2"></script>
     <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>
