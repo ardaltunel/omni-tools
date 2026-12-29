@@ -189,9 +189,25 @@
             if (room===r && r.links.get(id)===c && r.game.act(id,data)) publish(r);
         });
     }
+    const nameInput = el("name");
+    function clearNameError() {
+        el("name-error").hidden = true;
+        nameInput.removeAttribute("aria-invalid");
+        nameInput.removeAttribute("aria-describedby");
+    }
+    nameInput.addEventListener("input", () => {
+        if (nameInput.value.trim()) clearNameError();
+    });
     async function connect(target) {
-        const name = el("name").value.trim();
-        if (!name) { status("Önce oyuncu adını yaz."); el("name").focus(); return; }
+        const name = nameInput.value.trim();
+        if (!name) {
+            el("name-error").hidden = false;
+            nameInput.setAttribute("aria-invalid","true");
+            nameInput.setAttribute("aria-describedby","tn-name-error");
+            nameInput.focus();
+            return;
+        }
+        clearNameError();
         if (room) return;
         const r = room = {target,links:new Map(),keys:new Map(),calls:new Map(),audio:new Map()};
         el("entry").hidden = el("match").hidden = el("lobby").hidden = true;

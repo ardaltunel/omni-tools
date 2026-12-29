@@ -57,17 +57,17 @@
 #tn #tn-audio-note:not(:empty) { margin-top:10px }
 #tn-link { text-overflow:ellipsis }
 #tn #tn-entry p,#tn #tn-guide { text-wrap:balance }
-#tn #tn-entry .room-code-entry button {
+#tn :is(#tn-entry .room-code-entry button, #tn-mic, #tn-exit, #tn-share button, #tn-teams button) {
     height:45px; padding:0 clamp(12px,1.4cqw,18px); border-radius:12px;
     background:rgba(114,224,205,.12); border:1px solid rgba(143,232,215,.24);
     color:#b2f3e5; box-shadow:none; text-shadow:none; font:600 15px system-ui;
     transition:background-color .18s ease,border-color .18s ease;
 }
-#tn #tn-entry .room-code-entry button:enabled:hover {
+#tn :is(#tn-entry .room-code-entry button, #tn-mic, #tn-exit, #tn-share button, #tn-teams button):enabled:hover {
     background-color:rgba(114,224,205,.2); border-color:#8fe8d768; transform:none; filter:none;
 }
-#tn #tn-entry .room-code-entry button:enabled:active { background-color:#205052; transform:none }
-#tn #tn-entry .room-code-entry button:focus-visible { outline:2px solid #91eddb; outline-offset:3px }
+#tn :is(#tn-entry .room-code-entry button, #tn-mic, #tn-exit, #tn-share button, #tn-teams button):enabled:active { background-color:#205052; transform:none }
+#tn :is(#tn-entry .room-code-entry button, #tn-mic, #tn-exit, #tn-share button, #tn-teams button):focus-visible { outline:2px solid #91eddb; outline-offset:3px }
 @container tabu (max-width:720px) {
     #tn:has(#tn-match:not([hidden])) .tn-banner { display:none }
     #tn:has(#tn-match:not([hidden])) #tn-status { margin:0 0 8px }
@@ -164,7 +164,17 @@
 #tn #tn-face.revealed #tn-word { padding:12px; border-radius:12px; background:linear-gradient(125deg,#ab2846,#79152f); color:#fff5dc; box-shadow:0 3px #571426 }
 #tn #tn-face.revealed #tn-role { color:#862c42 }
 #tn #tn-roles { text-wrap:balance; color:#d0e2eb }
-#tn #tn-mic[aria-pressed=true] { background:#146650 }
+#tn #tn-mic[aria-pressed=true] { background:#146650; color:white }
+#tn #tn-exit:enabled:hover { background:#99384955; border-color:#ffb6b675 }
+#tn #tn-exit:enabled:active { background:#88384977 }
+#tn #tn-entry .tn-player { display:grid; gap:7px; min-width:0 }
+#tn .tn-player label { margin:0 }
+#tn #tn-name[aria-invalid=true] { outline:none; border-color:#ffaaa0; box-shadow:0 0 0 3px #ff998818 }
+#tn #tn-name-error { display:flex; gap:6px; align-items:center; color:#ffbcb3; font:500 14px/1.4 system-ui }
+#tn-name-error svg { flex:none }
+@container tabu (max-width:420px) {
+    #tn :is(#tn-mic, #tn-exit, #tn-share button, #tn-teams button) { font-size:14px; padding-inline:9px }
+}
 #tn #tn-exit { color:#ffc7c4; border-color:#ffb6b64a; background:#53233244 }
 #tn #tn-match [data-tn=taboo] { background:#98223e }
 #tn #tn-match [data-tn=correct] { background:#156353; color:white; border-color:#285e56; box-shadow:0 3px #072f29 }
