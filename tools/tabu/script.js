@@ -60,6 +60,7 @@
     }
 
     initialize();
+    window.tabuLocal = {playSound, resume:()=>handleToolActivated({detail:{tool:"tabu"}})};
 
     function initialize() {
         renderPlayerLists();
@@ -106,7 +107,7 @@
     }
 
     function handleToolActivated(event) {
-        if (event.detail?.tool !== "tabu") return;
+        if (event.detail?.tool !== "tabu" || elements.app.hidden) return;
         focusTabuPanelOnMobile();
         if (state) {
             renderCurrentState();
@@ -872,7 +873,7 @@
     }
 
     function handleKeyboard(event) {
-        if (!element("tabu").classList.contains("active")) return;
+        if (elements.app.hidden || !element("tabu").classList.contains("active")) return;
         if (!elements.modal.hidden) {
             handleModalKeyboard(event);
             return;

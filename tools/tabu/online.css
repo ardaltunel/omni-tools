@@ -1,0 +1,72 @@
+#tn { width:min(94%,940px); margin:auto; padding:52px 0 28px; text-align:center; overflow-wrap:anywhere }
+#tn .tn-banner { display:flex; justify-content:center; align-items:center; gap:14px; color:var(--gold) }
+.tn-banner strong { font:italic bold clamp(38px,6cqw,68px)/1 Georgia,serif; text-shadow:0 3px #992945,0 6px 10px #0008 }
+.tn-banner span,#tn-role { font:700 12px system-ui; letter-spacing:.08em; text-transform:uppercase }
+#tn-status,#tn-audio-note { margin:12px auto; color:#f8d994; font-size:14px }
+#tn-entry,.tn-columns { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center; margin:32px 0 }
+#tn-entry .tabu-deck { width:min(61%,300px) }
+#tn .tn-box { border:1px solid #c8e5fb36; background:linear-gradient(135deg,#153949e6,#0b2036e0); border-radius:22px; padding:clamp(16px,3cqw,34px); box-shadow:inset 0 1px #ffffff12,0 16px 40px #02111d44; min-width:0; display:grid; gap:16px; align-content:center }
+#tn h3 { font:700 clamp(22px,3cqw,32px) Georgia,serif; color:var(--gold) }
+#tn p { font:15px/1.5 system-ui }
+#tn label { display:grid; gap:7px; font:600 14px system-ui; text-align:left; min-width:0 }
+#tn :is(input,select) { padding:10px; background:#061b2c; border:1px solid #92bace66; color:#fff7db; width:100%; height:45px; border-radius:10px; font-size:16px }
+#tn .room-code-entry { margin:0 }
+#tn .room-code-share { background:#12344a }
+#tn .room-code-share input { height:auto; padding:0; background:none; border:none; color:var(--gold); font:bold 19px monospace }
+#tn .tn-bar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center }
+#tn .tn-bar:has(> button:not([hidden])) { min-height:42px }
+#tn .tn-bar:not(:has(> button:not([hidden]))) { display:none }
+#tn-mic[aria-pressed=true] { background:#167262 }
+#tn-lobby { width:min(100%,710px); margin:18px auto }
+#tn-share { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px }
+#tn-share .room-code-share { grid-column:1/-1 }
+#tn-teams,.tn-score,#tn-settings { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#tn-teams section { border-radius:14px; padding:14px 6px; display:grid; grid-template-rows:auto 1fr auto; gap:12px; background:#ae24462b; border:1px solid #fa8f9a55 }
+#tn-teams section + section { background:#18bfa423; border-color:#71e7dd66 }
+#tn-teams h3,.tn-score span { color:#ffafb7; font-weight:700 }
+#tn-teams section+section h3,.tn-score span:last-child { color:#99f1e0 }
+#tn ul { padding:0; list-style:none; line-height:1.8 }
+#tn-settings,.tn-score { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.tn-score { margin:20px 0; padding:16px 0; border-block:1px solid #d9b78066; align-items:center }
+.tn-score b { display:block; font:700 32px Georgia,serif }
+#tn-clock { font-size:clamp(19px,4cqw,38px); font-variant-numeric:tabular-nums; color:var(--gold) }
+#tn .tn-columns { align-items:stretch; margin:0; gap:16px }
+#tn #tn-face { background:radial-gradient(ellipse at top,#385983,#172843); border-color:#ffdb8799 }
+#tn #tn-face.revealed { background:var(--paper); color:#251c2b; border:5px solid #a7354a; box-shadow:inset 0 0 0 3px #fffc,0 5px #78273d,0 12px 22px #0005 }
+#tn-face.revealed #tn-word { color:#a32b43; font-size:clamp(25px,4cqw,40px) }
+#tn-forbidden { font:bold 20px Georgia,serif }
+#tn-forbidden li { border-top:1px solid #7e463c33 }
+#tn-forbidden:empty,#tn-history:empty,#tn-feedback:empty { display:none }
+#tn-feedback { color:#ffe0a9 }
+#tn-history { max-height:175px; overflow:auto; text-align:left; padding:12px; background:#00152480; border-radius:12px }
+#tn-chat { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px }
+@container tabu (max-width:720px) {
+    #tn-entry,.tn-columns { grid-template-columns:minmax(0,1fr); gap:18px; margin:18px auto }
+    #tn-entry .tabu-deck { width:74px }
+    #tn .tn-box { gap:12px }
+    #tn-share { grid-template-columns:minmax(0,1fr) }
+    #tn-settings { gap:5px }
+    #tn-settings label { font-size:12px }
+    #tn button { font-size:14px; padding:9px }
+    #tn p { font-size:14px }
+    #tn-forbidden { font-size:17px; line-height:1.55 }
+    #tn .tn-score { margin:10px 0; padding:8px 0 }
+}
+
+#tabu #tn [hidden] { display:none !important }
+#tn .tabu-deck b { white-space:nowrap; font-size:30cqw }
+#tn #tn-status:not(:empty) { margin:12px 0 16px }
+#tn #tn-audio-note:not(:empty) { margin-top:10px }
+#tn-link { text-overflow:ellipsis }
+#tn #tn-entry p,#tn #tn-guide { text-wrap:balance }
+#tn .room-code-entry button { height:45px }
+#tn #tn-match:not([hidden]) .tn-box { min-height:0 }
+@container tabu (max-width:720px) {
+    #tn:has(#tn-match:not([hidden])) .tn-banner { display:none }
+    #tn:has(#tn-match:not([hidden])) #tn-status { margin:0 0 8px }
+    #tn .tn-score b { font-size:24px }
+    #tn #tn-match .tn-box { padding:13px; gap:9px }
+    #tn .tn-columns { gap:12px }
+    #tn #tn-match h3 { font-size:20px }
+    #tn #tn-match #tn-face.revealed h3 { font-size:26px }
+}

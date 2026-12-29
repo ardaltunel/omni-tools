@@ -126,6 +126,7 @@
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
+    <link rel="stylesheet" href="tools/tabu/online.css?v=1">
 </head>
 
 <body class="is-app-home">
@@ -5587,10 +5588,79 @@ Disallow:</code></pre>
                     </button>
                     <label><input type="range" min="0" max="100" id="tabu-volume" aria-label="Ses düzeyi"><output for="tabu-volume"></output></label>
                 </div>
-                <div id="tabu-app" class="tabu-app">
+                <section id="tn" hidden aria-label="Çevrim içi Tabu">
+                    <header class="tn-banner"><strong>Tabu</strong><span>Çevrim içi</span></header>
+                    <p id="tn-status" role="status"></p>
+                    <div id="tn-entry">
+                        <div class="tabu-deck" aria-hidden="true"><i></i><i></i><i><b>Tabu</b></i></div>
+                        <div class="tn-box">
+                            <h3>Arkadaşlarınla oyna</h3>
+                            <p>4–12 kişi, iki takım. Sesli anlat veya yazılı ipucu gönder.</p>
+                            <label>Oyuncu adın<input id="tn-name" maxlength="18" autocomplete="off" placeholder="Adını yaz" required></label>
+                            <button id="tn-create" class="primary-button">Oda kur</button>
+                            <button id="tn-invite" class="primary-button" hidden>Davete katıl</button>
+                            <button id="tn-local">Aynı cihazda oyna</button>
+                        </div>
+                    </div>
+                    <div id="tn-connected" hidden>
+                        <div class="tn-bar">
+                            <button id="tn-mic" aria-pressed="false">Mikrofonu aç</button>
+                            <button id="tn-exit">Odadan ayrıl</button>
+                        </div>
+                        <p id="tn-audio-note" role="status"></p>
+                        <div id="tn-lobby" class="tn-box">
+                            <div id="tn-share">
+                                <input id="tn-link" aria-label="Oda bağlantısı" readonly hidden>
+                                <button id="tn-copy">Bağlantıyı kopyala</button>
+                            </div>
+                            <div id="tn-teams">
+                                <section><h3>Mercan</h3><ul id="tn-list0"></ul><button data-tn="team" data-side="0">Katıl</button></section>
+                                <section><h3>Turkuaz</h3><ul id="tn-list1"></ul><button data-tn="team" data-side="1">Katıl</button></section>
+                            </div>
+                            <div id="tn-settings">
+                                <label>Tur süresi<select id="tn-seconds"><option>30</option><option>45</option><option selected>60</option><option>90</option></select></label>
+                                <label>Hedef puan<select id="tn-target"><option>5</option><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+                                <label>Pas hakkı<select id="tn-passes"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+                            </div>
+                            <p id="tn-hint"></p>
+                            <button class="primary-button" id="tn-start" data-tn="start">Maçı başlat</button>
+                        </div>
+                        <div id="tn-match" hidden>
+                            <div class="tn-score"><span>Mercan<b id="tn-red"></b></span><strong id="tn-clock"></strong><span>Turkuaz<b id="tn-blue"></b></span></div>
+                            <div class="tn-columns">
+                                <section id="tn-face" class="tn-box">
+                                    <small id="tn-role"></small>
+                                    <h3 id="tn-word"></h3><ul id="tn-forbidden"></ul>
+                                    <p id="tn-guide"></p>
+                                    <div class="tn-bar">
+                                        <button class="primary-button" data-tn="begin">Anlatmaya başla</button>
+                                        <button class="primary-button" data-tn="correct">Doğru +1</button>
+                                        <button data-tn="pass">Pas</button>
+                                        <button data-tn="taboo">Tabu −1</button>
+                                        <button class="primary-button" data-tn="next">Sonraki tur</button>
+                                    </div>
+                                </section>
+                                <section class="tn-box">
+                                    <h3 id="tn-round"></h3>
+                                    <p id="tn-roles"></p>
+                                    <p id="tn-feedback" role="status"></p>
+                                    <div id="tn-history" role="log"></div>
+                                    <form id="tn-chat"><input id="tn-text" maxlength="140" autocomplete="off" aria-label="Mesaj"><button>Gönder</button></form>
+                                    <div class="tn-bar">
+                                        <button data-tn="pause">Duraklat</button>
+                                        <button data-tn="resume">Devam et</button>
+                                        <button data-tn="reset">Lobiye dön</button>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <div id="tabu-app" class="tabu-app" hidden>
                     <section id="tabu-setup-screen" class="tabu-screen" aria-labelledby="tabu-setup-title">
                         <div class="tabu-deck" aria-hidden="true"><i></i><i></i><i><b>Tabu</b></i></div>
                         <form id="tabu-setup-form" novalidate>
+                            <button id="tabu-online" type="button">Çevrim içi oyna</button>
                             <h3 id="tabu-setup-title">Takımları Kur</h3>
                             <div class="tabu-team-setup-grid">
                                 <section class="tabu-setup-team team-one" aria-labelledby="tabu-team-one-title">
@@ -6266,7 +6336,9 @@ Disallow:</code></pre>
     <script src="tools/var-misin-yok-musun/audio.js?v=3"></script>
     <script src="tools/var-misin-yok-musun/script.js?v=10"></script>
     <script src="tools/tabu/cards.js?v=1"></script>
-    <script src="tools/tabu/script.js?v=11"></script>
+    <script src="tools/tabu/script.js?v=12"></script>
+    <script src="tools/tabu/match.js?v=1"></script>
+    <script src="tools/tabu/online.js?v=1"></script>
     <script src="tools/uzanti-donusturucu/registry.js?v=8"></script>
     <script src="tools/uzanti-donusturucu/services.js?v=2"></script>
     <script src="tools/uzanti-donusturucu/adapters.js?v=3"></script>
