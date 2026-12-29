@@ -70,3 +70,119 @@
     #tn #tn-match h3 { font-size:20px }
     #tn #tn-match #tn-face.revealed h3 { font-size:26px }
 }
+
+/* Felt table and foil-backed deck */
+#tabu {
+    --gold:#ffdfa4;
+    --glass:linear-gradient(145deg,#173647ed,#0b2034f2);
+    --rim:1px solid #c3eaff26;
+    background:
+        radial-gradient(ellipse 55% 80% at 24% 38%,#27807350,transparent),
+        radial-gradient(ellipse at top right,#153750,transparent 66%),
+        repeating-linear-gradient(128deg,#ffffff03 0 1px,transparent 1px 4px),#091d2c;
+    border-color:#dcb47278;
+}
+#tabu .tabu-deck { filter:drop-shadow(0 22px 21px #0005) }
+#tabu .tabu-deck i {
+    border-color:#fff0d3;
+    background:
+        linear-gradient(115deg,#fff3 1%,transparent 30% 57%,#fff1 70%,transparent 89%),
+        repeating-conic-gradient(#ffefbe1f 0deg .45deg,transparent .55deg 3deg),
+        radial-gradient(ellipse,#ffbc66,var(--ink) 60%,#130f2a);
+}
+#tabu .tabu-deck i:first-child { transform:translateX(-14%) rotate(-18deg) }
+#tabu .tabu-deck i:nth-child(2) { transform:translateX(14%) rotate(18deg) }
+#tabu .tabu-deck b { white-space:nowrap; font-size:30cqw }
+#tabu button.primary-button { background:linear-gradient(#ffedbf,#edbd76); color:#382010; box-shadow:inset 0 1px 1px #fff9,0 3px #99622f,0 5px 14px #0003 }
+#tabu :is(#tn,#tabu-setup-form) :is(input:not([type=checkbox]),select) { border-radius:10px; border-color:#b4d5e43d; font-size:16px }
+#tabu :is(#tn,#tabu-setup-form) :is(input,select):focus-visible { outline:2px solid #ffdf9c; outline-offset:1px }
+
+/* Online entrance */
+#tn:has(#tn-entry:not([hidden])) {
+    display:grid; align-content:center; min-height:calc(100dvh - 60px);
+    width:min(90%,1050px); padding:58px 0 40px;
+}
+#tn:has(#tn-entry:not([hidden])) .tn-banner { display:none }
+#tn-entry { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8%; margin:0 }
+#tn-entry .tabu-deck { width:min(47%,29dvh,275px) }
+#tn #tn-entry .tn-box { background:var(--glass); gap:14px; padding:clamp(23px,3cqw,42px); text-align:left }
+#tn-entry .tn-eyebrow { display:inline-flex; align-items:center; gap:8px; color:#94ecda; font:bold 12px system-ui; text-transform:uppercase; letter-spacing:.12em }
+.tn-eyebrow::before,#tn-teams h3::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor }
+#tn-entry h3 { margin:9px 0 14px; color:#fff4da; font-size:clamp(24px,3cqw,36px); letter-spacing:-.035em; text-align:left }
+.tn-tags { display:flex; flex-wrap:wrap; gap:6px }
+.tn-tags span { padding:5px 10px; background:#d9e9ff0d; color:#d3e5eb; border-radius:20px; border:var(--rim); font:600 12px system-ui }
+#tn #tn-entry p,#tn-hint { color:#bfd2df; font-size:14px }
+#tn-entry label { margin-top:5px }
+#tn-entry #tn-local { margin-top:4px; padding-bottom:0; border:none; border-top:var(--rim); border-radius:0; background:none; box-shadow:none; color:#c2dce7 }
+#tn-entry #tn-local:hover { color:white }
+#tn #tn-status:empty { display:none }
+
+/* Same-device setup */
+#tabu #tabu-setup-screen { grid-template-columns:minmax(0,420px) minmax(0,630px); gap:6cqw; padding:55px 5cqw 32px }
+#tabu-setup-screen .tabu-deck { width:min(58%,30dvh,260px) }
+#tabu #tabu-setup-title { font-size:clamp(28px,3.2cqw,42px); letter-spacing:-.035em; color:#fff2d2 }
+#tabu-setup-form { gap:14px }
+.tabu-setup-team,.tabu-settings { padding:16px; border-radius:17px; border:var(--rim); background:var(--glass) }
+.tabu-setup-team { --team:#83e7d9; border-top:2px solid var(--team); gap:11px }
+.tabu-setup-team.team-two { --team:#ffa7aa }
+#tabu .tabu-team-label { color:var(--team) }
+#tabu .tabu-team-symbol { display:grid; place-items:center; width:26px; height:26px; border-radius:9px; background:var(--team); color:#122234; font:bold 14px system-ui }
+#tabu .tabu-add-player { border:1px dashed #b6d8e350; background:#bddaff08; color:var(--team); box-shadow:none }
+#tabu .tabu-settings h3 { text-align:left; font:700 17px system-ui; color:#fff2d2 }
+.tabu-toggle-grid { color:#dde6eb; gap:10px }
+#tabu .tabu-toggle input { appearance:none; width:32px; height:19px; border-radius:20px; background:#384d61; padding:3px; cursor:pointer; flex:none; border:0 }
+#tabu .tabu-toggle input::before { content:""; display:block; width:13px; height:13px; border-radius:50%; background:white }
+#tabu .tabu-toggle input:checked { background:#39a796 }
+#tabu .tabu-toggle input:checked::before { transform:translateX(13px) }
+#tabu #tabu-online { border-color:#f7da985c; color:#ffdfaa; background:#091d2e70; min-height:44px }
+#tabu .tabu-game-meta,#tabu .tabu-round-counts,.tabu-ready-facts,.tabu-summary-grid { background:#00101e30; border:var(--rim); border-radius:14px; padding:12px 4px }
+
+/* Team room and live play */
+#tn:has(#tn-connected:not([hidden])) { padding-top:28px }
+#tn .tn-banner strong { font-size:42px }
+#tn .tn-banner span { font-size:11px; padding:5px 9px; border-radius:15px; color:#91eddb; background:#66dfc013 }
+#tn .tn-box { background:var(--glass) }
+#tn #tn-lobby { margin-top:20px; gap:17px }
+#tn #tn-teams h3 { display:flex; align-items:center; justify-content:center; gap:9px; font:700 19px system-ui }
+#tn #tn-teams section { padding:16px 12px }
+#tn-teams li { padding:5px 0; font-size:15px }
+#tn-teams li+li { border-top:var(--rim) }
+#tn #tn-teams button:disabled { opacity:1; color:#b4cdd6; border:none; box-shadow:none; background:#00152545 }
+#tn #tn-share .room-code-share { border:var(--rim); background:#ffffff05 }
+#tn .tn-score { align-items:center; border:var(--rim); border-radius:18px; background:linear-gradient(110deg,#c332533b,transparent 46% 54%,#19d9ae29),#081b2d; padding:13px; margin:18px 0 }
+#tn-clock { color:#ffe3ab; font:700 clamp(20px,3cqw,34px) system-ui; font-variant-numeric:tabular-nums }
+#tn #tn-face.revealed { background:var(--paper); border:5px solid #fff1cf; box-shadow:0 3px #c4a97f,0 6px #f8e6c5,0 10px 22px #0005 }
+#tn .tn-banned { display:none }
+#tn .revealed .tn-banned { display:grid; gap:6px }
+.tn-banned span { text-transform:uppercase; letter-spacing:.14em; font:bold 11px system-ui; color:#962943 }
+#tn #tn-face.revealed #tn-word { padding:12px; border-radius:12px; background:linear-gradient(125deg,#ab2846,#79152f); color:#fff5dc; box-shadow:0 3px #571426 }
+#tn #tn-face.revealed #tn-role { color:#862c42 }
+#tn #tn-roles { text-wrap:balance; color:#d0e2eb }
+#tn #tn-history { border:var(--rim); line-height:1.6 }
+#tn #tn-history p+p { margin-top:6px }
+#tn #tn-mic[aria-pressed=true] { background:#146650 }
+#tn #tn-exit { color:#ffc7c4; border-color:#ffb6b64a; background:#53233244 }
+#tn #tn-match [data-tn=taboo] { background:#98223e }
+#tn #tn-match [data-tn=correct] { background:#156353; color:white; border-color:#285e56; box-shadow:0 3px #072f29 }
+@container tabu (max-width:900px) {
+    #tabu #tabu-setup-screen { grid-template-columns:minmax(0,610px); gap:18px; padding:50px 4cqw 22px }
+    #tabu-setup-screen .tabu-deck { width:62px }
+    #tn-entry { grid-template-columns:minmax(0,490px); justify-content:center; gap:26px }
+    #tn-entry .tabu-deck { width:min(25cqw,118px) }
+    #tn:has(#tn-entry:not([hidden])) { width:94%; padding:58px 0 24px }
+}
+@container tabu (max-width:580px) {
+    #tn:has(#tn-connected:not([hidden])) { padding-top:48px }
+    #tn #tn-entry .tn-box { padding:18px; gap:12px }
+    #tn #tn-teams section { padding:12px 6px }
+    #tn #tn-teams h3 { font-size:15px }
+    #tn .tn-score { margin:12px 0; padding:7px }
+    .tabu-setup-team,.tabu-settings { padding:11px }
+    .tabu-player-heading,.tabu-toggle { font-size:13px }
+    #tabu .tabu-team-label { font-size:14px }
+    #tabu #tabu-setup-form input.tabu-player-input { padding:0 6px; font-weight:400 }
+    .tabu-toggle-grid { display:grid; grid-template-columns:1fr }
+    .tabu-toggle { justify-content:space-between; flex-direction:row-reverse }
+    #tabu .tabu-add-player { font-size:12px; padding:5px 2px }
+    #tn .tn-tags span { font-size:11px; padding:5px 7px }
+}

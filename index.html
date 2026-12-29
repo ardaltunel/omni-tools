@@ -126,7 +126,7 @@
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
-    <link rel="stylesheet" href="tools/tabu/online.css?v=1">
+    <link rel="stylesheet" href="tools/tabu/online.css?v=2">
 </head>
 
 <body class="is-app-home">
@@ -5594,12 +5594,15 @@ Disallow:</code></pre>
                     <div id="tn-entry">
                         <div class="tabu-deck" aria-hidden="true"><i></i><i></i><i><b>Tabu</b></i></div>
                         <div class="tn-box">
-                            <h3>Arkadaşlarınla oyna</h3>
-                            <p>4–12 kişi, iki takım. Sesli anlat veya yazılı ipucu gönder.</p>
+                            <div class="tn-intro"><span class="tn-eyebrow">Çevrim içi oyun</span>
+                                <h3>Arkadaşlarınla oyna</h3>
+                                <div class="tn-tags"><span>4–12 oyuncu</span><span>2 takım</span><span>300 kart</span></div>
+                            </div>
+                            <p>Kelimeleri sesli anlat veya yazılı ipucu gönder.</p>
                             <label>Oyuncu adın<input id="tn-name" maxlength="18" autocomplete="off" placeholder="Adını yaz" required></label>
                             <button id="tn-create" class="primary-button">Oda kur</button>
                             <button id="tn-invite" class="primary-button" hidden>Davete katıl</button>
-                            <button id="tn-local">Aynı cihazda oyna</button>
+                            <button id="tn-local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Aynı cihazda oyna</button>
                         </div>
                     </div>
                     <div id="tn-connected" hidden>
@@ -5609,6 +5612,7 @@ Disallow:</code></pre>
                         </div>
                         <p id="tn-audio-note" role="status"></p>
                         <div id="tn-lobby" class="tn-box">
+                            <h3>Takımını seç</h3>
                             <div id="tn-share">
                                 <input id="tn-link" aria-label="Oda bağlantısı" readonly hidden>
                                 <button id="tn-copy">Bağlantıyı kopyala</button>
@@ -5630,7 +5634,7 @@ Disallow:</code></pre>
                             <div class="tn-columns">
                                 <section id="tn-face" class="tn-box">
                                     <small id="tn-role"></small>
-                                    <h3 id="tn-word"></h3><ul id="tn-forbidden"></ul>
+                                    <h3 id="tn-word"></h3><div class="tn-banned"><span>Yasaklı kelimeler</span><ul id="tn-forbidden"></ul></div>
                                     <p id="tn-guide"></p>
                                     <div class="tn-bar">
                                         <button class="primary-button" data-tn="begin">Anlatmaya başla</button>
@@ -5770,7 +5774,7 @@ Disallow:</code></pre>
 
                             <p id="tabu-setup-error" class="tabu-form-message" role="alert" aria-live="assertive"></p>
                             <div id="tabu-setup-header-actions"><button id="tabu-start-game" class="primary-button" type="submit" form="tabu-setup-form">Oyuna Başla</button></div>
-                            <button id="tabu-online" type="button">Çevrim içi oyna</button>
+                            <button id="tabu-online" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>Çevrim içi oyna</button>
                         </form>
 
                     </section>
