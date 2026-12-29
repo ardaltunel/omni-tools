@@ -101,3 +101,34 @@ test("EU Veteran on December 29 uses comparable openings instead of repeating a 
     assert.equal(result.estimate,Date.UTC(2026,11,29,13,36,41));
     assert.equal(Math.floor((result.estimate-now)/60000),81);
 });
+
+test("a delayed snapshot keeps the opening clock running until its deadline",()=>{
+    const source=require("node:fs").readFileSync(require.resolve("../tools/rob-run/tracker.js"),"utf8");
+    let now=Date.UTC(2026,11,29,12), tick;
+    const start=now-2*hour;
+    const record={at:now-20*60000,rows:Array.from({length:5},(_,i)=>({
+        id:i+1,name:"Server",startTs:start-i*3*hour,occupancy:1
+    }))};
+    const elements={};
+    const node=()=>({value:"",dataset:{},append(){},replaceChildren(){},setAttribute(){}});
+    const root={
+        classList:{contains:key=>key==="active"},
+        querySelector:key=>elements[key]??=node(),querySelectorAll:()=>[]
+    };
+    require("node:vm").runInNewContext(source,{
+        URL,Date:{now:()=>now},window:{addEventListener(){}},
+        document:{addEventListener(){},getElementById:()=>root,createElement:node,
+            currentScript:{src:"https://example.org/tracker.js"}},
+        localStorage:{getItem:()=>JSON.stringify(record)},fetch:()=>new Promise(()=>{}),
+        AbortSignal,MutationObserver:class {observe(){}},
+        setInterval(fn,delay){if(delay===1000) tick=fn},clearInterval(){}
+    });
+    assert.match(elements["#rr-state"].textContent,/Güncelleme bekleniyor/);
+    assert.equal(elements["#rr-est"].textContent,"01:00:00");
+    assert.equal(elements["#rr-age"].textContent,"2 sa önce");
+    assert.doesNotMatch(elements["#rr-wipe"].textContent,/:/);
+    now+=1000;tick();
+    assert.equal(elements["#rr-est"].textContent,"00:59:59");
+    now+=hour;tick();
+    assert.equal(elements["#rr-est"].textContent,"Yeni kayıt bekleniyor");
+});

@@ -81,12 +81,11 @@
             if(element.textContent!==value) element.textContent=value;
         }
         const old=stale || now-data?.at>900000;
-        if(data && now-data.at>900000){
-            $("est").textContent="Veri gecikti";
-            $("sample").textContent="Yeni kayıt bekleniyor";
-        }
+        // Record freshness and the forecast deadline are independent.
+        const label=title()+(old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
+        if($("est-label").textContent!==label) $("est-label").textContent=label;
         $("state").dataset.old=old;
-        $("state").textContent=data?(old?"Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
+        $("state").textContent=data?(old?"Güncelleme bekleniyor · Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
     }
     function node(tag,text,cls) {
         const el=document.createElement(tag);
@@ -101,8 +100,7 @@
         const wipe=next?next.startTs+span:null;
         openedAt=latest?.startTs;
         refreshAt=wipe??Infinity;
-        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Açılış bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
-        $("est-label").textContent=title()+" · Tahmini açılış";
+        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Yeni kayıt bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
         $("sample").textContent=estimate?date(estimate)+" · "+samples+" aralık":"Yeterli geçmiş yok";
         $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
