@@ -215,7 +215,7 @@
         ui("link").hidden = ui("copy").hidden = true;
         ui("join").hidden = !id;
         ui("join").textContent = "Odaya katıl";
-        ui("note").textContent = id ? "Siyah taşlarla oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Kodu veya bağlantıyı paylaş. Maç boyunca bu sekmeyi açık tut.";
+        ui("note").textContent = id ? "Siyah taşlarla oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Kodu veya bağlantıyı paylaş.\nMaç boyunca sekmeyi açık tut.";
         status(id ? "Satranç daveti aldın." : "Oda kuruluyor…");
         render();
     }

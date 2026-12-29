@@ -40,8 +40,8 @@
 #chess fieldset:has(.chess-level:disabled) legend::after { content:" · Kilitli"; letter-spacing:.04em }
 #chess [hidden] { display:none !important }
 #match-controls { display:grid; gap:12px; min-width:0 }
-#match-link { width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }
-#match-note { color:#dedfca; line-height:1.5 }
+#match-link { text-overflow:ellipsis; width:100%; min-width:0; background:#04251e; border:1px solid #ebcb8b66; color:#ffedc9; padding:10px; border-radius:8px }
+#match-note { color:#dedfca; line-height:1.5; font-size:14px; text-align:center; text-wrap:balance; white-space:pre-line }
 .pawn-choice {
     margin:auto; padding:20px; width:min(370px,94vw); box-sizing:border-box;
     text-align:center; color:#ffe3a5; background:#0a392f; border:1px solid #d8ae68;
@@ -86,6 +86,10 @@ body:has(#chess.expanded.active) { overflow:hidden }
     }
 }
 
+.match-entry { display:grid; gap:10px; min-width:0 }
+.match-entry:has(#match-create[hidden]) { display:none }
+#chess .match-entry .room-code-entry { margin:0 }
+#chess .match-entry .room-code-entry button { min-height:44px }
 #match-create { position:relative; margin-top:clamp(16px, 3vh, 32px); overflow:visible }
 #match-create::before {
     content:"";
