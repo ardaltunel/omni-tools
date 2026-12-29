@@ -1,7 +1,7 @@
 #tn { width:min(94%,940px); margin:auto; padding:52px 0 28px; text-align:center; overflow-wrap:anywhere }
 #tn .tn-banner { display:flex; justify-content:center; align-items:center; gap:14px; color:var(--gold) }
 .tn-banner strong { font:italic bold clamp(38px,6cqw,68px)/1 Georgia,serif; text-shadow:0 3px #992945,0 6px 10px #0008 }
-.tn-banner span,#tn-role { font:700 12px system-ui; letter-spacing:.08em; text-transform:uppercase }
+#tn-role { font:700 12px system-ui; letter-spacing:.08em; text-transform:uppercase }
 #tn-status,#tn-audio-note { margin:12px auto; color:#f8d994; font-size:14px }
 #tn-entry,.tn-columns { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center; margin:32px 0 }
 #tn-entry .tabu-deck { width:min(61%,300px) }
@@ -137,7 +137,6 @@
 /* Team room and live play */
 #tn:has(#tn-connected:not([hidden])) { padding-top:28px }
 #tn .tn-banner strong { font-size:42px }
-#tn .tn-banner span { font-size:11px; padding:5px 9px; border-radius:15px; color:#91eddb; background:#66dfc013 }
 #tn .tn-box { background:var(--glass) }
 #tn #tn-lobby { margin-top:20px; gap:17px }
 #tn #tn-teams h3 { display:flex; align-items:center; justify-content:center; gap:9px; font:700 19px system-ui }
