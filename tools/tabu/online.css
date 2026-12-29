@@ -57,7 +57,17 @@
 #tn #tn-audio-note:not(:empty) { margin-top:10px }
 #tn-link { text-overflow:ellipsis }
 #tn #tn-entry p,#tn #tn-guide { text-wrap:balance }
-#tn .room-code-entry button { height:45px }
+#tn #tn-entry .room-code-entry button {
+    height:45px; padding:0 clamp(12px,1.4cqw,18px); border-radius:12px;
+    background:rgba(114,224,205,.12); border:1px solid rgba(143,232,215,.24);
+    color:#b2f3e5; box-shadow:none; text-shadow:none; font:600 15px system-ui;
+    transition:background-color .18s ease,border-color .18s ease;
+}
+#tn #tn-entry .room-code-entry button:enabled:hover {
+    background-color:rgba(114,224,205,.2); border-color:#8fe8d768; transform:none; filter:none;
+}
+#tn #tn-entry .room-code-entry button:enabled:active { background-color:#205052; transform:none }
+#tn #tn-entry .room-code-entry button:focus-visible { outline:2px solid #91eddb; outline-offset:3px }
 @container tabu (max-width:720px) {
     #tn:has(#tn-match:not([hidden])) .tn-banner { display:none }
     #tn:has(#tn-match:not([hidden])) #tn-status { margin:0 0 8px }
