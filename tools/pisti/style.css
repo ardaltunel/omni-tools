@@ -277,3 +277,30 @@
 @media (prefers-reduced-motion: reduce) {
     .pisti-shell *, .pisti-flight { animation: none !important; transition: none !important; }
 }
+
+#pisti-room-profile { display:flex; align-items:center; gap:12px; margin-bottom:16px; font:600 14px system-ui; color:#ffebbf }
+#pisti-room-name { flex:1; min-width:0; font:16px system-ui; padding:9px 12px; border-radius:10px; border:1px solid #dabc825c; background:#061d18; color:white }
+#pisti-room:has(#pisti-room-seating:not([hidden])) { width:min(500px,94vw); padding:20px }
+#pisti-room:has(#pisti-room-seating:not([hidden])) .pisti-room-fan { display:none }
+#pisti-room:has(#pisti-room-seating:not([hidden])) #pisti-room-status { margin:6px auto 12px; max-width:100%; font-size:13px }
+#pisti-room-seating { margin:0 0 14px }
+.pisti-lobby-felt { display:grid; position:relative; isolation:isolate; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; align-items:center; justify-items:center; padding:0 2px; }
+.pisti-lobby-felt::before { content:""; z-index:-1; position:absolute; inset:9% 10%; border-radius:50%; background:radial-gradient(#24795a,#0b493a); border:6px solid #62402c; box-shadow:0 0 0 2px #dda962, inset 0 0 0 1px #ffda8985,inset 0 4px 16px #001b18,0 8px 15px #001915 }
+#pisti-room .pisti-lobby-felt button { display:grid; gap:4px; width:min(34%,138px); grid-column:1/-1; background:linear-gradient(#1e4136,#102d24); border:1px solid #e6bc79; color:#ffde9e; padding:8px 2px; box-shadow:0 4px 9px #001a1690; min-width:0 }
+#pisti-room .pisti-lobby-felt button:disabled { opacity:1; cursor:default }
+#pisti-room .pisti-lobby-felt button[data-empty=true] { border-style:dashed; background:#0a3029 }
+#pisti-room .pisti-lobby-felt button[aria-pressed=true] { outline:3px solid #fff; outline-offset:2px }
+#pisti-room .pisti-lobby-felt button:nth-of-type(even) { grid-row:2; grid-column:2; justify-self:end; width:69%; color:#90e8f3; border-color:#86d9e5 }
+#pisti-room .pisti-lobby-felt #pisti-room-chair-3 { grid-column:1; justify-self:start }
+#pisti-room-chair-2 { grid-row:1 }
+#pisti-room-chair-0 { grid-row:3 }
+#pisti-room-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font:600 12px system-ui; color:#fff3d3 }
+.pisti-lobby-felt small { font-size:11px }
+.pisti-lobby-felt span { color:white; font-size:clamp(12px,3vw,14px); overflow-wrap:anywhere }
+#pisti-room-roster { color:#dfede7; margin:12px 0; font:13px system-ui; overflow-wrap:anywhere }
+.pisti-lobby-actions { display:flex; gap:6px; justify-content:center }
+#pisti-room .pisti-lobby-actions button { flex:auto; font-size:13px; min-height:42px }
+#pisti-room .pisti-lobby-actions button:not(.pisti-primary-button) { color:#ffebbf; background:#062920; border:1px solid #dab98a61 }
+#pisti-room .pisti-lobby-actions button:disabled { opacity:.52 }
+#pisti-room:has(#pisti-room-seating:not([hidden])) .pisti-dialog-actions { margin-top:10px }
+.pisti-table[data-players="4"] .pisti-seat-name { max-width:min(20cqw,155px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }

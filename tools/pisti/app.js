@@ -228,6 +228,19 @@
                 <div class="pisti-room-fan" aria-hidden="true">${cards.svg(null)}${cards.svg({suit:"spades",rank:"A"})}${cards.svg({suit:"hearts",rank:"A"})}</div>
                 <h3 id="pisti-room-title">Arkadaşla oyna</h3>
                 <p id="pisti-room-status" role="status"></p>
+                <label id="pisti-room-profile">Masa adın <input id="pisti-room-name" maxlength="14" placeholder="İsteğe bağlı" autocomplete="off"></label>
+                <section id="pisti-room-seating" hidden>
+                    <div class="pisti-lobby-felt">
+                        <strong id="pisti-room-center"></strong>
+                        ${[0,1,2,3].map(i => `<button type="button" id="pisti-room-chair-${i}"><small>${i%2?"B":"A"} Takımı</small><span></span></button>`).join("")}
+                    </div>
+                    <div id="pisti-room-roster"></div>
+                    <div class="pisti-lobby-actions">
+                        <button type="button" id="pisti-room-stand">Kalk</button>
+                        <button type="button" id="pisti-room-shuffle">Rastgele eşleştir</button>
+                        <button type="button" class="pisti-primary-button" id="pisti-room-start">Oyunu başlat</button>
+                    </div>
+                </section>
                 <fieldset id="pisti-room-settings">
                     <legend>Masa düzeni</legend>
                     <div class="pisti-room-points room-size">
@@ -279,7 +292,7 @@
         let controller;
         let renderedScores = null;
         let renderedCounts = null;
-        const names = (game) => game.mode === "teams" ? ["Sen", "Rakip 1", "Eşin", "Rakip 2"] : ["Sen", "Rakip"];
+        const names = (game) => game.playerNames || (game.mode === "teams" ? ["Sen", "Rakip 1", "Eşin", "Rakip 2"] : ["Sen", "Rakip"]);
         const teams = (game) => game.mode === "teams" ? ["Sen & Eşin", "Rakip Takım"] : ["Sen", "Rakip"];
         const teamOf = (seat, game) => game.mode === "teams" ? seat % 2 : seat;
         const live = () => panel.classList.contains("active") && !document.hidden && !get("captures-dialog").open && !get("setup").open && !get("room").open;
@@ -357,6 +370,7 @@
                 seat.dataset.team = String(teamOf(index, game));
                 const meta = seat.querySelector(".pisti-seat-meta");
                 const name = element("span", "pisti-seat-name", names(game)[index]);
+                if (game.playerNames && index === 2) name.prepend("Eşin · ");
                 if (game.dealer === index) {
                     const marker = element("small", "pisti-dealer-marker", "D");
                     marker.title = "Kartları dağıtan oyuncu";

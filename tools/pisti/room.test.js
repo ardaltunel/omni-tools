@@ -20,7 +20,7 @@ async function host(size) {
     };
     vm.runInNewContext(fs.readFileSync(__dirname + "/room.js","utf8"),sandbox);
     const get = id => room[id] ||= {
-        addEventListener(){}, replaceChildren(){}, close(){}, showModal(){},
+        dataset:{},setAttribute(){},prepend(){},addEventListener(){}, replaceChildren(){}, close(){}, showModal(){},
         querySelector: selector => ({value:selector.includes("target") ? 51 : size})
     };
     sandbox.window.OmniPistiRoom({
@@ -41,17 +41,23 @@ async function host(size) {
         conn.emit("open");
         return conn;
     }
-    return {join,controller};
+    return {join,controller,get};
 }
 
 for (const size of [2,4]) test(`Pişti online: ${size} seats, privacy, turn order and unanimous replay`, async () => {
-    const {join,controller} = await host(size);
+    const {join,controller,get} = await host(size);
     const guests = [];
     for (let i=1; i<size; i++) {
         guests.push(join(i));
-        if (i<size-1) assert.equal(guests[0].last.type,"waiting");
+        if (i<size-1) assert.equal(guests[0].last.type,"seating");
     }
     assert.equal(join(9).last.type,"busy");
+    if (size === 4) {
+        get("room-start").onclick();
+        assert.equal(guests[0].last.type,"seating");
+        guests.forEach((c,i)=>c.emit("data",{type:"sit",index:i+1}));
+        get("room-start").onclick();
+    }
     const views = () => [controller.getView(), ...guests.map(c=>c.last.game)];
     const hands = views().flatMap(v=>v.hand.map(c=>c.id));
     assert.equal(new Set(hands).size,size*4);
@@ -93,4 +99,41 @@ for (const size of [2,4]) test(`Pişti online: ${size} seats, privacy, turn orde
     }
     assert.equal(controller.getView().moveNumber,0);
     assert.equal(controller.getView().handCounts.length,size);
+});
+
+test("Four players choose empty chairs, stand up, shuffle and swap before dealing", async () => {
+    const {join,controller,get} = await host(4);
+    const a = join(1), b = join(2), c = join(3);
+    const sit = (conn,index) => conn.emit("data",{type:"sit",index});
+    const chairs = () => Array.from(a.last.chairs);
+    sit(a,2);
+    sit(b,2);
+    sit(b,4);
+    assert.deepEqual(chairs(),[0,null,1,null]);
+    sit(a,-1);
+    assert.deepEqual(chairs(),[0,null,null,null]);
+    b.close();
+    get("room-shuffle").onclick();
+    assert.deepEqual(chairs(),[0,null,null,null]);
+    const replacement = join(4);
+    get("room-shuffle").onclick();
+    assert.deepEqual(chairs().sort(),[0,1,2,3]);
+    const before = chairs();
+    get("room-chair-0").onclick();
+    get("room-chair-1").onclick();
+    assert.deepEqual(chairs(),[before[1],before[0],before[2],before[3]]);
+    const seats = chairs();
+    const partner = seats[(seats.indexOf(0)+2)%4];
+    get("room-start").onclick();
+    const view = controller.getView();
+    assert.equal(view.playerNames[2],"Oyuncu " + (partner+1));
+    const player = [null,a,replacement,c][partner];
+    assert.equal(player.last.game.playerNames[2],"Oyuncu 1");
+    sit(player,-1);
+    assert.equal(player.last.type,"state");
+    player.close();
+    assert.equal(join(5).last.type,"busy");
+    const back = join(partner === 2 ? 4 : partner);
+    assert.equal(back.last.game.playerNames[2],"Oyuncu 1");
+    assert.deepEqual(back.last.game.hand,player.last.game.hand);
 });
