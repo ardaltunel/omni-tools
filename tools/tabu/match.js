@@ -1,11 +1,11 @@
 (function (root) {
     "use strict";
-    const normalize = text => text.toLocaleLowerCase("tr").normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
     function create(cards, host, now = Date.now) {
         const players = [{...host, team:0, online:true}];
         const settings = {seconds:60, target:20, passes:3};
         let phase = "lobby", round = 0, scores = [0,0], stats, deck = [], card;
-        let deadline, remaining, revision = 0, feedback = "", chat = [], tie = false;
+        let deadline, remaining, revision = 0, feedback = "", tie = false;
         const team = () => round % 2;
         const members = side => players.filter(p => p.team === side);
         const speaker = side => {
@@ -72,7 +72,7 @@
             if (type === "reset" && hostAction) {
                 for (let i=players.length-1;i>0;i--) if (!players[i].online) players.splice(i,1);
                 phase = "lobby";
-                round = 0; scores = [0,0]; tie = false; chat = []; feedback = "";
+                round = 0; scores = [0,0]; tie = false; feedback = "";
                 revision++;
                 return true;
             }
@@ -92,7 +92,7 @@
             if (!all || data.revision !== revision) return false;
             const tells = id === speaker(team()), judges = id === speaker(1-team());
             if (phase === "summary" && type === "next" && hostAction) {
-                round++; phase = "ready"; feedback = ""; chat = []; revision++;
+                round++; phase = "ready"; feedback = ""; revision++;
                 return true;
             }
             if (phase === "ready" && tells && type === "begin") {
@@ -108,23 +108,13 @@
             if (phase !== "play") return false;
             if (type === "pause" && hostAction) { pause(); return true; }
             if (tells && (type === "correct" || type === "pass") || judges && type === "taboo") return score(type);
-            if (type !== "chat" || p.team !== team() || typeof value !== "string") return false;
-            const text = value.trim().slice(0,140);
-            if (!text) return false;
-            const words = normalize(text);
-            if (tells && [card.word,...card.forbidden].some(w=>(" "+words+" ").includes(" "+normalize(w)+" "))) {
-                return score("taboo");
-            }
-            chat.push({name:p.name,text});
-            chat = chat.slice(-10);
-            if (!tells && words === normalize(card.word)) return score("correct");
-            return true;
+            return false;
         }
         function view(id) {
             const narrator = speaker(team()), judge = speaker(1-team());
             const reveal = phase === "play" && (id === narrator || id === judge);
             return {phase,round,team:team(),scores:[...scores],settings:{...settings},revision,
-                players:players.map(p=>({...p})), narrator,judge,me:id, feedback,chat, tie,
+                players:players.map(p=>({...p})), narrator,judge,me:id, feedback, tie,
                 stats:stats && {...stats},card:reveal ? card : null,
                 ms:phase === "play" ? Math.max(0,deadline-now()) : phase === "pause" ? remaining : 0};
         }

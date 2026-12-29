@@ -43,15 +43,14 @@ test("Roles see different cards, only the assigned judge can penalize, stale act
     assert.deepEqual(game.view(0).scores,[-1,0]);
 });
 
-test("Written clues detect forbidden terms and guesses match Turkish case",()=>{
+test("Legacy text messages cannot change the card or the score",()=>{
     const {game,send}=setup();
     send(0,"start"); send(0,"begin");
-    send(0,"chat","Bu bir "+game.view(0).card.forbidden[0]+"!");
-    assert.equal(game.view(0).scores[0],-1);
-    assert(!game.view(2).chat.length);
-    send(2,"chat",game.view(0).card.word.toLocaleUpperCase("tr"));
-    assert.equal(game.view(2).scores[0],0);
-    assert(!send(3,"chat","..."));
+    const before=game.view(0);
+    assert(!send(0,"chat",before.card.forbidden[0]));
+    assert(!send(2,"chat",before.card.word));
+    assert(!("chat" in before));
+    assert.deepEqual(game.view(0),before);
 });
 
 test("Disconnect freezes remaining time, host resumes, turns rotate, both teams get equal rounds",()=>{

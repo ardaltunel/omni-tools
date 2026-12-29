@@ -121,8 +121,8 @@
         r.peer?.destroy();
         el("entry").hidden = false;
         el("connected").hidden = true;
-        el("word").textContent = el("text").value = el("audio-note").textContent = "";
-        el("history").replaceChildren();
+        el("word").textContent = el("audio-note").textContent = "";
+
         el("forbidden").replaceChildren();
         if (invite) history.replaceState(history.state,"",location.pathname+location.search);
         invite = null;
@@ -252,16 +252,6 @@
     el("settings").onchange = ()=>send("settings",{
         seconds:+el("seconds").value,target:+el("target").value,passes:+el("passes").value
     });
-    const syncSend = () => el("chat").querySelector("button").disabled = !el("text").value.trim();
-    el("text").oninput = syncSend;
-    el("chat").onsubmit = event=>{
-        event.preventDefault();
-        if (!el("text").value.trim()) return;
-        send("chat",el("text").value.trim());
-        el("text").value = "";
-        syncSend();
-        el("text").focus({preventScroll:true});
-    };
     const action = type => panel.querySelector('[data-tn="'+type+'"]');
     const item = text => {
         const li = document.createElement("li");
@@ -275,7 +265,7 @@
         if (panel.closest(".active") && seconds!==lastSecond && seconds<=5 && seconds) window.tabuLocal.playSound("warning");
         lastSecond = seconds;
     }
-    let lastMessages;
+
     function render(v) {
         const r = room;
         clearTimeout(r.timeout);
@@ -296,10 +286,9 @@
         status(missing.length ? missing.map(p=>p.name).join(", ")+" için yeniden bağlantı bekleniyor." :
             (host?"Oda sahibi · ":"")+me.name+" · "+teams[me.team]+" takımı");
         if (lobby) {
-            el("word").textContent = el("text").value = "";
+            el("word").textContent = "";
             el("forbidden").replaceChildren();
-            lastMessages = undefined;
-            el("history").replaceChildren();
+
             for (const i of [0,1]) {
                 const members = v.players.filter(p=>p.team===i);
                 el("list"+i).replaceChildren(...members.map(p=>item(p.name+(p===me?" · Sen":""))));
@@ -318,18 +307,17 @@
             return;
         }
         const paused = v.phase==="pause";
-        const match = el("match");
-        if (paused && prev?.phase==="play") {
-            for (const id of ["face","desk"]) {
-                const box = el(id);
-                box.style.setProperty("--held-height",box.getBoundingClientRect().height+"px");
-            }
-        } else if (!paused) {
-            for (const id of ["face","desk"]) el(id).style.removeProperty("--held-height");
+        const face = el("face");
+        const returning = paused && prev?.phase!=="play" && prev?.phase!=="pause";
+        el("match").dataset.phase = v.phase;
+        el("veil").hidden = !paused;
+        for (const child of face.children) {
+            if (child!==el("veil")) child.inert = paused;
         }
-        match.dataset.phase = v.phase;
-        if (prev?.revision!==v.revision && !paused && !(playing && prev?.phase==="pause")) el("text").value="";
-        syncSend();
+        el("stats").hidden = v.phase==="ready";
+        el("hits").textContent = v.stats?.correct ?? 0;
+        el("fouls").textContent = v.stats?.taboo ?? 0;
+        el("skips").textContent = v.stats?.pass ?? 0;
         el("red").textContent = v.scores[0];
         el("blue").textContent = v.scores[1];
         el("round").textContent = (v.tie?"Uzatma":"Tur")+" "+(v.round+1)+" · "+teams[v.team];
@@ -341,22 +329,24 @@
         }
         if (panel.closest(".active") && prev?.phase==="play" && ["summary","end"].includes(v.phase)) window.tabuLocal.playSound("time");
         el("role").textContent = tells?"Anlatıcı sensin":judges?"Hakem sensin":active?"Tahmin sırası sende":"İzleyici";
-        el("face").classList.toggle("revealed",!!v.card);
-        el("forbidden").replaceChildren(...(v.card?.forbidden || []).map(item));
+        // Freeze the current card in place. A reconnect during pause has no card data.
+        if (!paused || returning) {
+            face.classList.toggle("revealed",!!v.card || (returning && (tells || judges)));
+            el("forbidden").replaceChildren(...(v.card?.forbidden || []).map(item));
+        }
         let title,guide,clock;
         if (playing) {
             deadline = performance.now()+v.ms;
             title = v.card?.word || (active?"Kelimeyi bul":"Rakip anlatıyor");
             guide = tells?"Yasaklı kelimeleri kullanmadan anlat. Sesli doğru tahmini onayla." :
-                judges?"Yasaklı kelime duyarsan Tabu’ya bas." : active?"Sesli tahmin et veya cevabı yaz.":"Bu tur kartı yalnızca anlatıcı ve hakem görür.";
+                judges?"Yasaklı kelime duyarsan Tabu’ya bas." : active?"Tahminini sesli söyle.":"Bu tur kartı yalnızca anlatıcı ve hakem görür.";
             updateClock();
         } else if (v.phase==="ready") {
             title = tells?"Hazır mısın?":who(v.narrator)+" anlatacak";
             guide = "Doğru +1, Tabu −1. "+v.settings.passes+" pas hakkı. Hedef "+v.settings.target+" puan. Süreyi anlatıcı başlatır.";
             clock = v.settings.seconds+" sn";
         } else if (v.phase==="pause") {
-            title = "Oyun duraklatıldı";
-            guide = missing.length ? "Oyuncuların yeniden bağlanması bekleniyor." : host ? "Süre kaldığı yerden devam edecek." : "Oda sahibinin oyunu sürdürmesi bekleniyor.";
+            el("veil").textContent = missing.length ? "Oyuncu bekleniyor" : "Oyun duraklatıldı";
             clock = Math.ceil(v.ms/1000)+" sn";
         } else {
             title = v.phase==="end" ? teams[Number(v.scores[1]>v.scores[0])]+" kazandı!" : "Tur tamamlandı";
@@ -364,14 +354,17 @@
             clock = v.phase==="end"?"Final":"Süre doldu";
         }
         if (clock) el("clock").textContent = clock;
-        el("word").textContent = title;
-        el("guide").textContent = guide;
+        if (!paused || returning) {
+            el("word").textContent = title || "";
+            el("guide").textContent = guide || "";
+        }
         const allowed = {
             begin:v.phase==="ready" && tells, correct:playing && tells, pass:playing && tells,
             taboo:playing && judges, next:v.phase==="summary" && host, pause:playing && host,
-            resume:v.phase==="pause" && host, reset:host && !playing
+            resume:v.phase==="pause" && host, reset:host
         };
         for (const [type,show] of Object.entries(allowed)) {
+            if (paused && !returning && face.contains(action(type))) continue;
             action(type).hidden = !show;
             action(type).disabled = !!missing.length && type!=="reset";
         }
@@ -380,26 +373,7 @@
             action("pass").textContent = "Pas · "+left;
             action("pass").disabled = left<=0;
         }
-        const history = el("history");
-        const messages = JSON.stringify(v.chat);
-        if (!prev || lastMessages!==messages) {
-            lastMessages = messages;
-            history.replaceChildren(...v.chat.map(msg=>{
-                const row = document.createElement("p");
-                const author = document.createElement("b");
-                author.textContent = msg.name;
-                row.append(author,document.createTextNode(msg.text));
-                return row;
-            }));
-            history.scrollTop = history.scrollHeight;
-        }
-        el("empty").textContent = paused ? "Mesajlaşma duraklatıldı." :
-            !playing ? "Bu turda henüz mesaj yok." :
-            tells ? "İlk ipucunu yaz veya mikrofonu açarak anlat." :
-            active ? "Anlatıcıyı dinle ve tahminini yaz." : "Takımın yazılı ipuçları ve tahminleri burada görünecek.";
-        el("chat").hidden = !playing || !active;
-        el("text").placeholder = tells?"İpucu yaz…":"Tahminini yaz…";
-        el("text").setAttribute("aria-label",tells?"İpucu yaz":"Tahminini yaz");
+
     }
     mode(true);
 })();
