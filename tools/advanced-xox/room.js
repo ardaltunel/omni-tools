@@ -20,7 +20,12 @@
     }
 
 
+    const codes = OmniRoomCode.mount("xox", ui, id => {
+        enter(id);
+        connect(room);
+    });
     function layout(online) {
+        codes.entry.hidden = online;
         for (const el of panel.querySelectorAll(".xox-options,.xox-mode,#xox-restart,#xox-create")) el.hidden = online;
         ui("controls").hidden = !online;
         ui("link").hidden = ui("copy").hidden = ui("again").hidden = true;
@@ -37,7 +42,7 @@
         layout(true);
         ui("join").hidden = !id;
         ui("join").textContent = "Odaya katıl";
-        ui("note").textContent = id ? "O ile oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Bağlantıyı arkadaşına gönder ve sekmeyi açık tut.";
+        ui("note").textContent = id ? "O ile oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Kodu veya bağlantıyı paylaş ve sekmeyi açık tut.";
         status(id ? "XOX daveti aldın." : "Oda kuruluyor…");
     }
     function refresh() {
@@ -165,7 +170,7 @@
         try {
             await loadPeer();
             if (room !== r || r.timer !== timer || !ui("join").hidden) return;
-            const peer = r.peer = new Peer(host ? "xox-"+random() : undefined,{secure:true});
+            const peer = r.peer = new Peer(host ? OmniRoomCode.create("xox") : undefined,{secure:true});
             peer.on("error",() => {
                 if (r.peer === peer && !r.ready) timeout();
             });
@@ -182,6 +187,7 @@
                     clearTimeout(r.timer);
                     const url = new URL("gelismis-xox",document.baseURI);
                     url.hash = "oda=" + id;
+                    codes.show(id);
                     ui("link").value = url.href;
                     ui("link").hidden = ui("copy").hidden = false;
                     ui("copy").textContent = "Bağlantıyı kopyala";
@@ -220,7 +226,7 @@
         resetAdvancedXox();
     };
     window.addEventListener("DOMContentLoaded",() => {
-        const invite = /^#oda=(xox-[a-f0-9]{32})$/.exec(location.hash);
-        if (invite && (/\/gelismis-xox\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("tool") === "gelismis-xox")) enter(invite[1]);
+        const invite = OmniRoomCode.invite("xox");
+        if (invite && (/\/gelismis-xox\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("tool") === "gelismis-xox")) enter(invite);
     });
 })();

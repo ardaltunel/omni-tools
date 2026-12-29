@@ -229,7 +229,12 @@
                 <h3 id="pisti-room-title">Arkadaşla oyna</h3>
                 <p id="pisti-room-status" role="status"></p>
                 <fieldset id="pisti-room-settings">
-                    <legend>Hedef puan</legend>
+                    <legend>Masa düzeni</legend>
+                    <div class="pisti-room-points room-size">
+                        <label><input type="radio" name="pisti-room-size" value="2" checked><span>2 kişi</span></label>
+                        <label><input type="radio" name="pisti-room-size" value="4"><span>4 kişi · Eşli</span></label>
+                    </div>
+                    <div class="room-target-label">Hedef puan</div>
                     <div class="pisti-room-points">
                         ${[51,101,151].map(n => `<label><input type="radio" name="pisti-room-target" value="${n}" ${n===51?"checked":""}><span>${n}</span></label>`).join("")}
                     </div>

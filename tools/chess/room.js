@@ -21,7 +21,12 @@
         });
     }
 
+    const codes = OmniRoomCode.mount("omni", ui, id => {
+        enter(id);
+        connect(room);
+    });
     function layout(online) {
+        codes.entry.hidden = online;
         for (const el of [byId("chess-board"), byId("chess-new"), ui("create"), document.querySelector("#chess fieldset")]) el.hidden = online;
         board.hidden = ui("controls").hidden = !online;
         byId("chess-bot-text").previousElementSibling.textContent = online ? "Sen" : "Bot";
@@ -210,7 +215,7 @@
         ui("link").hidden = ui("copy").hidden = true;
         ui("join").hidden = !id;
         ui("join").textContent = "Odaya katıl";
-        ui("note").textContent = id ? "Siyah taşlarla oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Arkadaşına bağlantıyı gönder. Maç boyunca bu sekmeyi açık tut.";
+        ui("note").textContent = id ? "Siyah taşlarla oynayacaksın. Yalnızca güvendiğin kişilerle bağlan." : "Kodu veya bağlantıyı paylaş. Maç boyunca bu sekmeyi açık tut.";
         status(id ? "Satranç daveti aldın." : "Oda kuruluyor…");
         render();
     }
@@ -290,7 +295,7 @@
         try {
             await loadPeer();
             if (room !== r || r.timer !== timer || !ui("join").hidden) return;
-            const peer = r.peer = new Peer(host ? "omni-"+random() : undefined,{secure:true});
+            const peer = r.peer = new Peer(host ? OmniRoomCode.create("omni") : undefined,{secure:true});
             peer.on("error",() => {
                 if (r.peer === peer && !r.ready) timeout();
             });
@@ -307,6 +312,7 @@
                     clearTimeout(r.timer);
                     const url = new URL("satranc",document.baseURI);
                     url.hash = "oda=" + id;
+                    codes.show(id);
                     ui("link").value = url.href;
                     ui("link").hidden = ui("copy").hidden = false;
                     ui("copy").textContent = "Bağlantıyı kopyala";
@@ -344,7 +350,7 @@
         window.initChessTool();
     };
     window.addEventListener("DOMContentLoaded",() => {
-        const invite = /^#oda=(omni-[a-f0-9]{32})$/.exec(location.hash);
-        if (invite && (/\/satranc\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("tool") === "satranc")) enter(invite[1]);
+        const invite = OmniRoomCode.invite("omni");
+        if (invite && (/\/satranc\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("tool") === "satranc")) enter(invite);
     });
 })();

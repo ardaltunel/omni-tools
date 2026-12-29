@@ -1,0 +1,46 @@
+.tool-panel .room-code-entry, .tool-panel .room-code-share {
+    display:grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap:8px;
+    align-items:center;
+    min-width:0;
+    width:100%;
+}
+.tool-panel .room-code-entry[hidden], .room-code-share:has(+ input[hidden]) { display:none !important; }
+.tool-panel .room-code-entry { margin-top:10px; }
+.tool-panel .room-code-share {
+    padding:10px;
+    border:1px solid #efd09955;
+    background:#03191366;
+    border-radius:12px;
+}
+.tool-panel .room-code-share label { color:#e8d8b4; font:600 12px system-ui; text-align:left; }
+.tool-panel .room-code-share label input {
+    display:block; width:100%; padding:0; min-width:0; height:auto;
+    color:#ffdf9d; font:700 clamp(16px,2vw,20px) monospace;
+    background:none; border:0; letter-spacing:.04em;
+}
+.tool-panel .room-code-entry input {
+    width:100%; min-width:0; height:44px; padding:0 10px;
+    font:600 16px monospace; color:#fff5dc; text-transform:uppercase;
+    border:1px solid #efd09966; border-radius:10px; background:#03191399;
+}
+.tool-panel .room-code-entry input::placeholder { text-transform:none; font:14px system-ui; color:#c8d9cf; }
+.tool-panel :is(.room-code-entry,.room-code-share) button {
+    width:auto; padding:8px 12px; font:600 14px system-ui;
+    color:#ffe4ae; border:1px solid #efd09966; border-radius:10px; background:#fff1;
+}
+.tool-panel :is(.room-code-entry,.room-code-share) button:hover { background:#ffe3a824; }
+#pisti-room .room-code-entry { margin:20px 0 0; border-top:1px solid #ebca8840; padding-top:16px; }
+#pisti-room .room-code-share { margin-bottom:14px; }
+#pisti-room .room-code-entry button, #pisti-room .room-code-share button { grid-column:auto; padding-inline:10px; }
+#pisti-room .room-size { grid-template-columns:1fr 1fr; margin-bottom:16px; }
+#pisti-room .room-size span { font-size:16px; }
+#pisti-room { max-height:92dvh; overflow:auto; }
+#pisti-room:has(.room-code-entry:not([hidden])) .pisti-room-fan { display:none; }
+#pisti-room:has(.room-code-entry:not([hidden])) .pisti-dialog-actions { margin-top:16px; }
+@media (max-width:420px) {
+    #pisti-room { padding:18px; }
+    .tool-panel .room-code-share { padding:7px; gap:4px; }
+}
+.room-target-label { font:600 14px system-ui; margin-bottom:10px; color:#ffe6b4; }
