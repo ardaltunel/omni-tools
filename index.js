@@ -303,6 +303,7 @@ function initializeAppSearch(cards) {
         navItem: item,
         homeCard: cards[index],
         category: getAppHomeCategory(item.dataset.category).id,
+        onlineSizes: item.dataset.onlineSizes?.split(" "),
         searchText: normalizeAppSearchText([
             item.querySelector("span")?.textContent || item.textContent,
             item.dataset.tool,
@@ -357,11 +358,13 @@ function initializeAppSearch(cards) {
     const filterApps = (value = "") => {
         const rawValue = String(value);
         const query = normalizeAppSearchText(rawValue.trim());
+        const size = query.match(/(?:^| )(\d+) kisi(?:lik)?(?: |$)/)?.[1];
         const queryTokens = query.split(" ").filter(Boolean);
         let visibleCount = 0;
 
-        searchableItems.forEach(({ homeCard, searchText, category }) => {
-            const matchesQuery = !query || queryTokens.every((token) => searchText.includes(token));
+        searchableItems.forEach(({ homeCard, searchText, category, onlineSizes }) => {
+            const matchesQuery = (!size || !onlineSizes || onlineSizes.includes(size))
+                && queryTokens.every((token) => searchText.includes(token));
             const matchesCategory = activeCategories.size === 0 || activeCategories.has(category);
             const isMatch = matchesQuery && matchesCategory;
             if (homeCard) homeCard.hidden = !isMatch;
