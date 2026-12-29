@@ -2,10 +2,11 @@ name: ROB RUN server cache
 on:
   workflow_dispatch:
   schedule:
-    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
+    - cron: '*/5 * * * *'
   push:
     branches: [main]
     paths:
+      - 'tools/rob-run/tracker.js'
       - 'scripts/rob-run*.cjs'
       - '.github/workflows/rob-run.yml'
 permissions:

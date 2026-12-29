@@ -34,7 +34,8 @@ async function collect(region,type,previous,get) {
     const active = first.servers.slice();
     for (let i=2; i<=first.pages; i++) {
         const page = await get(i);
-        check(page.total === first.total && page.region.fetchedAt === fetchedAt, "Snapshot changed during pagination");
+        check(page.total === first.total && Math.abs(page.region.fetchedAt-fetchedAt)<=120000, "Snapshot changed during pagination");
+        check(active.at(-1).startTs >= page.servers[0].startTs, "Pages out of order");
         active.push(...page.servers);
     }
     check(active.length === first.total && new Set(active.map(key)).size === first.total, "Partial snapshot");
@@ -56,10 +57,11 @@ async function main(dir) {
     const state = read("state.json",{groups:{}});
     if (state.retryAt > Date.now()) return;
     let throttle = 0, failed = false;
-    for (const region of ["na","eu"]) for (const type of ["veterans","first-timers"]) {
+    for (const type of ["first-timers","veterans"]) for (const region of ["eu","na"]) {
         const group = region+"-"+type, file = group+".json";
         const prior = read(file,null);
-        if (state.retryAt > Date.now() || Date.now() < (state.groups[group]?.checked || 0)+interval) continue;
+        const started = Date.now();
+        if (state.retryAt > started || started < (state.groups[group]?.checked || 0)+interval) continue;
         try {
             const snapshot = await collect(region,type,prior,async page=>{
                 await wait(Math.max(0,throttle-Date.now()));
@@ -75,11 +77,11 @@ async function main(dir) {
                 return validate(await response.json(),region,type,page);
             });
             write(file,snapshot);
-            state.groups[group]={checked:Date.now(),at:snapshot.at,ok:true};
+            state.groups[group]={checked:started,at:snapshot.at,ok:true};
             console.log(group,snapshot.rows.length,"records",new Date(snapshot.at).toISOString());
         } catch(error) {
             failed = true;
-            state.groups[group]={checked:Date.now(),at:prior?.at||null,ok:false};
+            state.groups[group]={checked:started,at:prior?.at||null,ok:false};
             console.warn(group,error.message);
         }
     }
