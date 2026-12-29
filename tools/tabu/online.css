@@ -240,3 +240,18 @@
 @media (prefers-reduced-motion:reduce) {
     #tn #tn-face,#tn #tn-face > * { transition:none; animation:none; transform:none }
 }
+
+#tn #tn-confirm {
+    width:min(400px,calc(100% - 32px)); margin:auto; padding:clamp(20px,4vw,30px);
+    background:linear-gradient(145deg,#1d4253,#0d2137); color:#fff;
+    border:1px solid #edcd904f; border-radius:22px; box-shadow:0 20px 65px #020b1b88;
+    text-align:center;
+}
+#tn-confirm::backdrop { background:#020e1cb8; backdrop-filter:blur(5px) }
+#tn #tn-confirm h3 { font-size:clamp(21px,4vw,26px); line-height:1.2 }
+#tn #tn-confirm p { margin:12px auto 24px; color:#d5e4ed; text-wrap:balance }
+#tn-confirm > div { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+#tn #tn-confirm button { min-height:46px; padding:8px; font-size:15px; border-radius:12px }
+#tn #tn-confirm button:focus-visible { outline:2px solid #93f1df; outline-offset:3px }
+#tn #tn-finish { color:white; background:#ae2c48; border-color:#ff8b9e66; box-shadow:0 3px #6c172c }
+#tn #tn-finish:hover { background:#c53452 }

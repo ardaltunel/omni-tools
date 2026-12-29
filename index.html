@@ -126,7 +126,7 @@
     <link rel="stylesheet" href="tools/milyoner-bilgi-yarismasi/studio.css?v=3">
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
-    <link rel="stylesheet" href="tools/tabu/online.css?v=4">
+    <link rel="stylesheet" href="tools/tabu/online.css?v=5">
 </head>
 
 <body class="is-app-home">
@@ -5605,6 +5605,14 @@ Disallow:</code></pre>
                             <button id="tn-local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Aynı cihazda oyna</button>
                         </div>
                     </div>
+                    <dialog id="tn-confirm" aria-labelledby="tn-confirm-title" aria-describedby="tn-confirm-note">
+                        <h3 id="tn-confirm-title">Maç bitsin mi?</h3>
+                        <p id="tn-confirm-note">Herkes lobiye dönecek ve skorlar sıfırlanacak.</p>
+                        <div>
+                            <button id="tn-cancel" autofocus>Vazgeç</button>
+                            <button id="tn-finish">Maçı bitir</button>
+                        </div>
+                    </dialog>
                     <div id="tn-connected" hidden>
                         <div class="tn-bar">
                             <button id="tn-mic" aria-pressed="false">Mikrofonu aç</button>
@@ -6349,7 +6357,7 @@ Disallow:</code></pre>
     <script src="tools/tabu/cards.js?v=1"></script>
     <script src="tools/tabu/script.js?v=12"></script>
     <script src="tools/tabu/match.js?v=2"></script>
-    <script src="tools/tabu/online.js?v=3"></script>
+    <script src="tools/tabu/online.js?v=4"></script>
     <script src="tools/uzanti-donusturucu/registry.js?v=8"></script>
     <script src="tools/uzanti-donusturucu/services.js?v=2"></script>
     <script src="tools/uzanti-donusturucu/adapters.js?v=3"></script>

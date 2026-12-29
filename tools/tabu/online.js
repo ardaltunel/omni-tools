@@ -9,6 +9,13 @@
     const status = message => el("status").textContent = message;
     const codes = OmniRoomCode.mount("tabu", el, connect);
 
+    const resetDialog = el("confirm");
+    el("cancel").onclick = () => resetDialog.close();
+    el("finish").onclick = () => {
+        resetDialog.close();
+        if (room?.game && view?.phase!=="lobby") send("reset");
+    };
+
     function mode(online) {
         panel.hidden = !online;
         local.hidden = online;
@@ -114,6 +121,7 @@
         if (!room) return;
         const r = room;
         stopMic();
+        resetDialog.close();
         room = view = null;
         clearTimeout(r.timeout);
         clearInterval(r.timer);
@@ -246,7 +254,10 @@
     }
     panel.querySelectorAll("[data-tn]").forEach(button=>button.onclick=()=>{
         const type = button.dataset.tn;
-        if (type==="reset" && view.phase!=="end" && !confirm("Maç sonlandırılıp lobiye dönülsün mü?")) return;
+        if (type==="reset" && view.phase!=="end") {
+            resetDialog.showModal();
+            return;
+        }
         send(type,Number(button.dataset.side));
     });
     el("settings").onchange = ()=>send("settings",{
@@ -271,6 +282,7 @@
         clearTimeout(r.timeout);
         const prev = view;
         view = v;
+        if (v.phase==="lobby" || v.phase==="end") resetDialog.close();
         syncCalls();
         const host = !!r.game;
         const me = v.players.find(p=>p.id===v.me);
