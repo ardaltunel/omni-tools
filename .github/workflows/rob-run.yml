@@ -1,0 +1,41 @@
+name: ROB RUN server cache
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/rob-run*.cjs'
+      - '.github/workflows/rob-run.yml'
+permissions:
+  contents: write
+concurrency:
+  group: rob-run-cache
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test scripts/rob-run.test.cjs
+      - name: Load last successful snapshots
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/rob-run-data; then
+            git fetch origin refs/heads/rob-run-data
+            git worktree add --detach cache FETCH_HEAD
+          else
+            test $? -eq 2
+            git worktree add --detach cache HEAD
+            git -C cache switch --orphan rob-run-data
+          fi
+      - run: node scripts/rob-run.cjs cache
+      - name: Publish cache and preserve history
+        run: |
+          cd cache
+          git add -- '*.json'
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh MetaForge snapshots"
+            git push origin HEAD:refs/heads/rob-run-data
+          fi
