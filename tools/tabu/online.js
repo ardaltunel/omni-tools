@@ -326,10 +326,10 @@
         for (const child of face.children) {
             if (child!==el("veil")) child.inert = paused;
         }
-        el("stats").hidden = v.phase==="ready";
-        el("hits").textContent = v.stats?.correct ?? 0;
-        el("fouls").textContent = v.stats?.taboo ?? 0;
-        el("skips").textContent = v.stats?.pass ?? 0;
+        const stats = v.phase==="ready" ? null : v.stats;
+        el("hits").textContent = stats?.correct ?? 0;
+        el("fouls").textContent = stats?.taboo ?? 0;
+        el("skips").textContent = stats?.pass ?? 0;
         el("red").textContent = v.scores[0];
         el("blue").textContent = v.scores[1];
         el("round").textContent = (v.tie?"Uzatma":"Tur")+" "+(v.round+1)+" · "+teams[v.team];
