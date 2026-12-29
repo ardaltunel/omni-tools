@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const {join} = require("node:path");
 const {setTimeout:wait} = require("node:timers/promises");
-const interval = 300000;
+const interval = 240000;
 const key = row => row.id + ":" + row.startTs;
 const timestamp = n => Number.isSafeInteger(n) && n > 1e12 && n < 1e13;
 function check(ok, reason) { if (!ok) throw Error(reason); }
@@ -51,19 +51,37 @@ async function collect(region,type,previous,get) {
     return {at:fetchedAt,next:nextScheduledTs ?? null,rows:[...history.values()].sort((a,b)=>b.startTs-a.startTs)};
 }
 
-async function main(dir) {
+// The first page is newest-first. Preserve older rows until the next full reconciliation.
+function mergeLatest(previous,first) {
+    const {fetchedAt,closed,nextScheduledTs}=first.region;
+    check(previous?.rows && fetchedAt>=previous.at,"Missing or newer snapshot");
+    check(first.page===1 && first.servers.length===Math.min(first.pageSize,first.total),"Partial first page");
+    const history=new Map(previous.rows.map(row=>[key(row),row]));
+    for(const {id,name,startTs,lastSeen} of closed){
+        const k=key({id,startTs});
+        history.set(k,{id,name,startTs,lastSeen,scheduled:history.get(k)?.scheduled});
+    }
+    for(const {id,name,startTs,occupancy,scheduled} of first.servers)
+        history.set(key({id,startTs}),{id,name,startTs,occupancy,scheduled});
+    const rows=[...history.values()].sort((a,b)=>b.startTs-a.startTs);
+    return {at:fetchedAt,next:nextScheduledTs??null,rows,fullAt:previous.fullAt??previous.at};
+}
+
+async function main(dir,quick=false) {
     const read = (name,fallback) => fs.existsSync(join(dir,name)) ? JSON.parse(fs.readFileSync(join(dir,name),"utf8")) : fallback;
     const write = (name,data) => fs.writeFileSync(join(dir,name), JSON.stringify(data)+"\n");
     const state = read("state.json",{groups:{}});
     if (state.retryAt > Date.now()) return;
-    let throttle = 0, failed = false;
-    for (const type of ["veterans","first-timers"]) for (const region of ["na","eu"]) {
+    let throttle = state.nextRequest || 0, failed = false;
+    for (const type of ["first-timers","veterans"]) for (const region of ["eu","na"]) {
         const group = region+"-"+type, file = group+".json";
         const prior = read(file,null);
         const started = Date.now();
-        if (state.retryAt > started || started < (state.groups[group]?.checked || 0)+interval) continue;
+        if (state.retryAt > started) break;
+        if(quick && (!prior || started < (state.groups[group]?.checked || 0)+interval)) continue;
+        if(!quick && prior?.fullAt && started-prior.fullAt<1800000) continue;
         try {
-            const snapshot = await collect(region,type,prior,async page=>{
+            const get=async page=>{
                 await wait(Math.max(0,throttle-Date.now()));
                 throttle = Date.now()+3500;
                 const url = new URL("https://metaforge.app/api/rob-run/servers");
@@ -75,7 +93,9 @@ async function main(dir) {
                 }
                 check(response.ok,"MetaForge HTTP "+response.status);
                 return validate(await response.json(),region,type,page);
-            });
+            };
+            const snapshot=quick?mergeLatest(prior,await get(1)):await collect(region,type,prior,get);
+            if(!quick) snapshot.fullAt=snapshot.at;
             write(file,snapshot);
             state.groups[group]={checked:started,at:snapshot.at,ok:true};
             console.log(group,snapshot.rows.length,"records",new Date(snapshot.at).toISOString());
@@ -85,8 +105,9 @@ async function main(dir) {
             console.warn(group,error.message);
         }
     }
+    state.nextRequest=throttle;
     write("state.json",state);
     if (failed) console.log("::warning::Some groups are stale. Retained prior snapshots.");
 }
-module.exports = {collect,validate};
-if (require.main===module) main(process.argv[2]).catch(e=>{console.error(e);process.exitCode=1});
+module.exports = {collect,validate,mergeLatest};
+if (require.main===module) main(process.argv[2],process.argv[3]==="--latest").catch(e=>{console.error(e);process.exitCode=1});

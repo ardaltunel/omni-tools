@@ -203,3 +203,24 @@ test("NA Veteran bridges one missed four-hour opening without inventing an activ
     assert.equal(confirmed.estimate,result.estimate);
     assert.ok(!confirmed.projected);
 });
+
+test("latest page publishes Lone Loma immediately and preserves the rest of the list",()=>{
+    const {mergeLatest}=require("./rob-run.cjs");
+    const prior={at:Date.UTC(2026,11,29,12,30,38),rows:[
+        {id:3677,startTs:1798545713000,name:"Shadow Falls",occupancy:2},
+        {id:1245,startTs:Date.UTC(2026,11,22,12,54),name:"Lone Springs"}
+    ]};
+    const opened={id:1915,startTs:1798547954000,name:"Lone Loma",occupancy:1,scheduled:false};
+    const page={page:1,pageSize:2,total:3,servers:[opened,prior.rows[0]],
+        region:{fetchedAt:Date.UTC(2026,11,29,12,40,56),closed:[]}};
+    const now=Date.UTC(2026,11,29,12,45,6);
+    const data=mergeLatest(prior,page);
+    const result=timeline(data.rows,now);
+    assert.equal(result.latest.id,1915);
+    assert.equal(result.next.id,1245);
+    assert.equal(result.live.length,3);
+    assert.equal(mergeLatest(data,page).rows.length,3);
+    assert.equal(prior.rows.length,2);
+    assert.throws(()=>mergeLatest(data,{...page,servers:[opened]}));
+    assert.throws(()=>mergeLatest(data,{...page,region:{...page.region,fetchedAt:prior.at}}));
+});

@@ -26,7 +26,7 @@
         let estimate=null;
         if(gaps.length>=4){
             // Allow a longer recovery after two servers open in rapid succession.
-            const quantile=starts[0]-starts[1]<10*60000 ? .9 : .6;
+            const quantile=starts[0]-starts[1]<10*60000 ? .9 : gaps.length>=20 ? .625 : .6;
             estimate=latest.startTs+gaps[Math.floor(quantile*gaps.length)];
             if(plan>latest.startTs) estimate=Math.min(estimate,plan);
         }
@@ -57,7 +57,7 @@
         return [days&&days+" gün",hours&&hours+" sa",mins&&mins+" dk"].filter(Boolean).join(" ")+(elapsed?" önce":"");
     }
     if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration,forecast};return}
-    let refreshAt=Infinity, openedAt, projected=false;
+    let deadline=null, refreshAt=Infinity, openedAt, projected=false;
     const root = document.getElementById("rob-run-server-tracker");
     const $ = id => root.querySelector("#rr-"+id);
     const source = "https://raw.githubusercontent.com/ardaltunel/omni-tools/rob-run-data/";
@@ -84,14 +84,19 @@
     }
     function tick() {
         const now=Date.now();
-        if(now>=refreshAt) {render();return}
+        if(now>=refreshAt) {
+            render();
+            if(!loading) load();
+            return;
+        }
         $("age").textContent=openedAt?duration(now-openedAt,true):"—";
         for(const [element,time,expired,kind] of clocks) {
             const value=kind==="age"?duration(now-time,true):!time?"—":time<=now?expired:
                 kind==="wipe"?duration(time-now):countdown(time-now);
             if(element.textContent!==value) element.textContent=value;
         }
-        const old=projected || stale || now-data?.at>900000;
+        const overdue=deadline && now>=deadline && data?.at<deadline;
+        const old=projected || overdue || stale || now-data?.at>300000;
         // Record freshness and the forecast deadline are independent.
         const label=title()+(projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
         if($("est-label").textContent!==label) $("est-label").textContent=label;
@@ -111,6 +116,7 @@
         const {live,latest,next,estimate,samples}=result;
         projected=!!result.projected;
         const wipe=next?next.startTs+span:null;
+        deadline=estimate;
         openedAt=latest?.startTs;
         refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity);
         clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Yeni kayıt bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
@@ -290,7 +296,7 @@
     };
     window.addEventListener("focus",()=>{
         if(notifications) {updateAlerts();pollWatch()}
-        if(visible() && !loading && (!data || Date.now()-data.at>900000)) load()
+        if(visible() && !loading && (!data || Date.now()-data.at>300000)) load()
     });
     async function json(url) {
         const res=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
@@ -302,9 +308,9 @@
         const path=key+".json";
         let record=await json(source+path).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
-        if(!record?.at || Date.now()-record.at>300000){
+        if(!record?.at || Date.now()-record.at>120000){
             try {
-                if(Date.now()-revisionAt>120000){
+                if(Date.now()-revisionAt>90000){
                     revisionAt=Date.now();
                     revision=json("https://api.github.com/repos/ardaltunel/omni-tools/git/ref/heads/rob-run-data")
                         .then(result=>result.object.sha);
@@ -353,7 +359,7 @@
             const record=await fetchGroup(key);
             if(seq!==generation) return;
             if(!Array.isArray(record.rows)||!record.at||record.at<(data?.at||0)) throw Error("cache");
-            stale=Date.now()-record.at>900000;
+            stale=Date.now()-record.at>300000;
             data=record;snapshots.set(key,record);
             try {localStorage.setItem(storeKey+key,JSON.stringify(record))} catch {}
         } catch {if(seq===generation) stale=true}
@@ -403,6 +409,6 @@
     new MutationObserver(activate).observe(root,{attributes:true,attributeFilter:["class"]});
     window.addEventListener("online",()=>{load();pollWatch()});
     window.addEventListener("offline",()=>{stale=true;if(visible())tick()});
-    setInterval(()=>{if(visible()) load();pollWatch()},90000);
+    setInterval(()=>{if(visible() && !loading) load();pollWatch()},60000);
     activate();
 })();

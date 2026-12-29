@@ -2,7 +2,7 @@ name: ROB RUN server cache
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
   push:
     branches: [main]
     paths:
@@ -31,12 +31,17 @@ jobs:
             git worktree add --detach cache HEAD
             git -C cache switch --orphan rob-run-data
           fi
-      - run: node scripts/rob-run.cjs cache
-      - name: Publish cache and preserve history
+      - name: Publish new openings before reconciling older pages
         run: |
-          cd cache
-          git add -- '*.json'
-          if ! git diff --cached --quiet; then
-            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh MetaForge snapshots"
-            git push origin HEAD:refs/heads/rob-run-data
-          fi
+          publish() (
+            cd cache
+            git add -- '*.json'
+            if ! git diff --cached --quiet; then
+              git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh MetaForge snapshots"
+              git push origin HEAD:refs/heads/rob-run-data
+            fi
+          )
+          node scripts/rob-run.cjs cache --latest
+          publish
+          node scripts/rob-run.cjs cache
+          publish
