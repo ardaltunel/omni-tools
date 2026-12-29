@@ -252,10 +252,15 @@
     el("settings").onchange = ()=>send("settings",{
         seconds:+el("seconds").value,target:+el("target").value,passes:+el("passes").value
     });
+    const syncSend = () => el("chat").querySelector("button").disabled = !el("text").value.trim();
+    el("text").oninput = syncSend;
     el("chat").onsubmit = event=>{
         event.preventDefault();
-        send("chat",el("text").value);
+        if (!el("text").value.trim()) return;
+        send("chat",el("text").value.trim());
         el("text").value = "";
+        syncSend();
+        el("text").focus({preventScroll:true});
     };
     const action = type => panel.querySelector('[data-tn="'+type+'"]');
     const item = text => {
@@ -270,6 +275,7 @@
         if (panel.closest(".active") && seconds!==lastSecond && seconds<=5 && seconds) window.tabuLocal.playSound("warning");
         lastSecond = seconds;
     }
+    let lastMessages;
     function render(v) {
         const r = room;
         clearTimeout(r.timeout);
@@ -292,6 +298,7 @@
         if (lobby) {
             el("word").textContent = el("text").value = "";
             el("forbidden").replaceChildren();
+            lastMessages = undefined;
             el("history").replaceChildren();
             for (const i of [0,1]) {
                 const members = v.players.filter(p=>p.team===i);
@@ -310,11 +317,24 @@
                 "Her takıma en az iki oyuncu gerekiyor.":host?"Hazır olduğunuzda maçı başlat.":"Oda sahibinin başlatması bekleniyor.");
             return;
         }
-        if (prev?.revision!==v.revision) el("text").value="";
+        const paused = v.phase==="pause";
+        const match = el("match");
+        if (paused && prev?.phase==="play") {
+            for (const id of ["face","desk"]) {
+                const box = el(id);
+                box.style.setProperty("--held-height",box.getBoundingClientRect().height+"px");
+            }
+        } else if (!paused) {
+            for (const id of ["face","desk"]) el(id).style.removeProperty("--held-height");
+        }
+        match.dataset.phase = v.phase;
+        if (prev?.revision!==v.revision && !paused && !(playing && prev?.phase==="pause")) el("text").value="";
+        syncSend();
         el("red").textContent = v.scores[0];
         el("blue").textContent = v.scores[1];
         el("round").textContent = (v.tie?"Uzatma":"Tur")+" "+(v.round+1)+" · "+teams[v.team];
-        el("roles").textContent = "Anlatıcı · "+who(v.narrator)+"  /  Hakem · "+who(v.judge);
+        el("speaker").textContent = who(v.narrator);
+        el("judge").textContent = who(v.judge);
         el("feedback").textContent = v.feedback;
         if (panel.closest(".active") && prev?.revision!==v.revision && playing && prev?.phase==="play") {
             window.tabuLocal.playSound(v.feedback.includes("−1")?"taboo":v.feedback.endsWith("Pas")?"pass":"correct");
@@ -335,8 +355,8 @@
             guide = "Doğru +1, Tabu −1. "+v.settings.passes+" pas hakkı. Hedef "+v.settings.target+" puan. Süreyi anlatıcı başlatır.";
             clock = v.settings.seconds+" sn";
         } else if (v.phase==="pause") {
-            title = "Oyun durdu";
-            guide = "Oda sahibi devam ettirebilir.";
+            title = "Oyun duraklatıldı";
+            guide = missing.length ? "Oyuncuların yeniden bağlanması bekleniyor." : host ? "Süre kaldığı yerden devam edecek." : "Oda sahibinin oyunu sürdürmesi bekleniyor.";
             clock = Math.ceil(v.ms/1000)+" sn";
         } else {
             title = v.phase==="end" ? teams[Number(v.scores[1]>v.scores[0])]+" kazandı!" : "Tur tamamlandı";
@@ -360,14 +380,26 @@
             action("pass").textContent = "Pas · "+left;
             action("pass").disabled = left<=0;
         }
-        el("history").replaceChildren(...v.chat.map(msg=>{
-            const row = document.createElement("p");
-            row.textContent = msg.name+" · "+msg.text;
-            return row;
-        }));
-        el("history").scrollTop = el("history").scrollHeight;
+        const history = el("history");
+        const messages = JSON.stringify(v.chat);
+        if (!prev || lastMessages!==messages) {
+            lastMessages = messages;
+            history.replaceChildren(...v.chat.map(msg=>{
+                const row = document.createElement("p");
+                const author = document.createElement("b");
+                author.textContent = msg.name;
+                row.append(author,document.createTextNode(msg.text));
+                return row;
+            }));
+            history.scrollTop = history.scrollHeight;
+        }
+        el("empty").textContent = paused ? "Mesajlaşma duraklatıldı." :
+            !playing ? "Bu turda henüz mesaj yok." :
+            tells ? "İlk ipucunu yaz veya mikrofonu açarak anlat." :
+            active ? "Anlatıcıyı dinle ve tahminini yaz." : "Takımın yazılı ipuçları ve tahminleri burada görünecek.";
         el("chat").hidden = !playing || !active;
-        el("text").placeholder = tells?"İpucu yaz":"Tahminini yaz";
+        el("text").placeholder = tells?"İpucu yaz…":"Tahminini yaz…";
+        el("text").setAttribute("aria-label",tells?"İpucu yaz":"Tahminini yaz");
     }
     mode(true);
 })();
