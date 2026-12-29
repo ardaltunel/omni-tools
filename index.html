@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
     <link rel="stylesheet" href="tools/tabu/online.css?v=8">
-    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=4">
+    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=5">
 </head>
 
 <body class="is-app-home">
@@ -1486,7 +1486,7 @@
                     <header class="rr-head">
                         <div><small class="rr-tag">SUNUCU RADARI</small><h2 id="rr-title">Rob Run <span>Server List</span></h2></div>
                         <div class="rr-actions">
-                            <button id="rr-bell" aria-controls="rr-alerts" aria-pressed="false" title="Bu sekme açıkken seçili bölge ve türdeki yeni açılışları sesli bildir">
+                            <button id="rr-bell" aria-controls="rr-alerts" aria-pressed="false" title="Bildirimleri aç ve takip edeceğin sunucu grubunu seç">
                                 <svg viewBox="0 0 24 24"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4"/></svg><span>Bildirimleri aç</span>
                             </button>
                             <button id="rr-full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
@@ -1497,7 +1497,7 @@
                         <div class="rr-switch" role="group" aria-label="Sunucu türü"><button data-type="first-timers" aria-pressed="true">Normal</button><button data-type="veterans" aria-pressed="false">Veteran</button></div>
                     </div>
                     <div id="rr-alerts" hidden>
-                        <div role="status"><b id="rr-alert-title"></b><span id="rr-alert-detail"></span></div>
+                        <div role="status"><b id="rr-alert-title"></b><span id="rr-alert-detail"></span><label for="rr-watch">Bildirim grubu <select id="rr-watch"><option value="eu-first-timers">Avrupa · Normal</option><option value="eu-veterans">Avrupa · Veteran</option><option value="na-first-timers">Kuzey Amerika · Normal</option><option value="na-veterans">Kuzey Amerika · Veteran</option></select></label></div>
                         <button id="rr-retry" hidden>İzin iste</button>
                         <button id="rr-test"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>Test et</button>
                     </div>
@@ -6332,7 +6332,7 @@ Disallow:</code></pre>
     </script>
     <script src="index.js?v=home17"></script>
     <script src="tools/typing/game.js?v=2"></script>
-    <script src="tools/rob-run/tracker.js?v=8"></script>
+    <script src="tools/rob-run/tracker.js?v=9"></script>
     <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>

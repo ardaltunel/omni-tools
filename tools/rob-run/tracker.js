@@ -141,7 +141,22 @@
         $("prev").disabled=!page;$("forward").disabled=start+size>=list.length;
         tick();
     }
-    let enabledSince=0, deliveryError=false;
+    let enabledSince=0, deliveryError=false, watched, subscription=0;
+    const watchName=()=> $("watch").selectedOptions[0].textContent;
+    function selectWatch(key){
+        subscription++;
+        watched=key;
+        $("watch").value=key;
+        enabledSince=Date.now();
+        known.clear();
+        if(snapshots.has(key)) known.set(key,snapshots.get(key));
+        try {localStorage.setItem(storeKey+"watch",key)} catch {}
+    }
+    $("watch").onchange=()=>{
+        selectWatch($("watch").value);
+        updateAlerts();
+        pollWatch();
+    };
     const permission=()=>window.isSecureContext && window.Notification?.requestPermission
         ? Notification.permission : "unsupported";
     function updateAlerts() {
@@ -153,12 +168,12 @@
         $("alerts").hidden=!notifications;
         $("alerts").dataset.limited=String(!full);
         $("retry").hidden=mode!=="default";
-        $("alert-title").textContent=title()+" · "+(full?"Tarayıcı bildirimleri açık":"Sayfa içi uyarılar");
+        $("alert-title").textContent=watchName()+" · "+(full?"Tarayıcı bildirimleri açık":"Sayfa içi uyarılar");
         const hint=mode==="denied"?"Bildirimler engelli. Adres çubuğundaki site ayarlarından bildirimlere izin ver."
             :mode==="unsupported"?"Bu tarayıcıda sistem bildirimleri kullanılamıyor."
             :mode==="default"?"Tarayıcı izni verilmedi. İzni tekrar isteyebilirsin."
             :deliveryError?"Tarayıcı bildirimi gönderilemedi. Site ve cihaz izinlerini kontrol et."
-            :"Yeni sunucu algılandığında haber vereceğiz. Bu sekmeyi açık tut.";
+            :"Yalnızca seçtiğin gruptaki yeni açılışlar bildirilir. Bu sekmeyi açık tut.";
         $("alert-detail").textContent=hint+(audio?.state==="running"?" Ses açık.":" Ses için testi dene.");
     }
     function enableSound() {
@@ -168,11 +183,11 @@
             audio.resume().catch(updateAlerts);
         } catch {updateAlerts()}
     }
-    async function chime(){
+    async function chime(token){
         if(!audio) return;
         try {
             if(audio.state!=="running") await audio.resume();
-            if(!notifications) return;
+            if(!notifications || token!==subscription) return;
             const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
             osc.connect(gain).connect(audio.destination);osc.frequency.value=660;
             osc.frequency.setValueAtTime(880,t+.12);
@@ -182,10 +197,11 @@
     }
     const workerURL=new URL("alerts-sw.js",document.currentScript.src);
     async function notify(body,test=false) {
-        const heading=(test?"Test":"Rob Run")+" · "+title();
-        const options={body,tag:"omni-"+group()+(test?"-test":"")};
+        const token=subscription;
+        const heading=(test?"Test":"Rob Run")+" · "+watchName();
+        const options={body,tag:"omni-"+watched+(test?"-test":"")};
         toast(heading+" · "+body);
-        chime();
+        chime(token);
         if(permission()!=="granted") return;
         try {
             // Mobile browsers require persistent notifications. Keep the scope inside this tool.
@@ -201,11 +217,11 @@
                     }
                 };
             });
-            if(!notifications) return;
+            if(!notifications || token!==subscription) return;
             await registration.showNotification(heading,options);
             deliveryError=false;
         } catch {
-            if(!notifications) return;
+            if(!notifications || token!==subscription) return;
             try {new Notification(heading,options);deliveryError=false}
             catch {deliveryError=true}
         }
@@ -216,9 +232,9 @@
         let request;
         try {if(permission()==="default") request=Notification.requestPermission()} catch {}
         if(!notifications){
-            enabledSince=Date.now();
-            known.clear();
-            if(data) known.set(group(),data);
+            let saved;
+            try {saved=localStorage.getItem(storeKey+"watch")} catch {}
+            selectWatch([...$("watch").options].some(o=>o.value===saved)?saved:group());
         }
         notifications=true;
         deliveryError=false;
@@ -230,7 +246,7 @@
             $("retry").disabled=false;
         }
         updateAlerts();
-        if(notifications) load();
+        if(notifications) pollWatch();
     }
     $("bell").onclick=()=>{
         if(!notifications) return startAlerts();
@@ -245,8 +261,8 @@
         notify("Bildirim testi · "+(permission()==="granted"?"Sistem ve ses kontrolü":"Sayfa içi uyarı"),true);
     };
     window.addEventListener("focus",()=>{
-        if(notifications) updateAlerts();
-        if((visible() || notifications) && !loading && (!data || Date.now()-data.at>900000)) load()
+        if(notifications) {updateAlerts();pollWatch()}
+        if(visible() && !loading && (!data || Date.now()-data.at>900000)) load()
     });
     async function json(url) {
         const res=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
@@ -273,6 +289,24 @@
         }
         return record;
     }
+    const pending=new Map();
+    function fetchGroup(key){
+        if(!pending.has(key)) pending.set(key,readGroup(key).finally(()=>pending.delete(key)));
+        return pending.get(key);
+    }
+    async function pollWatch(){
+        if(!notifications) return;
+        const token=subscription,key=watched;
+        try {
+            const record=await fetchGroup(key);
+            if(!notifications || token!==subscription || !Array.isArray(record?.rows)) return;
+            const prior=known.get(key) || {at:enabledSince,rows:[]};
+            if(!(record.at>prior.at)) return;
+            const fresh=newOpenings(prior,record,enabledSince,Date.now());
+            known.set(key,record);
+            if(fresh.length) notify(fresh.length===1?fresh[0].name+" · #"+fresh[0].id:fresh.length+" yeni sunucu");
+        } catch { /* Retry on the next refresh without resetting the notification baseline. */ }
+    }
     let generation=0;
     async function load(){
         if(!visible() && !notifications) return;
@@ -288,18 +322,12 @@
         data=snapshots.get(key);if(!old) stale=true;
         if(visible() && !old) render();
         try {
-            const record=await readGroup(key);
+            const record=await fetchGroup(key);
             if(seq!==generation) return;
             if(!Array.isArray(record.rows)||!record.at||record.at<(data?.at||0)) throw Error("cache");
             stale=Date.now()-record.at>900000;
             data=record;snapshots.set(key,record);
             try {localStorage.setItem(storeKey+key,JSON.stringify(record))} catch {}
-            // The state manifest and group cache can reach the CDN at different times.
-            if(notifications) {
-                const fresh=newOpenings(known.get(key) || {at:enabledSince,rows:[]},record,enabledSince,Date.now());
-                known.set(key,record);
-                if(fresh.length) notify(fresh.length===1?fresh[0].name+" · #"+fresh[0].id:fresh.length+" yeni sunucu");
-            }
         } catch {if(seq===generation) stale=true}
         finally {if(seq===generation){loading=false;if(visible()) render()}}
     }
@@ -310,7 +338,6 @@
             buttons.forEach(b=>b.setAttribute("aria-pressed",b===button));
             page=0;
             if(kind==="region") region=button.dataset.region;else type=button.dataset.type;
-            if(notifications){enabledSince=Date.now();known.clear();if(snapshots.has(group())) known.set(group(),snapshots.get(group()));updateAlerts()}
             data=snapshots.get(group());stale=true;loading=true;render();load();
         };
     }
@@ -345,8 +372,8 @@
         }
     }
     new MutationObserver(activate).observe(root,{attributes:true,attributeFilter:["class"]});
-    window.addEventListener("online",load);
+    window.addEventListener("online",()=>{load();pollWatch()});
     window.addEventListener("offline",()=>{stale=true;if(visible())tick()});
-    setInterval(()=>{if(visible() || notifications) load()},90000);
+    setInterval(()=>{if(visible()) load();pollWatch()},90000);
     activate();
 })();

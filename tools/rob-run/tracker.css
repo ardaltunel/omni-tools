@@ -140,3 +140,7 @@
     .rr-info {display:grid}
 }
 @media(prefers-reduced-motion:reduce){#rr-alerts {animation:none}}
+
+#rr-alerts label {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:13px}
+#rr-watch {width:auto;max-width:100%;font-size:14px;min-height:42px}
+@container (max-width:520px) {#rr-watch {width:100%;font-size:16px}}

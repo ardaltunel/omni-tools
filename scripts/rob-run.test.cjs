@@ -132,3 +132,34 @@ test("a delayed snapshot keeps the opening clock running until its deadline",()=
     now+=hour;tick();
     assert.equal(elements["#rr-est"].textContent,"Yeni kayıt bekleniyor");
 });
+
+test("only the subscribed group fires, even after browsing another list",async()=>{
+    const source=require("node:fs").readFileSync(require.resolve("../tools/rob-run/tracker.js"),"utf8");
+    const elements={},calls=[];
+    const node=()=>({value:"",dataset:{},querySelector:()=>({}),setAttribute(){},append(){},replaceChildren(){}});
+    const root={classList:{contains:()=>false},querySelector:key=>elements[key]??=node(),querySelectorAll:()=>[]};
+    let poll,now=Date.UTC(2026,11,29,12);
+    require("node:vm").runInNewContext(source,{
+        URL,AbortSignal,Date:{now:()=>now},window:{addEventListener(){}},
+        document:{addEventListener(){},getElementById:()=>root,currentScript:{src:"https://example.org/tracker.js"}},
+        localStorage:{getItem:()=>"eu-veterans",setItem(){}},MutationObserver:class {observe(){}},
+        setTimeout(){},clearTimeout(){},setInterval(fn){poll=fn},
+        fetch:async url=>{
+            calls.push(url.split("/").at(-1));
+            return {ok:true,json:async()=>({at:now,rows:[{name:"Test",id:10,startTs:now-1000}]})};
+        }
+    });
+    const watch=elements["#rr-watch"];
+    watch.options=[{value:"eu-veterans"}];
+    watch.selectedOptions=[{textContent:"Avrupa · Veteran"}];
+    await elements["#rr-bell"].onclick();
+    await new Promise(setImmediate);
+    now+=90000;
+    poll();
+    await new Promise(setImmediate);
+    assert.deepEqual(calls,["eu-veterans.json","eu-veterans.json"]);
+    assert.match(elements["#rr-toast"].textContent,/Avrupa · Veteran · Test/);
+    elements["#rr-bell"].onclick();
+    poll();
+    assert.equal(calls.length,2);
+});
