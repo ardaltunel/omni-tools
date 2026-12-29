@@ -79,3 +79,25 @@ test("archived starts inform the estimate without appearing in the active list",
     assert.ok(result.live.every(s=>s.startTs>start-168*hour));
     assert.equal(timeline([],start).estimate,null);
 });
+
+test("wipe and elapsed labels omit seconds, including the first and last minute",()=>{
+    const {duration}=require("../tools/rob-run/tracker.js");
+    assert.equal(duration(59999),"1 dk’dan az");
+    assert.equal(duration(59000,true),"Az önce");
+    assert.equal(duration(60000,true),"1 dk önce");
+    assert.equal(duration(25*hour+125000,true),"1 gün 1 sa 2 dk önce");
+    assert.equal(duration(81*60000+11000),"1 sa 21 dk");
+});
+
+test("EU Veteran on December 29 uses comparable openings instead of repeating a four-hour gap",()=>{
+    const startTs=1798539148000;
+    const rows=[{startTs},{startTs:startTs-4*hour}];
+    for(const [start,gap] of [[1798107813000,10797000],[1798192542000,12253000],
+        [1797849847000,10890000],[1798275540000,14400000]]) {
+        rows.push({startTs:start},{startTs:start+gap});
+    }
+    const now=Date.UTC(2026,11,29,12,15,32);
+    const result=timeline(rows,now);
+    assert.equal(result.estimate,Date.UTC(2026,11,29,13,36,41));
+    assert.equal(Math.floor((result.estimate-now)/60000),81);
+});

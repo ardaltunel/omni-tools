@@ -54,7 +54,9 @@
 .rr-wrap .rr-id {padding:4px 8px;font-size:13px;min-height:32px;color:var(--rr-ink);border-radius:8px}
 .rr-id:after {content:"";display:inline-block;width:8px;height:9px;border:1px solid;margin:0 0 -1px 8px;border-radius:2px;box-shadow:-3px -3px 0 -1px var(--surface),-3px -3px currentColor}
 .rr-labels {background:var(--surface);font-size:12px;font-weight:700}
-.rr-open {color:var(--muted)}
+.rr-open {display:grid;gap:3px;min-width:0;color:var(--muted)}
+.rr-open b {color:var(--text);font-weight:600}
+.rr-open small {font-size:12px}
 .rr-end {font-weight:650}
 .rr-level[data-level] {display:flex;align-items:center;gap:8px}
 .rr-level[data-level]::before {content:"";width:6px;height:10px;border-radius:2px;background:var(--rr-ink);box-shadow:8px 0 var(--line),16px 0 var(--line);margin-right:16px}

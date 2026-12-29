@@ -39,13 +39,20 @@
             s.startTs<=now && s.startTs>=since && s.startTs>=prior.at-120000 && !ids.has(identity(s)));
     }
     function identity(s){return s.id+":"+s.startTs}
-    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings};return}
+    function duration(ms,elapsed=false) {
+        const minutes=Math.floor(Math.max(0,ms)/60000);
+        if(!minutes) return elapsed?"Az önce":"1 dk’dan az";
+        const days=Math.floor(minutes/1440), hours=Math.floor(minutes/60)%24, mins=minutes%60;
+        return [days&&days+" gün",hours&&hours+" sa",mins&&mins+" dk"].filter(Boolean).join(" ")+(elapsed?" önce":"");
+    }
+    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration};return}
     let refreshAt=Infinity, openedAt;
     const root = document.getElementById("rob-run-server-tracker");
     const $ = id => root.querySelector("#rr-"+id);
     const source = "https://raw.githubusercontent.com/ardaltunel/omni-tools/rob-run-data/";
     const storeKey = "omni.rr.";
     const fmt = new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    const shortDate=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
     const date = t => fmt.format(t);
     let region="eu", type="first-timers", page=0, list=[], clocks=[], data, stale=true;
     let timer, audio, notifications=false, toastTimer, loading=false;
@@ -67,8 +74,12 @@
     function tick() {
         const now=Date.now();
         if(now>=refreshAt) {render();return}
-        $("age").textContent=openedAt?countdown(Math.floor((now-openedAt)/1000)*1000):"—";
-        for(const [element,time,expired] of clocks) element.textContent=time?(time<=now?expired:countdown(time-now)):"—";
+        $("age").textContent=openedAt?duration(now-openedAt,true):"—";
+        for(const [element,time,expired,kind] of clocks) {
+            const value=kind==="age"?duration(now-time,true):!time?"—":time<=now?expired:
+                kind==="wipe"?duration(time-now):countdown(time-now);
+            if(element.textContent!==value) element.textContent=value;
+        }
         const old=stale || now-data?.at>900000;
         if(data && now-data.at>900000){
             $("est").textContent="Veri gecikti";
@@ -90,11 +101,12 @@
         const wipe=next?next.startTs+span:null;
         openedAt=latest?.startTs;
         refreshAt=wipe??Infinity;
-        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Açılış bekleniyor"],[$("wipe"),wipe,"Süre doldu"]];
+        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Açılış bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
+        $("est-label").textContent=title()+" · Tahmini açılış";
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
         $("sample").textContent=estimate?date(estimate)+" · "+samples+" aralık":"Yeterli geçmiş yok";
         $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
-        $("first").textContent=next?next.name+" · #"+next.id+" · "+date(wipe):"—";
+        $("first").textContent=next?next.name+" · #"+next.id+" · "+shortDate.format(wipe):"—";
         $("active-count").textContent="Aktif sunucular · "+live.length;
         const q=$("search").value.trim().toLowerCase().replace(/^#/,"");
         const sort={new:(a,b)=>b.startTs-a.startTs,old:(a,b)=>a.startTs-b.startTs,name:(a,b)=>a.name.localeCompare(b.name),busy:(a,b)=>b.occupancy-a.occupancy,soon:(a,b)=>a.startTs-b.startTs};
@@ -117,9 +129,13 @@
             info.append(node("b",s.name),id);
             const level=node("span",(["Düşük","Orta","Yüksek","Dolu"][s.occupancy]??"Seviye "+s.occupancy),"rr-level");
             level.dataset.level=s.occupancy;
-            const opened=node("span",date(s.startTs),"rr-open");
+            const opened=node("span","","rr-open");
+            const ago=node("b","");
+            opened.append(ago,node("small",shortDate.format(s.startTs)));
+            opened.title=date(s.startTs);
+            clocks.push([ago,s.startTs,null,"age"]);
             const end=node("span","—","rr-end");
-            clocks.push([end,s.startTs+span,"Süre doldu"]);end.title=date(s.startTs+span);
+            clocks.push([end,s.startTs+span,"Süre doldu","wipe"]);end.title=shortDate.format(s.startTs+span);
             row.append(info,level,opened,end);box.append(row);
         }
         if(!list.length) box.append(node("p",data?"Eşleşen sunucu yok.":loading?"Sunucular alınıyor…":"Bu grup için kayıt alınamadı.","rr-empty"));
