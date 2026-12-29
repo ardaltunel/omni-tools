@@ -35,3 +35,16 @@ test("upper estimate uses similar hours across midnight and respects the daily p
     assert.equal(timeline(rows,start,start+hour).estimate,start+hour);
     assert.equal(timeline(rows,start+4*hour).estimate,start+3*hour);
 });
+
+test("alerts only for newly opened, confirmed servers since opt-in",()=>{
+    const {newOpenings}=require("../tools/rob-run/tracker.js");
+    const now=Date.UTC(2026,11,29,7,21);
+    const prior={at:now-60000,rows:[{id:1,startTs:now-90000}]};
+    const opened={id:1,startTs:now-20000};
+    const record={at:now,rows:[...prior.rows,opened,
+        {id:2,startTs:now-50000},
+        {id:3,startTs:now-10000,lastSeen:now},
+        {id:4,startTs:now-10000,unconfirmed:true}]};
+    assert.deepEqual(newOpenings(prior,record,now-30000,now),[opened]);
+    assert.deepEqual(newOpenings(record,record,now-30000,now),[]);
+});

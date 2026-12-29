@@ -106,3 +106,35 @@
 
 #rr-next {color:var(--rr-ink);font-variant-numeric:tabular-nums}
 .rr-metrics strong {font-variant-numeric:tabular-nums}
+
+.rr-wrap [hidden] {display:none!important}
+.rr-tag {display:inline-flex;align-items:center;gap:9px}
+.rr-tag::before {content:"";width:11px;height:11px;border:1px solid;border-radius:50%;background:radial-gradient(circle,currentColor 2px,transparent 3px);box-shadow:0 0 0 4px var(--rr-soft)}
+.rr-wrap #rr-bell {background:var(--rr-soft);color:var(--rr-ink);border-color:color-mix(in srgb,var(--rr-ink) 32%,transparent);border-radius:14px}
+.rr-wrap #rr-bell:is(:hover,[aria-pressed=true]) {background:var(--rr-ink);color:var(--bg)}
+#rr-alerts {display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(105deg,var(--rr-soft),var(--panel));animation:rr-enter .22s ease-out}
+@keyframes rr-enter {from{opacity:0;transform:translateY(-5px)}}
+#rr-alerts div {flex:1;display:grid;gap:5px;font-size:14px;color:var(--rr-ink)}
+#rr-alerts[data-limited=true] div {color:var(--text)}
+#rr-alert-detail {color:var(--muted);font-size:13px;line-height:1.5}
+#rr-test,.rr-metrics small {display:flex;gap:8px;align-items:center;justify-content:flex-start}
+#rr-test svg,.rr-metrics svg:not(.rr-radar) {width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rr-metrics>div {background:linear-gradient(140deg,color-mix(in srgb,var(--rr-tint,var(--accent)) 9%,var(--panel)),var(--panel) 80%)}
+.rr-metrics>div:nth-child(2) {--rr-tint:#799fff}
+.rr-metrics>div:last-child {--rr-tint:#ef9953}
+.rr-metrics small {color:color-mix(in srgb,var(--rr-tint,var(--rr-ink)) 56%,var(--text))}
+.rr-metrics span {max-width:27ch;text-wrap:balance}
+.rr-metrics .rr-plan {background:radial-gradient(circle at 95% 50%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 62%),var(--rr-soft)}
+.rr-info {padding:0 5px;column-gap:16px}
+.rr-level[data-level] {width:max-content;border-radius:20px;padding:6px 11px;background:var(--surface);font-size:13px}
+.rr-row:not(.rr-labels) {transition:background .18s}
+@container rr (max-width:650px) {
+    #rr-alerts {padding:14px;flex-wrap:wrap;gap:10px}
+    #rr-alerts div {flex-basis:100%}
+    #rr-alerts button {flex:1;justify-content:center}
+    .rr-metrics small {gap:5px}
+    .rr-metrics svg:not(.rr-radar) {display:none}
+    .rr-level[data-level] {padding:5px 7px;font-size:12px}
+    .rr-info {display:grid}
+}
+@media(prefers-reduced-motion:reduce){#rr-alerts {animation:none}}

@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
     <link rel="stylesheet" href="tools/tabu/online.css?v=8">
-    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=2">
+    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=3">
 </head>
 
 <body class="is-app-home">
@@ -352,8 +352,8 @@
                 </button>
                 <button class="nav-item" data-tool="rob-run-server-tracker" data-category="Oyun Yardımcısı"
                     data-search="rob run robrun server tracker sunucu açılış wipe veteran normal eu na avrupa amerika metaforge"
-                    data-description="ROB RUN sunucularını, yeni açılışları ve wipe sürelerini takip et." type="button">
-                    <span>ROB RUN Server Tracker</span>
+                    data-description="Rob Run sunucularını, yeni açılışları ve wipe sürelerini takip et." type="button">
+                    <span>Rob Run Server Tracker</span>
                 </button>
                 <button class="nav-item" data-tool="robots-txt-generator" data-category="SEO"
                     data-search="robots txt oluşturucu robots.txt generator bot arama motoru tarama crawler crawl user agent user-agent googlebot bingbot duckduckbot yandex bot baidu applebot allow izin ver disallow engelle sitemap crawl delay seo site indeksleme dizin gizleme"
@@ -666,8 +666,8 @@
                                 <span class="app-home-card-copy"><span class="app-home-card-name">QR Kod Oluşturucu</span><small class="app-home-card-description">Metin ve bağlantılar için renkli QR kodlar oluştur.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
-                            <button class="app-home-card" type="button" data-tool="rob-run-server-tracker" data-category="uretimlilik" aria-label="ROB RUN Server Tracker uygulamasını aç">
-                                <span class="app-home-card-copy"><span class="app-home-card-name">ROB RUN Server Tracker</span><small class="app-home-card-description">ROB RUN sunucularını, yeni açılışları ve wipe sürelerini takip et.</small></span>
+                            <button class="app-home-card" type="button" data-tool="rob-run-server-tracker" data-category="uretimlilik" aria-label="Rob Run Server Tracker uygulamasını aç">
+                                <span class="app-home-card-copy"><span class="app-home-card-name">Rob Run Server Tracker</span><small class="app-home-card-description">Rob Run sunucularını, yeni açılışları ve wipe sürelerini takip et.</small></span>
                                 <span class="app-home-card-arrow" aria-hidden="true">→</span>
                             </button>
                             <button class="app-home-card" type="button" data-tool="chess-coach" data-category="uretimlilik" aria-label="Satranç Koçu uygulamasını aç">
@@ -1484,9 +1484,9 @@
             <section class="tool-panel" id="rob-run-server-tracker" aria-labelledby="rr-title">
                 <div class="rr-wrap">
                     <header class="rr-head">
-                        <div><small class="rr-tag">SUNUCU TAKİBİ</small><h2 id="rr-title">ROB RUN <span>Server Tracker</span></h2></div>
+                        <div><small class="rr-tag">SUNUCU RADARI</small><h2 id="rr-title">Rob Run <span>Server Tracker</span></h2></div>
                         <div class="rr-actions">
-                            <button id="rr-bell" aria-pressed="false" title="Bu sekme açıkken seçili bölge ve türdeki yeni açılışları sesli bildir">
+                            <button id="rr-bell" aria-controls="rr-alerts" aria-pressed="false" title="Bu sekme açıkken seçili bölge ve türdeki yeni açılışları sesli bildir">
                                 <svg viewBox="0 0 24 24"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4"/></svg><span>Bildirimleri aç</span>
                             </button>
                             <button id="rr-full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
@@ -1495,6 +1495,11 @@
                     <div class="rr-scope">
                         <div class="rr-switch" role="group" aria-label="Bölge"><button data-region="eu" aria-pressed="true">Avrupa</button><button data-region="na" aria-pressed="false">Kuzey Amerika</button></div>
                         <div class="rr-switch" role="group" aria-label="Sunucu türü"><button data-type="first-timers" aria-pressed="true">Normal</button><button data-type="veterans" aria-pressed="false">Veteran</button></div>
+                    </div>
+                    <div id="rr-alerts" hidden>
+                        <div role="status"><b id="rr-alert-title"></b><span id="rr-alert-detail"></span></div>
+                        <button id="rr-retry" hidden>İzin iste</button>
+                        <button id="rr-test"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>Test et</button>
                     </div>
                     <div class="rr-metrics">
                         <div class="rr-plan"><small>Yeni açılış · tahmini üst sınır</small><strong id="rr-est">—</strong><span id="rr-sample"></span>
@@ -1505,8 +1510,8 @@
                                 <g fill="currentColor"><circle cx="-27" cy="32" r="4"/><circle cx="33" cy="-57" r="4"/><circle cx="50" cy="43" r="3"/></g>
                             </svg>
                         </div>
-                        <div><small>Son açılıştan beri</small><strong id="rr-age">—</strong><span id="rr-recent"></span></div>
-                        <div><small>Sıradaki wipe · 7 gün</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
+                        <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Son açılıştan beri</small><strong id="rr-age">—</strong><span id="rr-recent"></span></div>
+                        <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Sıradaki wipe</small><strong id="rr-wipe">—</strong><span id="rr-first"></span></div>
                     </div>
                     <div class="rr-info"><span id="rr-state" role="status">Kayıtlar alınıyor…</span><span>Günlük plan · <b id="rr-when"></b> · <b id="rr-next">—</b></span><span id="rr-zone"></span></div>
                     <div class="rr-list">
@@ -6327,7 +6332,7 @@ Disallow:</code></pre>
     </script>
     <script src="index.js?v=home17"></script>
     <script src="tools/typing/game.js?v=2"></script>
-    <script src="tools/rob-run/tracker.js?v=2"></script>
+    <script src="tools/rob-run/tracker.js?v=3"></script>
     <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>
