@@ -234,10 +234,30 @@
         if(notifications) updateAlerts();
         if((visible() || notifications) && !loading && (!data || Date.now()-data.at>900000)) load()
     });
-    async function json(path) {
-        const res=await fetch(source+path+".json?rev="+Math.floor(Date.now()/90000),{cache:"no-cache",signal:AbortSignal.timeout(15000)});
+    async function json(url) {
+        const res=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
         if(!res.ok) throw Error("cache");
         return res.json();
+    }
+    let revision, revisionAt=0;
+    async function readGroup(key) {
+        const path=key+".json";
+        let record=await json(source+path).catch(()=>null);
+        // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
+        if(!record?.at || Date.now()-record.at>600000){
+            try {
+                if(Date.now()-revisionAt>120000){
+                    revisionAt=Date.now();
+                    revision=json("https://api.github.com/repos/ardaltunel/omni-tools/git/ref/heads/rob-run-data")
+                        .then(result=>result.object.sha);
+                }
+                const sha=await revision;
+                if(!/^[a-f0-9]{40}$/.test(sha)) throw Error("revision");
+                const newer=await json(source.replace("rob-run-data/",sha+"/")+path);
+                if(newer.at>(record?.at||0) && Array.isArray(newer.rows)) record=newer;
+            } catch { /* Keep the last valid snapshot when GitHub is unavailable. */ }
+        }
+        return record;
     }
     let generation=0;
     async function load(){
@@ -254,11 +274,10 @@
         data=snapshots.get(key);if(!old) stale=true;
         if(visible() && !old) render();
         try {
-            const [state,record]=await Promise.all([json("state"),json(key)]);
+            const record=await readGroup(key);
             if(seq!==generation) return;
             if(!Array.isArray(record.rows)||!record.at||record.at<(data?.at||0)) throw Error("cache");
-            const info=state.groups[key];
-            stale=!info?.ok || info.at!==record.at || Date.now()-record.at>900000;
+            stale=Date.now()-record.at>900000;
             data=record;snapshots.set(key,record);
             try {localStorage.setItem(storeKey+key,JSON.stringify(record))} catch {}
             // The state manifest and group cache can reach the CDN at different times.
