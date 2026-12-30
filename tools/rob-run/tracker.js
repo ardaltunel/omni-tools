@@ -27,7 +27,10 @@
         if(gaps.length>=4){
             // Allow a longer recovery after two servers open in rapid succession.
             const quantile=starts[0]-starts[1]<10*60000 ? .9 : gaps.length>=20 ? .625 : .6;
-            estimate=latest.startTs+gaps[Math.floor(quantile*gaps.length)];
+            // In the standard window, use the lower percentile on zero-based ranks.
+            // Keep the conservative rank for sparse history and rapid openings.
+            const rank=quantile===.6 && gaps.length>=10 ? gaps.length-1 : gaps.length;
+            estimate=latest.startTs+gaps[Math.floor(quantile*rank)];
             if(plan>latest.startTs) estimate=Math.min(estimate,plan);
         }
         return {live,closed,latest,next,estimate,samples:gaps.length};

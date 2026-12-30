@@ -252,3 +252,26 @@ test("live feed shares simultaneous lookups and retains the last good response o
     assert.ok(cache.get("retryAt")>=now+120000);
     assert.equal((await worker.fetch(new Request("https://feed/invalid"),{})).status,404);
 });
+
+test("EU Normal uses the lower rank for the December 30 Broken Sol window",()=>{
+    const rows=[{startTs:1798591127000,id:2727}];
+    for(const [startTs,seconds] of [
+        [1798590187000,940],
+        [1798505244000,5991],
+        [1798504120000,1124],
+        [1798420165000,3278],
+        [1798333231000,4975],
+        [1798331788000,1443],
+        [1798244511000,4231],
+        [1798158015000,4574],
+        [1798071584000,6720],
+        [1797987354000,7055],
+        [1797985000000,2354],
+        [1797900887000,5360]
+    ]) rows.push({startTs},{startTs:startTs+seconds*1000});
+    const now=Date.UTC(2026,11,30,1,0,0);
+    const x=timeline(rows,now);
+    assert.equal(x.samples,12);
+    assert.equal(x.estimate,Date.UTC(2026,11,30,1,55,1));
+    assert.equal(timeline(rows,now+60000).estimate,x.estimate);
+});
