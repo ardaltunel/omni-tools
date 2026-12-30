@@ -44,13 +44,24 @@
             }
             if(plan>latest.startTs) estimate=Math.min(estimate,plan);
         }
-        return {live,closed,latest,next,estimate,samples:gaps.length};
+        return {live,closed,latest,next,estimate,samples:gaps.length,gaps};
     }
     // Bridge one missed four-hour cycle only when both historical windows agree.
     // A projected opening never becomes a server, a notification or a history entry.
     function forecast(rows,now,plan,at,groupKey) {
         const result=timeline(rows,now,plan,groupKey);
         const {latest,estimate}=result;
+        // Once the source confirms that the first estimate passed without an opening,
+        // condition on longer observed intervals. Never infer a new server from the clock.
+        if(estimate && estimate<=now && at>=estimate && now-at<=15*60000 && (!plan || plan>now)){
+            const remaining=result.gaps.filter(gap=>latest.startTs+gap>at);
+            if(remaining.length>=3){
+                // Use the same 60th percentile as the standard opening window.
+                const revised=latest.startTs+remaining[Math.floor(remaining.length*.6)];
+                if(revised>now && (!plan || revised<=plan))
+                    return {...result,estimate:revised,revised:true,samples:remaining.length};
+            }
+        }
         if(!estimate || estimate>now || !(at<estimate) || now>=estimate+4*HOUR ||
            estimate-latest.startTs!==4*HOUR || (plan && plan<=estimate)) return result;
         const following=timeline([{startTs:estimate},...rows],now,plan,groupKey);
@@ -111,13 +122,7 @@
         }
         const overdue=deadline && now>=deadline && data?.at<deadline;
         const old=projected || overdue || stale || now-data?.at>300000;
-        const planned=(!deadline || now>=deadline) && data?.next>now;
-        if(planned){
-            $("est").textContent=countdown(data.next-now);
-            $("sample").textContent=date(data.next)+" · Günlük plan";
-        }
-        // Record freshness and the forecast deadline are independent.
-        const label=title()+(planned?" · Planlı açılış":projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
+        const label=title()+(projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
         if($("est-label").textContent!==label) $("est-label").textContent=label;
         $("state").dataset.old=old;
         $("state").textContent=data?(old?"Güncelleme bekleniyor · Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
@@ -140,7 +145,8 @@
         refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity,data?.next>now?data.next:Infinity);
         clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Tahmin süresi doldu"],[$("wipe"),wipe,"Süre doldu","wipe"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
-        $("sample").textContent=estimate?date(estimate)+(projected?" · Önceki açılış henüz doğrulanmadı":" · "+samples+" aralık"):"Yeterli geçmiş yok";
+        $("sample").textContent=!estimate?"Yeterli geçmiş yok":estimate<=now?"Yeni açılış doğrulanmadı":
+            date(estimate)+(projected?" · Önceki açılış henüz doğrulanmadı":result.revised?" · Güncellenmiş tahmin":" · "+samples+" aralık");
         $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
         $("first").textContent=next?next.name+" · #"+next.id+" · "+shortDate.format(wipe):"—";
         $("active-count").textContent="Aktif sunucular · "+live.length;

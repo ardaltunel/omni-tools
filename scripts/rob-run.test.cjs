@@ -106,7 +106,7 @@ test("a delayed snapshot keeps the opening clock running until its deadline",()=
     const source=require("node:fs").readFileSync(require.resolve("../tools/rob-run/tracker.js"),"utf8");
     let now=Date.UTC(2026,11,29,12), tick;
     const start=now-2*hour;
-    const record={at:now-20*60000,rows:Array.from({length:5},(_,i)=>({
+    const record={at:now-20*60000,next:now+13*hour,rows:Array.from({length:5},(_,i)=>({
         id:i+1,name:"Server",startTs:start-i*3*hour,occupancy:1
     }))};
     const elements={};
@@ -292,6 +292,18 @@ test("Stormy Cerro uses comparable EU Normal hours and keeps the scheduled cap",
     const {forecast}=require("../tools/rob-run/tracker.js");
     const eu=forecast(rows,now,null,now,"eu-first-timers");
     assert.equal(eu.samples,8);
+    const later=Date.UTC(2026,11,30,3,42,35);
+    const plan=Date.UTC(2026,11,30,17);
+    const updated=forecast(rows,later,plan,Date.UTC(2026,11,30,3,40,58),"eu-first-timers");
+    assert.equal(updated.revised,true);
+    assert.equal(updated.samples,5);
+    assert.equal(updated.latest.id,4265);
+    assert.equal(updated.estimate,rows[0].startTs+7373000);
+    assert.equal(updated.estimate-later,1718000);
+    const before=rows[0].startTs+6400000;
+    assert.equal(forecast(rows,before+30000,plan,before,"eu-first-timers").estimate,updated.estimate);
+    assert.equal(forecast(rows,later,later+60000,later,"eu-first-timers").estimate,eu.estimate);
+    assert.equal(forecast(rows,later,plan,now,"eu-first-timers").estimate,eu.estimate);
     assert.ok(Math.abs(eu.estimate-now-204000)<5000);
     assert.equal(forecast(rows,now,now+60000,now,"eu-first-timers").estimate,now+60000);
     for(const key of ["na-first-timers","eu-veterans","na-veterans"])

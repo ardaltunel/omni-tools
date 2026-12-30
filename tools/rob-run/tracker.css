@@ -147,3 +147,6 @@
     .rr-info {display:grid}
 }
 @media(prefers-reduced-motion:reduce){#rr-alerts {animation:none}}
+
+.rr-reference {justify-self:start;color:var(--rr-ink);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+.rr-reference:hover {color:var(--text)}

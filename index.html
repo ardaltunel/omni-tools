@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="tools/shared/game-fullscreen.css?v=1">
     <link rel="stylesheet" href="tools/shared/room-code.css?v=1">
     <link rel="stylesheet" href="tools/tabu/online.css?v=8">
-    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=6">
+    <link rel="stylesheet" href="tools/rob-run/tracker.css?v=7">
 </head>
 
 <body class="is-app-home">
@@ -1508,7 +1508,7 @@
                         <div class="rr-switch" role="group" aria-label="Sunucu türü"><button data-type="first-timers" aria-pressed="true">Normal</button><button data-type="veterans" aria-pressed="false">Veteran</button></div>
                     </div>
                     <div class="rr-metrics">
-                        <div class="rr-plan"><small id="rr-est-label">Tahmini yeni açılış</small><strong id="rr-est">—</strong><span id="rr-sample"></span>
+                        <div class="rr-plan"><small id="rr-est-label">Tahmini yeni açılış</small><strong id="rr-est">—</strong><span id="rr-sample"></span><a class="rr-reference" href="https://robrundb.com/servers" target="_blank" rel="noopener noreferrer">RobRunDB sayacını aç ↗</a>
                             <svg class="rr-radar" viewBox="-100 -100 200 200" aria-hidden="true">
                                 <defs><linearGradient id="rr-beam"><stop stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".5"/></linearGradient></defs>
                                 <g fill="none" stroke="currentColor" opacity=".5"><circle r="89"/><circle r="66"/><circle r="42"/><circle r="19"/><path d="M-98 0H98M0-98V98"/></g>
@@ -1532,7 +1532,7 @@
                     </div>
                     <footer>Veri kaynağı <a href="https://metaforge.app" target="_blank" rel="noopener">MetaForge ↗</a> · <a href="https://metaforge.app/rob-run/servers" target="_blank" rel="noopener">Sunucu listesi ↗</a> · <a href="https://robrundb.com/servers" target="_blank" rel="noopener">ROB RUN Database ile karşılaştır ↗</a>
                         <details><summary>Sayaçlar ve bildirimler nasıl çalışıyor?</summary>
-                        Günlük plan MetaForge’dan gelir. Tahmin, son 10 günde aynı bölge ve türde benzer saatlerde açılan sunucuların aralıklarına dayanır. Peş peşe açılışlardan sonra daha uzun bir süre öngörülür. Bu saat kesin değildir. Wipe süresi yedi gündür. Veriler 15 dakikadan eskiyse açılış tahmini durur. Bildirimler bu sekme açıkken seçili grup için veri yenilendiğinde gelir.</details>
+                        Günlük plan MetaForge’dan gelir. Tahmin, son 10 günde aynı bölge ve türde benzer saatlerde açılan sunucuların aralıklarına dayanır. Peş peşe açılışlardan sonra daha uzun bir süre öngörülür. Bu saat kesin değildir. Wipe süresi yedi gündür. Tahmin süresi geçerse daha uzun süren en az üç benzer aralık varsa bu aralıkların yüzde 60’lık dilimine göre tahmin yenilenir. RobRunDB kendi tahminini hesaplar. Bildirimler bu sekme açıkken seçili grup için veri yenilendiğinde gelir.</details>
                     </footer>
                     <div id="rr-toast" role="status"></div>
                 </div>
@@ -6338,7 +6338,7 @@ Disallow:</code></pre>
     </script>
     <script src="index.js?v=home17"></script>
     <script src="tools/typing/game.js?v=2"></script>
-    <script src="tools/rob-run/tracker.js?v=18"></script>
+    <script src="tools/rob-run/tracker.js?v=19"></script>
     <script src="tools/crypto/market.js?v=1"></script>
     <script src="tools/ambient-display/core.js?v=4"></script>
     <script src="tools/ambient-display/renderer.js?v=7"></script>
