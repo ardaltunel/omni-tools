@@ -26,13 +26,19 @@ export class ServerFeed {
         if(!this.pending.has(key)) this.pending.set(key,this.refresh(key,region,type)
             .finally(()=>this.pending.delete(key)));
         const record=await this.pending.get(key);
-        return record?json(record):json({error:"No snapshot"},503);
+        if(!record) return json({error:"No snapshot"},503);
+        const saved=await this.storage.get(key);
+        const response=json(record);
+        response.headers.set("X-Last-Check",new Date(saved.checked).toISOString());
+        response.headers.set("X-Feed-Status",saved.ok?"verified":"cached");
+        response.headers.set("Access-Control-Expose-Headers","X-Last-Check, X-Feed-Status");
+        return response;
     }
     async refresh(key,region,type){
         const cache=await this.storage.get([key,"retryAt"]);
         const previous=cache.get(key);
         if(previous?.checked>Date.now()-60000 || cache.get("retryAt")>Date.now()) return previous?.data;
-        let data=previous?.data;
+        let data=previous?.data,ok=false;
         try {
             const query=new URLSearchParams({region,type,page:1});
             const res=await fetch("https://metaforge.app/api/rob-run/servers?"+query,{
@@ -58,9 +64,10 @@ export class ServerFeed {
             const merged=mergeLatest(data||{at:0,fullAt:0,rows:[]},first);
             merged.rows=merged.rows.filter(row=>row.startTs>=merged.at-11*86400000);
             data=merged;
+            ok=true;
         } catch(error){console.warn(key,error.message)}
         const archiveCheck=previous?.archiveCheck>Date.now()-900000?previous.archiveCheck:Date.now();
-        await this.storage.put(key,{data:data||null,checked:Date.now(),archiveCheck});
+        await this.storage.put(key,{ok,data:data||null,checked:Date.now(),archiveCheck});
         return data;
     }
 }

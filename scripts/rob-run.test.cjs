@@ -229,7 +229,7 @@ test("latest page publishes Lone Loma immediately and preserves the rest of the 
 
 test("live feed shares simultaneous lookups and retains the last good response on throttling",async t=>{
     const {ServerFeed,default:worker}=await import("./rob-run-live.mjs");
-    const cache=new Map(),feed=new ServerFeed({storage:{get:async()=>cache,put:async(k,v)=>cache.set(k,v)}});
+    const cache=new Map(),feed=new ServerFeed({storage:{get:async key=>Array.isArray(key)?cache:cache.get(key),put:async(k,v)=>cache.set(k,v)}});
     const request=new Request("https://feed/eu-first-timers.json");
     const now=Date.now();
     let calls=0;
@@ -242,9 +242,12 @@ test("live feed shares simultaneous lookups and retains the last good response o
     });
     const responses=await Promise.all([feed.fetch(request),feed.fetch(request)]);
     for(const r of responses) assert.equal((await r.json()).rows[0].id,1534);
+    assert.equal(responses[0].headers.get("X-Feed-Status"),"verified");
     assert.equal(calls,1);
     cache.get("eu-first-timers.json").checked-=61000;
-    assert.equal((await (await feed.fetch(request)).json()).at,now);
+    const delayed=await feed.fetch(request);
+    assert.equal(delayed.headers.get("X-Feed-Status"),"cached");
+    assert.equal((await delayed.json()).at,now);
     assert.equal(calls,2);
     assert.ok(cache.get("retryAt")>=now+120000);
     assert.equal((await worker.fetch(new Request("https://feed/invalid"),{})).status,404);
