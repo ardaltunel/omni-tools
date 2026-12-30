@@ -309,3 +309,44 @@ test("Stormy Cerro uses comparable EU Normal hours and keeps the scheduled cap",
     for(const key of ["na-first-timers","eu-veterans","na-veterans"])
         assert.equal(forecast(rows,now,null,now,key).estimate,timeline(rows,now).estimate);
 });
+
+test("poll follows the Worker check instead of waiting another full minute",()=>{
+    const {nextCheck}=require("../tools/rob-run/tracker.js");
+    const now=Date.UTC(2026,11,30,3,42,35);
+    const checked=age=>new Date(now-age).toISOString();
+    assert.equal(nextCheck(checked(59000),now),now+1000);
+    assert.equal(nextCheck(checked(30000),now),now+30000);
+    assert.equal(nextCheck(checked(0),now),now+60000);
+    assert.equal(nextCheck(null,now),now+60000);
+    assert.equal(nextCheck(checked(-90000),now),now+60000);
+});
+
+test("refreshes when the shared cache expires and checks fallback on a failed source check",async()=>{
+    const source=require("node:fs").readFileSync(require.resolve("../tools/rob-run/tracker.js"),"utf8");
+    const elements={},calls=[];
+    const node=()=>({value:"",dataset:{},append(){},replaceChildren(){},setAttribute(){}});
+    const root={classList:{contains:k=>k==="active"},querySelector:k=>elements[k]??=node(),querySelectorAll:()=>[]};
+    let now=Date.UTC(2026,11,30,3,42,35),poll;
+    const checked=now-59000;
+    require("node:vm").runInNewContext(source,{
+        URL,AbortSignal,Date:class extends Date {static now(){return now}},
+        window:{addEventListener(){}},document:{addEventListener(){},getElementById:()=>root,createElement:node,currentScript:{src:"https://example.org/tracker.js"}},
+        localStorage:{getItem:()=>null,setItem(){}},MutationObserver:class {observe(){}},
+        clearInterval(){},setInterval(fn,delay){if(delay===2000) poll=fn},
+        fetch:async url=>{
+            calls.push(url);
+            const backup=url.includes("raw.githubusercontent.com");
+            return {ok:true,headers:{get:k=>k==="X-Last-Check"?new Date(checked).toISOString():
+                calls.length===1?"verified":"cached"},
+                json:async()=>({at:backup?now:checked,rows:[{id:1,name:backup?"New":"Old",startTs:checked-1000,occupancy:1}]})};
+        }
+    });
+    await new Promise(setImmediate);
+    poll();
+    assert.equal(calls.length,1);
+    now+=2000;
+    poll();
+    await new Promise(setImmediate);
+    assert.equal(calls.length,3);
+    assert.match(elements["#rr-recent"].textContent,/New/);
+});

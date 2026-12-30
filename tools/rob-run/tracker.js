@@ -72,7 +72,7 @@
         if(record.at<=prior.at) return [];
         const ids=new Set(prior.rows.map(identity));
         return record.rows.filter(s=>!s.lastSeen && !s.unconfirmed && s.startTs+span>now &&
-            s.startTs<=now && s.startTs>=since && s.startTs>=prior.at-120000 && !ids.has(identity(s)));
+            s.startTs<=now && s.startTs>=since && s.startTs>=prior.at-300000 && !ids.has(identity(s)));
     }
     function identity(s){return s.id+":"+s.startTs}
     function duration(ms,elapsed=false) {
@@ -81,7 +81,15 @@
         const days=Math.floor(minutes/1440), hours=Math.floor(minutes/60)%24, mins=minutes%60;
         return [days&&days+" gün",hours&&hours+" sa",mins&&mins+" dk"].filter(Boolean).join(" ")+(elapsed?" önce":"");
     }
-    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration,forecast};return}
+    // The shared Worker caches each group for one minute after its check completes.
+    function nextCheck(checked,now){
+        if(!checked) return now+60000;
+        const last=Date.parse(checked);
+        if(!Number.isFinite(last) || last>now+5000) return now+60000;
+        if(now-last>65000) return now+15000;
+        return Math.max(now+1000,Math.min(now+60000,last+60000));
+    }
+    if(typeof module!=="undefined" && module.exports) {module.exports={timeline,newOpenings,duration,forecast,nextCheck};return}
     let deadline=null, refreshAt=Infinity, openedAt, projected=false;
     const root = document.getElementById("rob-run-server-tracker");
     const $ = id => root.querySelector("#rr-"+id);
@@ -121,7 +129,7 @@
             if(element.textContent!==value) element.textContent=value;
         }
         const overdue=deadline && now>=deadline && data?.at<deadline;
-        const old=projected || overdue || stale || now-data?.at>300000;
+        const old=projected || overdue || stale || now-data?.at>120000;
         const label=title()+(projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
         if($("est-label").textContent!==label) $("est-label").textContent=label;
         $("state").dataset.old=old;
@@ -320,21 +328,34 @@
         notify("Bildirim testi · "+(permission()==="granted"?"Sistem ve ses kontrolü":"Sayfa içi uyarı"),true);
     };
     window.addEventListener("focus",()=>{
-        if(notifications) {updateAlerts();pollWatch()}
-        if(visible() && !loading && (!data || Date.now()-data.at>60000)) load()
+        if(notifications) {updateAlerts();if(due(watched)) pollWatch()}
+        if(visible() && !loading && due(group())) load()
     });
-    async function json(url) {
+    const dueAt=new Map();
+    const due=key=>Date.now()>=(dueAt.get(key)||0);
+    async function json(url,key) {
         const res=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
         if(!res.ok) throw Error("cache");
-        return res.json();
+        const result=await res.json();
+        if(key && result){
+            dueAt.set(key,nextCheck(res.headers?.get("X-Last-Check"),Date.now()));
+            if(res.headers?.get("X-Feed-Status")==="cached"){
+                result.cached=true;
+                dueAt.set(key,Math.max(dueAt.get(key),Date.now()+15000));
+            }
+        }
+        return result;
     }
     const liveSource="https://omni-tools-rob-run-live.omni-tools.workers.dev/";
     let revision, revisionAt=0;
     async function readGroup(key) {
         const path=key+".json";
-        const latest=await json(liveSource+path).catch(()=>null);
+        const latest=await json(liveSource+path,key).catch(()=>{
+            dueAt.set(key,Date.now()+15000);
+            return null;
+        });
         const valid=Number.isSafeInteger(latest?.at) && Array.isArray(latest.rows) && latest.rows.length;
-        if(valid && latest.at>=(snapshots.get(key)?.at||0) && Date.now()-latest.at<300000) return latest;
+        if(valid && !latest.cached && latest.at>=(snapshots.get(key)?.at||0) && Date.now()-latest.at<120000) return latest;
         let record=await json(source+path+"?v="+Math.floor(Date.now()/60000)).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
         if(!record?.at || Date.now()-record.at>120000){
@@ -388,7 +409,7 @@
             const record=await fetchGroup(key);
             if(seq!==generation) return;
             if(!Array.isArray(record.rows)||!record.at||record.at<(data?.at||0)) throw Error("cache");
-            stale=Date.now()-record.at>300000;
+            stale=!!record.cached || Date.now()-record.at>120000;
             data=record;snapshots.set(key,record);
             try {localStorage.setItem(storeKey+key,JSON.stringify(record))} catch {}
         } catch {if(seq===generation) stale=true}
@@ -439,11 +460,14 @@
     document.addEventListener("visibilitychange",()=>{
         if(!document.hidden && visible() && !loading){
             tick();
-            if(!loading && (!data || Date.now()-data.at>60000)) load();
+            if(!loading && due(group())) load();
         }
     });
     window.addEventListener("online",()=>{load();pollWatch()});
     window.addEventListener("offline",()=>{stale=true;if(visible())tick()});
-    setInterval(()=>{if(visible() && !loading) load();pollWatch()},60000);
+    setInterval(()=>{
+        if(visible() && !document.hidden && !loading && due(group())) load();
+        if(notifications && due(watched)) pollWatch();
+    },2000);
     activate();
 })();
