@@ -145,7 +145,8 @@ test("only the subscribed group fires, even after browsing another list",async()
         localStorage:{getItem:()=>"eu-veterans",setItem(){}},MutationObserver:class {observe(){}},
         setTimeout(){},clearTimeout(){},setInterval(fn){poll=fn},
         fetch:async url=>{
-            calls.push(url.split("?")[0].split("/").at(-1));
+            calls.push(new URL(url).hostname+"/"+url.split("?")[0].split("/").at(-1));
+            if(calls.length===1) throw Error("unavailable");
             return {ok:true,json:async()=>({at:now,rows:[{name:"Test",id:10,startTs:now-1000}]})};
         }
     });
@@ -171,13 +172,14 @@ test("only the subscribed group fires, even after browsing another list",async()
     now+=90000;
     poll();
     await new Promise(setImmediate);
-    assert.deepEqual(calls,["eu-veterans.json","eu-veterans.json"]);
+    assert.deepEqual(calls,["omni-tools-rob-run-live.omni-tools.workers.dev/eu-veterans.json",
+        "raw.githubusercontent.com/eu-veterans.json","omni-tools-rob-run-live.omni-tools.workers.dev/eu-veterans.json"]);
     assert.match(elements["#rr-toast"].textContent,/Avrupa · Veteran · Test/);
     elements["#rr-bell"].onclick();
     elements["#rr-stop"].onclick();
     assert.equal(alerts.hidden,true);
     poll();
-    assert.equal(calls.length,2);
+    assert.equal(calls.length,3);
 });
 
 test("NA Veteran bridges one missed four-hour opening without inventing an active server",()=>{

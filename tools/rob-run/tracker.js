@@ -308,16 +308,13 @@
         if(!res.ok) throw Error("cache");
         return res.json();
     }
-    // Set only after the independent feed has been deployed and validated.
-    const liveSource="";
+    const liveSource="https://omni-tools-rob-run-live.omni-tools.workers.dev/";
     let revision, revisionAt=0;
     async function readGroup(key) {
         const path=key+".json";
-        if(liveSource){
-            const latest=await json(liveSource+path).catch(()=>null);
-            if(latest?.at && Array.isArray(latest.rows) && latest.rows.length &&
-                latest.at>=(snapshots.get(key)?.at||0)) return latest;
-        }
+        const latest=await json(liveSource+path).catch(()=>null);
+        const valid=Number.isSafeInteger(latest?.at) && Array.isArray(latest.rows) && latest.rows.length;
+        if(valid && latest.at>=(snapshots.get(key)?.at||0) && Date.now()-latest.at<300000) return latest;
         let record=await json(source+path+"?v="+Math.floor(Date.now()/60000)).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
         if(!record?.at || Date.now()-record.at>120000){
@@ -333,7 +330,7 @@
                 if(newer.at>(record?.at||0) && Array.isArray(newer.rows)) record=newer;
             } catch { /* Keep the last valid snapshot when GitHub is unavailable. */ }
         }
-        return record;
+        return valid && latest.at>(record?.at||0)?latest:record;
     }
     const pending=new Map();
     function fetchGroup(key){
