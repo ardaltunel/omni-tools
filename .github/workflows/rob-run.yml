@@ -46,3 +46,16 @@ jobs:
           publish
           node scripts/rob-run.cjs cache
           publish
+      - name: Verify public Rob Run feed
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          for (const group of ['eu-first-timers','eu-veterans','na-first-timers','na-veterans']) {
+            const response = await fetch('https://omni-tools-rob-run-live.omni-tools.workers.dev/'+group+'.json', {signal: AbortSignal.timeout(15000)});
+            if (!response.ok || response.headers.get('access-control-allow-origin') !== '*') throw Error(group+' HTTP '+response.status);
+            const data = await response.json();
+            if (!data.rows?.length || !Number.isSafeInteger(data.at)) throw Error(group+' invalid snapshot');
+            console.log(group, data.rows[0].id, new Date(data.at).toISOString());
+          }
+          NODE
