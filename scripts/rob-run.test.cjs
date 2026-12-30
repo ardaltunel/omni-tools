@@ -145,7 +145,7 @@ test("only the subscribed group fires, even after browsing another list",async()
         localStorage:{getItem:()=>"eu-veterans",setItem(){}},MutationObserver:class {observe(){}},
         setTimeout(){},clearTimeout(){},setInterval(fn){poll=fn},
         fetch:async url=>{
-            calls.push(url.split("/").at(-1));
+            calls.push(url.split("?")[0].split("/").at(-1));
             return {ok:true,json:async()=>({at:now,rows:[{name:"Test",id:10,startTs:now-1000}]})};
         }
     });

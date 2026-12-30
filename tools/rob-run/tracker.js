@@ -97,8 +97,13 @@
         }
         const overdue=deadline && now>=deadline && data?.at<deadline;
         const old=projected || overdue || stale || now-data?.at>300000;
+        const planned=deadline && now>=deadline && data?.next>now;
+        if(planned){
+            $("est").textContent=countdown(data.next-now);
+            $("sample").textContent=date(data.next)+" · Günlük plan";
+        }
         // Record freshness and the forecast deadline are independent.
-        const label=title()+(projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
+        const label=title()+(planned?" · Planlı açılış":projected?" · Olası sonraki açılış":old && data?" · Son kayda göre tahmini açılış":" · Tahmini açılış");
         if($("est-label").textContent!==label) $("est-label").textContent=label;
         $("state").dataset.old=old;
         $("state").textContent=data?(old?"Güncelleme bekleniyor · Son kayıt":"Güncel")+" · "+date(data.at):loading?"Kayıtlar alınıyor…":"Veriye ulaşılamadı. Otomatik tekrar denenecek.";
@@ -118,7 +123,7 @@
         const wipe=next?next.startTs+span:null;
         deadline=estimate;
         openedAt=latest?.startTs;
-        refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity);
+        refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity,data?.next>now?data.next:Infinity);
         clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Yeni kayıt bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
         $("sample").textContent=estimate?date(estimate)+(projected?" · Önceki açılış henüz doğrulanmadı":" · "+samples+" aralık"):"Yeterli geçmiş yok";
@@ -296,7 +301,7 @@
     };
     window.addEventListener("focus",()=>{
         if(notifications) {updateAlerts();pollWatch()}
-        if(visible() && !loading && (!data || Date.now()-data.at>300000)) load()
+        if(visible() && !loading && (!data || Date.now()-data.at>60000)) load()
     });
     async function json(url) {
         const res=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
@@ -306,7 +311,7 @@
     let revision, revisionAt=0;
     async function readGroup(key) {
         const path=key+".json";
-        let record=await json(source+path).catch(()=>null);
+        let record=await json(source+path+"?v="+Math.floor(Date.now()/60000)).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
         if(!record?.at || Date.now()-record.at>120000){
             try {

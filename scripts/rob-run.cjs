@@ -80,6 +80,8 @@ async function main(dir,quick=false) {
         if (state.retryAt > started) break;
         if(quick && (!prior || started < (state.groups[group]?.checked || 0)+interval)) continue;
         if(!quick && prior?.fullAt && started-prior.fullAt<1800000) continue;
+        if(!quick && prior?.at && started-prior.at>3600000)
+            console.warn(group,"Provider snapshot is over an hour old");
         try {
             const get=async page=>{
                 await wait(Math.max(0,throttle-Date.now()));
