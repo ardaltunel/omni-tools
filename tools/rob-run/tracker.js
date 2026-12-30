@@ -1,7 +1,7 @@
 (() => {
     "use strict";
     const DAY=86400000, HOUR=3600000, span=7*DAY;
-    function timeline(rows,now,plan) {
+    function timeline(rows,now,plan,groupKey) {
         const live=[], closed=[];
         for(const s of rows) {
             if(s.lastSeen || s.startTs+span<=now) closed.push(s);
@@ -31,18 +31,29 @@
             // Keep the conservative rank for sparse history and rapid openings.
             const rank=quantile===.6 && gaps.length>=10 ? gaps.length-1 : gaps.length;
             estimate=latest.startTs+gaps[Math.floor(quantile*rank)];
+            // In sparse EU Normal windows a single rank can jump by tens of minutes.
+            // Smooth comparable intervals by circular time-of-day distance.
+            if(groupKey==="eu-first-timers" && similar.length>=5 && similar.length<10 && quantile!==.9){
+                let total=0, weights=0;
+                for(const {distance,gap} of similar){
+                    const weight=Math.exp(-distance/(8*60000));
+                    total+=gap*weight;
+                    weights+=weight;
+                }
+                estimate=latest.startTs+Math.round(total/weights/1000)*1000;
+            }
             if(plan>latest.startTs) estimate=Math.min(estimate,plan);
         }
         return {live,closed,latest,next,estimate,samples:gaps.length};
     }
     // Bridge one missed four-hour cycle only when both historical windows agree.
     // A projected opening never becomes a server, a notification or a history entry.
-    function forecast(rows,now,plan,at) {
-        const result=timeline(rows,now,plan);
+    function forecast(rows,now,plan,at,groupKey) {
+        const result=timeline(rows,now,plan,groupKey);
         const {latest,estimate}=result;
         if(!estimate || estimate>now || !(at<estimate) || now>=estimate+4*HOUR ||
            estimate-latest.startTs!==4*HOUR || (plan && plan<=estimate)) return result;
-        const following=timeline([{startTs:estimate},...rows],now,plan);
+        const following=timeline([{startTs:estimate},...rows],now,plan,groupKey);
         if(following.estimate!==estimate+4*HOUR) return result;
         return {...result,estimate:following.estimate,projected:true,samples:following.samples};
     }
@@ -120,7 +131,7 @@
     function render() {
         const rows=data?.rows || [];
         const now=Date.now();
-        const result=forecast(rows,now,data?.next,data?.at);
+        const result=forecast(rows,now,data?.next,data?.at,group());
         const {live,latest,next,estimate,samples}=result;
         projected=!!result.projected;
         const wipe=next?next.startTs+span:null;

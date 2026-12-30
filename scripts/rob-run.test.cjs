@@ -275,3 +275,25 @@ test("EU Normal uses the lower rank for the December 30 Broken Sol window",()=>{
     assert.equal(x.estimate,Date.UTC(2026,11,30,1,55,1));
     assert.equal(timeline(rows,now+60000).estimate,x.estimate);
 });
+
+test("Stormy Cerro uses comparable EU Normal hours and keeps the scheduled cap",()=>{
+    const rows=[{id:4265,startTs:1798596500000}];
+    for(const [startTs,seconds] of [
+        [1798511235000,7285],
+        [1798423443000,5055],
+        [1798338206000,6411],
+        [1798166073000,10916],
+        [1798162589000,3484],
+        [1798078304000,3961],
+        [1797906247000,7373],
+        [1797818277000,7171]
+    ]) rows.push({startTs},{startTs:startTs+seconds*1000});
+    const now=Date.UTC(2026,11,30,3,35,54);
+    const {forecast}=require("../tools/rob-run/tracker.js");
+    const eu=forecast(rows,now,null,now,"eu-first-timers");
+    assert.equal(eu.samples,8);
+    assert.ok(Math.abs(eu.estimate-now-204000)<5000);
+    assert.equal(forecast(rows,now,now+60000,now,"eu-first-timers").estimate,now+60000);
+    for(const key of ["na-first-timers","eu-veterans","na-veterans"])
+        assert.equal(forecast(rows,now,null,now,key).estimate,timeline(rows,now).estimate);
+});
