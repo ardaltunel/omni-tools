@@ -8,6 +8,7 @@ on:
     paths:
       - 'tools/rob-run/tracker.js'
       - 'scripts/rob-run*.cjs'
+      - 'scripts/snapshot.cjs'
       - '.github/workflows/rob-run.yml'
 permissions:
   contents: write

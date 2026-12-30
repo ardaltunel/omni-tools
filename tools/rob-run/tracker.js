@@ -97,7 +97,7 @@
         }
         const overdue=deadline && now>=deadline && data?.at<deadline;
         const old=projected || overdue || stale || now-data?.at>300000;
-        const planned=deadline && now>=deadline && data?.next>now;
+        const planned=(!deadline || now>=deadline) && data?.next>now;
         if(planned){
             $("est").textContent=countdown(data.next-now);
             $("sample").textContent=date(data.next)+" · Günlük plan";
@@ -124,7 +124,7 @@
         deadline=estimate;
         openedAt=latest?.startTs;
         refreshAt=Math.min(wipe??Infinity,estimate>now?estimate:Infinity,data?.next>now?data.next:Infinity);
-        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Yeni kayıt bekleniyor"],[$("wipe"),wipe,"Süre doldu","wipe"]];
+        clocks=[[$("next"),data?.next,"Plan bekleniyor"],[$("est"),estimate,"Tahmin süresi doldu"],[$("wipe"),wipe,"Süre doldu","wipe"]];
         $("when").textContent=data?.next?date(data.next):"Plan açıklanmadı";
         $("sample").textContent=estimate?date(estimate)+(projected?" · Önceki açılış henüz doğrulanmadı":" · "+samples+" aralık"):"Yeterli geçmiş yok";
         $("recent").textContent=latest?latest.name+" · #"+latest.id+" · "+date(openedAt):"—";
@@ -308,9 +308,16 @@
         if(!res.ok) throw Error("cache");
         return res.json();
     }
+    // Set only after the independent feed has been deployed and validated.
+    const liveSource="";
     let revision, revisionAt=0;
     async function readGroup(key) {
         const path=key+".json";
+        if(liveSource){
+            const latest=await json(liveSource+path).catch(()=>null);
+            if(latest?.at && Array.isArray(latest.rows) && latest.rows.length &&
+                latest.at>=(snapshots.get(key)?.at||0)) return latest;
+        }
         let record=await json(source+path+"?v="+Math.floor(Date.now()/60000)).catch(()=>null);
         // Branch URLs can lag by several minutes. Resolve an immutable snapshot only when needed.
         if(!record?.at || Date.now()-record.at>120000){
@@ -412,6 +419,12 @@
         }
     }
     new MutationObserver(activate).observe(root,{attributes:true,attributeFilter:["class"]});
+    document.addEventListener("visibilitychange",()=>{
+        if(!document.hidden && visible() && !loading){
+            tick();
+            if(!loading && (!data || Date.now()-data.at>60000)) load();
+        }
+    });
     window.addEventListener("online",()=>{load();pollWatch()});
     window.addEventListener("offline",()=>{stale=true;if(visible())tick()});
     setInterval(()=>{if(visible() && !loading) load();pollWatch()},60000);

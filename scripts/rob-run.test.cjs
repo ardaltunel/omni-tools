@@ -130,7 +130,7 @@ test("a delayed snapshot keeps the opening clock running until its deadline",()=
     now+=1000;tick();
     assert.equal(elements["#rr-est"].textContent,"00:59:59");
     now+=hour;tick();
-    assert.equal(elements["#rr-est"].textContent,"Yeni kayıt bekleniyor");
+    assert.equal(elements["#rr-est"].textContent,"Tahmin süresi doldu");
 });
 
 test("only the subscribed group fires, even after browsing another list",async()=>{
@@ -223,4 +223,27 @@ test("latest page publishes Lone Loma immediately and preserves the rest of the 
     assert.equal(prior.rows.length,2);
     assert.throws(()=>mergeLatest(data,{...page,servers:[opened]}));
     assert.throws(()=>mergeLatest(data,{...page,region:{...page.region,fetchedAt:prior.at}}));
+});
+
+test("live feed shares simultaneous lookups and retains the last good response on throttling",async t=>{
+    const {ServerFeed,default:worker}=await import("./rob-run-live.mjs");
+    const cache=new Map(),feed=new ServerFeed({storage:{get:async()=>cache,put:async(k,v)=>cache.set(k,v)}});
+    const request=new Request("https://feed/eu-first-timers.json");
+    const now=Date.now();
+    let calls=0;
+    t.mock.method(globalThis,"fetch",async url=>{
+        if(url.startsWith("https://raw.githubusercontent.com/")) return Response.json({rows:[]});
+        if(++calls>1) return new Response(null,{status:429,headers:{"Retry-After":"120"}});
+        return Response.json({page:1,pages:1,pageSize:25,total:1,type:"first-timers",
+            region:{id:"eu",unavailable:false,closed:[],fetchedAt:now},
+            servers:[{id:1534,name:"Stormy Campos",startTs:now-30000,occupancy:1,scheduled:false}]});
+    });
+    const responses=await Promise.all([feed.fetch(request),feed.fetch(request)]);
+    for(const r of responses) assert.equal((await r.json()).rows[0].id,1534);
+    assert.equal(calls,1);
+    cache.get("eu-first-timers.json").checked-=61000;
+    assert.equal((await (await feed.fetch(request)).json()).at,now);
+    assert.equal(calls,2);
+    assert.ok(cache.get("retryAt")>=now+120000);
+    assert.equal((await worker.fetch(new Request("https://feed/invalid"),{})).status,404);
 });
